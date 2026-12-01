@@ -125,18 +125,25 @@ class User extends Authenticatable implements FilamentUser
         return $this->isAdminRt();
     }
 
+    private ?Wilayah $desaWilayahMemo = null;
+
+    private ?int $desaWilayahMemoForId = null;
+
     public function desaWilayah(): ?Wilayah
     {
         if (! $this->id_wilayah) {
             return null;
         }
 
-        $w = Wilayah::find($this->id_wilayah);
-        if (! $w) {
-            return null;
+        if ($this->desaWilayahMemoForId === (int) $this->id_wilayah) {
+            return $this->desaWilayahMemo;
         }
 
-        return $w->desaInduk();
+        $w = $this->relationLoaded('wilayah') ? $this->wilayah : Wilayah::find($this->id_wilayah);
+        $this->desaWilayahMemoForId = (int) $this->id_wilayah;
+        $this->desaWilayahMemo = $w?->desaInduk();
+
+        return $this->desaWilayahMemo;
     }
 
     public function bolehLihatDataPenuh(): bool

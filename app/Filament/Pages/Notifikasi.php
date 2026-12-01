@@ -60,6 +60,8 @@ class Notifikasi extends Page
             ->whereNull('dibaca_pada')
             ->update(['dibaca_pada' => now()]);
 
+        NotifikasiValidasi::flushUnreadMemo();
+
         Notification::make()
             ->title('Semua notifikasi telah ditandai sudah dibaca')
             ->success()
@@ -68,37 +70,19 @@ class Notifikasi extends Page
 
     public function getUnreadHasilCount(): int
     {
-        if (! Schema::hasTable('notifikasi_validasi')) {
-            return 0;
-        }
-
-        return NotifikasiValidasi::query()
-            ->where('id_pengguna', auth()->id())
-            ->belumDibaca()
-            ->count();
+        return NotifikasiValidasi::jumlahBelumDibacaUntuk((int) auth()->id());
     }
 
     public function getPendingAntreanCount(): int
     {
-        $user = auth()->user();
-        if (! $user || ! Schema::hasTable('validasi_perubahan')) {
-            return 0;
-        }
+        return ValidasiPerubahanResource::jumlahAntreanAktifUntuk(auth()->user());
+    }
 
-        $baseQuery = ValidasiPerubahanResource::getEloquentQuery();
-
-        if ($user->isAdminRw()) {
-            return (clone $baseQuery)->where('status', ValidasiPerubahan::STATUS_MENUNGGU_RW)->count();
-        }
-
-        if ($user->isAdminDesa() || $user->isSuperadmin() || $user->isAdmin()) {
-            return (clone $baseQuery)->where('status', ValidasiPerubahan::STATUS_MENUNGGU_DESA)->count();
-        }
-
-        return (clone $baseQuery)->whereIn('status', [
-            ValidasiPerubahan::STATUS_MENUNGGU_RW,
-            ValidasiPerubahan::STATUS_MENUNGGU_DESA,
-        ])->count();
+    public function getLogPerubahanKkCount(): int
+    {
+        return AuditLogResource::getEloquentQuery()
+            ->whereIn('nama_tabel', ['keluarga', 'anggota', 'aset_keluarga', 'ekonomi_keluarga'])
+            ->count();
     }
 
     /**

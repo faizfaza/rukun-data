@@ -35,19 +35,32 @@ class ValidasiPerubahanResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
-    public static function getNavigationBadge(): ?string
+    /** @var array<string, int> */
+    private static array $pendingBadgeMemo = [];
+
+    private static ?bool $tabelValidasiAda = null;
+
+    public static function jumlahAntreanAktifUntuk(?\App\Models\User $user): int
     {
-        try {
-            if (! Schema::hasTable('validasi_perubahan')) {
-                return null;
-            }
-        } catch (\Throwable) {
-            return null;
+        if (! $user) {
+            return 0;
         }
 
-        $user = auth()->user();
-        if (! $user) {
-            return null;
+        if (self::$tabelValidasiAda === null) {
+            try {
+                self::$tabelValidasiAda = Schema::hasTable('validasi_perubahan');
+            } catch (\Throwable) {
+                self::$tabelValidasiAda = false;
+            }
+        }
+
+        if (! self::$tabelValidasiAda) {
+            return 0;
+        }
+
+        $key = $user->id.':'.($user->role?->value ?? '').':'.($user->id_wilayah ?? 'all');
+        if (isset(self::$pendingBadgeMemo[$key])) {
+            return self::$pendingBadgeMemo[$key];
         }
 
         $query = static::getEloquentQuery();
@@ -62,6 +75,13 @@ class ValidasiPerubahanResource extends Resource
                 ValidasiPerubahan::STATUS_MENUNGGU_DESA,
             ])->count();
         }
+
+        return self::$pendingBadgeMemo[$key] = $count;
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        $count = static::jumlahAntreanAktifUntuk(auth()->user());
 
         return $count > 0 ? (string) $count : null;
     }

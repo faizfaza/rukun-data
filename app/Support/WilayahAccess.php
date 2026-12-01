@@ -10,6 +10,18 @@ use App\Models\Wilayah;
 // null = tanpa batas (superadmin), array kosong = tidak berhak atas RT mana pun.
 final class WilayahAccess
 {
+    /** @var array<string, list<int>|null> */
+    private static array $rtIdsCache = [];
+
+    /** @var array<string, list<int>|null> */
+    private static array $wilayahIdsCache = [];
+
+    public static function flushCache(): void
+    {
+        self::$rtIdsCache = [];
+        self::$wilayahIdsCache = [];
+    }
+
     /**
      * @return list<int>|null
      */
@@ -28,18 +40,23 @@ final class WilayahAccess
             return [];
         }
 
+        $cacheKey = $user->id.':'.($user->role?->value ?? '').':'.$user->id_wilayah;
+        if (array_key_exists($cacheKey, self::$rtIdsCache)) {
+            return self::$rtIdsCache[$cacheKey];
+        }
+
         $root = Wilayah::find($user->id_wilayah);
 
         if ($root === null) {
-            return [];
+            return self::$rtIdsCache[$cacheKey] = [];
         }
 
         if ($root->level === 'rt') {
-            return [$root->id];
+            return self::$rtIdsCache[$cacheKey] = [$root->id];
         }
 
         // Semua RT di seluruh keturunan wilayah pengguna (prefix path).
-        return Wilayah::where('level', 'rt')
+        return self::$rtIdsCache[$cacheKey] = Wilayah::where('level', 'rt')
             ->where('path', 'like', $root->path.'%')
             ->pluck('id')
             ->all();
@@ -61,13 +78,18 @@ final class WilayahAccess
             return [];
         }
 
+        $cacheKey = $user->id.':'.($user->role?->value ?? '').':'.$user->id_wilayah;
+        if (array_key_exists($cacheKey, self::$wilayahIdsCache)) {
+            return self::$wilayahIdsCache[$cacheKey];
+        }
+
         $root = Wilayah::find($user->id_wilayah);
 
         if ($root === null) {
-            return [];
+            return self::$wilayahIdsCache[$cacheKey] = [];
         }
 
-        return Wilayah::where('path', 'like', $root->path.'%')
+        return self::$wilayahIdsCache[$cacheKey] = Wilayah::where('path', 'like', $root->path.'%')
             ->pluck('id')
             ->all();
     }

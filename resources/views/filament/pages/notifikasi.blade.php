@@ -3,9 +3,12 @@
         $user = auth()->user();
         $unreadHasilCount = $this->getUnreadHasilCount();
         $pendingAntreanCount = $this->getPendingAntreanCount();
-        $hasilNotifList = $this->getHasilNotifList();
-        $antreanList = $this->getAntreanList();
-        $logPerubahanKk = $this->getLogPerubahanKk();
+        $logPerubahanKkCount = $this->getLogPerubahanKkCount();
+
+        // Muat data hanya untuk tab yang sedang aktif agar perpindahan halaman instan
+        $hasilNotifList = $this->tab === 'hasil' ? $this->getHasilNotifList() : collect();
+        $antreanList = $this->tab === 'antrean' ? $this->getAntreanList() : collect();
+        $logPerubahanKk = $this->tab === 'log_kk' ? $this->getLogPerubahanKk() : collect();
 
         $urlValidasi = \App\Filament\Resources\ValidasiPerubahanResource::getUrl('index');
         $urlLog = \App\Filament\Resources\AuditLogResource::getUrl('index');
@@ -85,7 +88,7 @@
                 >
                     <span>Perubahan Data KK</span>
                     <span class="inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold {{ $this->tab === 'log_kk' ? 'bg-white/20 text-white' : 'bg-[#ebf4ff] text-[#0b4a7d]' }}">
-                        {{ $logPerubahanKk->count() }}
+                        {{ $logPerubahanKkCount }}
                     </span>
                 </button>
             </div>

@@ -65,6 +65,45 @@ class NotifikasiValidasi extends Model
         }
     }
 
+    private static ?bool $tabelAda = null;
+
+    /** @var array<int, int> */
+    private static array $unreadMemo = [];
+
+    public static function tabelTersedia(): bool
+    {
+        if (self::$tabelAda === null) {
+            try {
+                self::$tabelAda = Schema::hasTable('notifikasi_validasi');
+            } catch (\Throwable) {
+                self::$tabelAda = false;
+            }
+        }
+
+        return self::$tabelAda;
+    }
+
+    public static function jumlahBelumDibacaUntuk(int $userId): int
+    {
+        if (! static::tabelTersedia()) {
+            return 0;
+        }
+
+        if (isset(self::$unreadMemo[$userId])) {
+            return self::$unreadMemo[$userId];
+        }
+
+        return self::$unreadMemo[$userId] = static::query()
+            ->where('id_pengguna', $userId)
+            ->belumDibaca()
+            ->count();
+    }
+
+    public static function flushUnreadMemo(): void
+    {
+        self::$unreadMemo = [];
+    }
+
     public static function kirim(
         int $idPengguna,
         ?int $idValidasi,
@@ -74,9 +113,11 @@ class NotifikasiValidasi extends Model
         ?string $tautan = null,
     ): ?self {
         try {
-            if (! Schema::hasTable('notifikasi_validasi')) {
+            if (! static::tabelTersedia()) {
                 return null;
             }
+
+            unset(self::$unreadMemo[$idPengguna]);
 
             return static::create([
                 'id_pengguna' => $idPengguna,

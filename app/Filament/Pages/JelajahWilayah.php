@@ -1080,6 +1080,21 @@ class JelajahWilayah extends Page implements HasTable
 
     public function getDaftarProvinsiProperty(): array
     {
+        $user = auth()->user();
+        if ($user && ! $user->isSuperadmin() && ! $user->isAdmin() && $user->wilayah) {
+            $prov = $user->wilayah->ancestors()->firstWhere('level', 'provinsi');
+
+            return $prov ? [$prov->nama] : [];
+        }
+
+        if ($this->statusFilter === '') {
+            return \Illuminate\Support\Facades\Cache::remember(
+                'jelajah:provinsi:all',
+                3600,
+                fn (): array => Wilayah::where('level', 'provinsi')->orderBy('nama')->pluck('nama')->all(),
+            );
+        }
+
         $q = Wilayah::where('level', 'provinsi');
         if ($this->statusFilter === 'aktif') {
             $q->where('is_active', true);
@@ -1092,6 +1107,21 @@ class JelajahWilayah extends Page implements HasTable
 
     public function getDaftarKabkotaProperty(): array
     {
+        $user = auth()->user();
+        if ($user && ! $user->isSuperadmin() && ! $user->isAdmin() && $user->wilayah) {
+            $kab = $user->wilayah->ancestors()->firstWhere('level', 'kabupaten_kota');
+
+            return $kab ? [$kab->nama] : [];
+        }
+
+        if ($this->statusFilter === '' && blank($this->filterProvinsi)) {
+            return \Illuminate\Support\Facades\Cache::remember(
+                'jelajah:kabkota:top100',
+                3600,
+                fn (): array => Wilayah::where('level', 'kabupaten_kota')->orderBy('nama')->limit(100)->pluck('nama')->all(),
+            );
+        }
+
         $q = Wilayah::where('level', 'kabupaten_kota');
         if ($this->statusFilter === 'aktif') {
             $q->where('is_active', true);
@@ -1115,6 +1145,21 @@ class JelajahWilayah extends Page implements HasTable
 
     public function getDaftarKecamatanProperty(): array
     {
+        $user = auth()->user();
+        if ($user && ! $user->isSuperadmin() && ! $user->isAdmin() && $user->wilayah) {
+            $kec = $user->wilayah->ancestors()->firstWhere('level', 'kecamatan');
+
+            return $kec ? [$kec->nama] : [];
+        }
+
+        if ($this->statusFilter === '' && blank($this->filterKabkota)) {
+            return \Illuminate\Support\Facades\Cache::remember(
+                'jelajah:kecamatan:top50',
+                3600,
+                fn (): array => Wilayah::where('level', 'kecamatan')->orderBy('nama')->limit(50)->pluck('nama')->all(),
+            );
+        }
+
         $q = Wilayah::where('level', 'kecamatan');
         if ($this->statusFilter === 'aktif') {
             $q->where('is_active', true);
@@ -1134,6 +1179,21 @@ class JelajahWilayah extends Page implements HasTable
 
     public function getDaftarDesaProperty(): array
     {
+        $user = auth()->user();
+        if ($user && ! $user->isSuperadmin() && ! $user->isAdmin()) {
+            $desa = $user->desaWilayah();
+
+            return $desa ? [$desa->nama] : [];
+        }
+
+        if ($this->statusFilter === '' && blank($this->filterKecamatan)) {
+            return \Illuminate\Support\Facades\Cache::remember(
+                'jelajah:desa:top50',
+                3600,
+                fn (): array => Wilayah::whereIn('level', ['desa', 'dusun'])->orderBy('nama')->limit(50)->pluck('nama')->all(),
+            );
+        }
+
         $q = Wilayah::whereIn('level', ['desa', 'dusun']);
         if ($this->statusFilter === 'aktif') {
             $q->where('is_active', true);

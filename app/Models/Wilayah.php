@@ -201,6 +201,9 @@ class Wilayah extends Model
                 $wilayah->forceFill(['path' => $indukPath.$wilayah->id.'/'])->saveQuietly();
             });
         });
+
+        static::saved(fn () => \App\Support\WilayahAccess::flushCache());
+        static::deleted(fn () => \App\Support\WilayahAccess::flushCache());
     }
 
     public function parent(): BelongsTo

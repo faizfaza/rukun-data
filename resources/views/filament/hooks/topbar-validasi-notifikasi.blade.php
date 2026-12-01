@@ -4,43 +4,8 @@
         return;
     }
 
-    $pendingCount = 0;
-    try {
-        if (\Illuminate\Support\Facades\Schema::hasTable('validasi_perubahan')) {
-            $baseQuery = \App\Filament\Resources\ValidasiPerubahanResource::getEloquentQuery();
-
-            if ($user->isAdminRw()) {
-                $pendingCount = (clone $baseQuery)
-                    ->where('status', \App\Models\ValidasiPerubahan::STATUS_MENUNGGU_RW)
-                    ->count();
-            } elseif ($user->isAdminDesa() || $user->isSuperadmin() || $user->isAdmin()) {
-                $pendingCount = (clone $baseQuery)
-                    ->where('status', \App\Models\ValidasiPerubahan::STATUS_MENUNGGU_DESA)
-                    ->count();
-            } else {
-                $pendingCount = (clone $baseQuery)
-                    ->whereIn('status', [
-                        \App\Models\ValidasiPerubahan::STATUS_MENUNGGU_RW,
-                        \App\Models\ValidasiPerubahan::STATUS_MENUNGGU_DESA,
-                    ])
-                    ->count();
-            }
-        }
-    } catch (\Throwable) {
-        $pendingCount = 0;
-    }
-
-    $unreadHasilCount = 0;
-    try {
-        if (\Illuminate\Support\Facades\Schema::hasTable('notifikasi_validasi')) {
-            $unreadHasilCount = \App\Models\NotifikasiValidasi::query()
-                ->where('id_pengguna', $user->id)
-                ->belumDibaca()
-                ->count();
-        }
-    } catch (\Throwable) {
-        $unreadHasilCount = 0;
-    }
+    $pendingCount = \App\Filament\Resources\ValidasiPerubahanResource::jumlahAntreanAktifUntuk($user);
+    $unreadHasilCount = \App\Models\NotifikasiValidasi::jumlahBelumDibacaUntuk((int) $user->id);
 
     $badgeTotal = $user->isAdminRt()
         ? ($unreadHasilCount > 0 ? $unreadHasilCount : $pendingCount)

@@ -11,8 +11,8 @@ use App\Filament\Resources\UserResource\Pages\ListUsers;
 use App\Models\Anggota;
 use App\Models\Keluarga;
 use App\Models\User;
+use App\Models\ValidasiPerubahan;
 use App\Models\Wilayah;
-use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -126,14 +126,12 @@ class OperationalProfilesTest extends TestCase
         $row = ['nik' => '1234567890123456', 'nama_lengkap' => 'Nama Uji', 'tempat_lahir' => 'Bandung', 'tanggal_lahir' => '2000-01-01', 'jenis_kelamin' => 'L', 'status_kawin' => 'belum_kawin', 'id_agama' => 1, 'id_pendidikan' => 1, 'id_pekerjaan' => 1, 'id_hubungan' => 1];
         $other = $row;
         $other['id_hubungan'] = 3;
-        try {
-            Livewire::test(CreateKeluarga::class)
-                ->fillForm(['id_wilayah' => $w['rt1']->id, 'no_kk' => '1234567890123456', 'alamat' => 'Uji', 'kode_pos' => '12345', 'anggota' => [$row, $other]])->call('create');
-            $this->fail('Duplicate NIK accepted');
-        } catch (QueryException) {
-            $this->assertSame(0, Keluarga::count());
-            $this->assertSame(0, Anggota::count());
-        }
+        // Dulu baru tertahan di database (galat server); sekarang pesannya jelas di formulir.
+        Livewire::test(CreateKeluarga::class)
+            ->fillForm(['id_wilayah' => $w['rt1']->id, 'no_kk' => '1234567890123456', 'alamat' => 'Uji', 'kode_pos' => '12345', 'anggota' => [$row, $other]])->call('create')
+            ->assertSee('NIK ini sudah dipakai anggota lain di KK ini.');
+        $this->assertSame(0, Keluarga::count());
+        $this->assertSame(0, Anggota::count());
     }
 
     public function test_existing_member_profile_can_be_updated_in_inactive_region_but_new_assignment_cannot(): void
@@ -153,6 +151,8 @@ class OperationalProfilesTest extends TestCase
     {
         $w = $this->seedDasar();
         $rt = $this->makeUser('rt', 'admin_rt', $w['rt1']->id);
+        $rw = $this->makeUser('rw', 'admin_rw', $w['rw']->id);
+        $desa = $this->makeUser('desa', 'admin_desa', $w['desa']->id);
         $k = $this->makeKeluarga($w['rt1']->id, '1234567890123456', [['nik' => '1234567890123456', 'hubungan' => 1]], $rt->id);
         $member = $k->anggota()->firstOrFail();
         $member->update(['profil' => ['nama_sekolah' => 'Sekolah Lama']]);
@@ -160,6 +160,11 @@ class OperationalProfilesTest extends TestCase
         Livewire::test(EditAnggota::class, ['record' => $member->id])
             ->assertFormSet(['nik' => '1234567890123456', 'profil.nama_sekolah' => 'Sekolah Lama'])
             ->fillForm(['profil.nama_sekolah' => 'Sekolah Baru'])->call('save')->assertHasNoFormErrors();
+        // Perubahan dari RT ditahan sampai disahkan Desa.
+        $this->assertSame('Sekolah Lama', $member->fresh()->profil['nama_sekolah']);
+        $tiket = ValidasiPerubahan::where('nama_tabel', 'anggota')->sole();
+        $tiket->setujuiOlehRw($rw);
+        $tiket->fresh()->setujuiOlehDesa($desa);
         $this->assertSame('Sekolah Baru', $member->fresh()->profil['nama_sekolah']);
         Livewire::test(EditKeluarga::class, ['record' => $k->id])
             ->assertFormSet(['no_kk' => '1234567890123456'])->call('save')->assertHasNoFormErrors();

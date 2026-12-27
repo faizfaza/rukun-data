@@ -48,6 +48,13 @@ final class OperationalGuard
             unset($profil['tanggal_perceraian'], $profil['nomor_perceraian']);
             $model->profil = $profil;
         }
+        // Belum kawin: data perkawinan tidak bisa ditambah atau diubah. Isian data lama baru
+        // terhapus bila statusnya memang diubah, supaya tidak hilang diam-diam.
+        if ($model instanceof Anggota && ! AturanKeluarga::pernahKawin($model->status_kawin) && $model->profil) {
+            $asal = $model->exists && ! $model->isDirty('status_kawin') ? (array) $model->getOriginal('profil') : [];
+            $kunci = array_flip(AturanKeluarga::KOLOM_PERKAWINAN);
+            $model->profil = [...array_diff_key($model->profil, $kunci), ...array_intersect_key($asal, $kunci)];
+        }
         if ($model instanceof Keluarga && (! $model->exists || $model->isDirty('id_wilayah'))) {
             self::wilayah($model->id_wilayah, 'rt');
         }

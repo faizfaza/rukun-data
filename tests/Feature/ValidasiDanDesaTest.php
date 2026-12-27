@@ -205,6 +205,38 @@ class ValidasiDanDesaTest extends TestCase
         $this->assertSame('pindah', $anggotaPindah->fresh()->status_kependudukan);
     }
 
+    public function test_rincian_tiket_kk_baru_menampilkan_semua_anggota_dengan_nik_tersamar(): void
+    {
+        $w = $this->seedDasar();
+        $adminRw = $this->makeUser('ketua-rw', 'admin_rw', $w['rw']->id);
+        $adminRt = $this->makeUser('ketua-rt1', 'admin_rt', $w['rt1']->id);
+
+        $this->actingAs($adminRt);
+        $keluarga = $this->makeKeluarga($w['rt1']->id, '6371010101000001', [
+            ['nik' => '6371010101800001', 'hubungan' => 1],
+            ['nik' => '6371010101850002', 'hubungan' => 2],
+            ['nik' => '6371010101150003', 'hubungan' => 3],
+        ], $adminRt->id);
+        $tiket = ValidasiPerubahan::where('nama_tabel', 'keluarga')->where('id_record', $keluarga->id)->firstOrFail();
+
+        $this->actingAs($adminRw);
+        Livewire::test(ValidasiPerubahanResource\Pages\ListValidasiPerubahans::class)
+            ->mountTableAction('lihatRincian', $tiket)
+            ->assertMountedActionModalSee(['Anggota yang Diajukan (3 orang)', '1. Anggota 0 (Kepala Keluarga)', '2. Anggota 1 (Istri)', '3. Anggota 2 (Anak)', 'Nama Ibu', '850002'])
+            ->assertMountedActionModalDontSee(['6371010101800001', '6371010101850002', '6371010101150003']);
+
+        // Daftar di tiket adalah data saat diajukan, tidak ikut berubah sesudahnya.
+        $keluarga->anggota()->withoutGlobalScopes()->first()->forceFill(['nama_lengkap' => 'Nama Sesudahnya'])->saveQuietly();
+        $this->assertSame('Anggota 0', $tiket->fresh()->anggotaDiajukan()[0]['nama']);
+
+        // Tiket lama yang belum menyimpan daftar anggota memakai data KK saat ini.
+        $payload = $tiket->fresh()->payloadData;
+        unset($payload['anggota_diajukan']);
+        $tiket->update(['payload' => $payload]);
+        $this->assertCount(3, $tiket->fresh()->anggotaDiajukan());
+        $this->assertSame('Nama Sesudahnya', $tiket->fresh()->anggotaDiajukan()[0]['nama']);
+    }
+
     public function test_admin_desa_dapat_kelola_admin_rw_rt_lihat_log_dan_atur_kustomisasi_desa(): void
     {
         $w = $this->seedDasar();

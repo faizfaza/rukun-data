@@ -10,6 +10,7 @@ use App\Models\RefAgama;
 use App\Models\RefHubungan;
 use App\Models\RefPekerjaan;
 use App\Models\RefPendidikan;
+use App\Support\AturanKeluarga;
 use App\Support\SensitiveData;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -21,6 +22,8 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
@@ -28,6 +31,7 @@ use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 // PRD F5/F7: profil individu + pencarian NIK persis. Entri anggota hanya
 // lewat halaman Keluarga (F4), sehingga resource ini tanpa halaman create.
@@ -71,12 +75,18 @@ class AnggotaResource extends Resource
                         'pattern' => '[0-9]{16}',
                         'oninput' => "this.value = this.value.replace(/[^0-9]/g, '').slice(0, 16)",
                     ])
-                    ->formatStateUsing(fn (?string $state, ?Anggota $record = null): ?string => $state ?? $record?->nik),
+                    ->formatStateUsing(fn (?string $state, ?Anggota $record = null): ?string => $state ?? $record?->nik)
+                    ->live(onBlur: true)
+                    ->afterStateUpdated(self::isiOtomatis('nik'))
+                    ->afterStateUpdated(KeluargaResource::periksaSaatDiisi())
+                    ->rule(fn (?Anggota $record = null): \Closure => KeluargaResource::nikBelumTerdaftar($record?->id)),
                 TextInput::make('nama_lengkap')
                     ->label('Nama lengkap')
                     ->required()
                     ->maxLength(100)
-                    ->formatStateUsing(fn (?string $state, ?Anggota $record = null): ?string => $state ?? $record?->nama_lengkap),
+                    ->formatStateUsing(fn (?string $state, ?Anggota $record = null): ?string => $state ?? $record?->nama_lengkap)
+                    ->live(onBlur: true)
+                    ->dehydrateStateUsing(fn (?string $state): string => Str::squish((string) $state)),
                 TextInput::make('tempat_lahir')
                     ->label('Tempat lahir')
                     ->required()
@@ -84,11 +94,15 @@ class AnggotaResource extends Resource
                 DatePicker::make('tanggal_lahir')
                     ->label('Tanggal lahir')
                     ->required()
-                    ->maxDate(now()),
+                    ->maxDate(now())
+                    ->live(onBlur: true)
+                    ->afterStateUpdated(self::isiOtomatis('tanggal_lahir'))
+                    ->helperText(fn (?string $state): ?string => KeluargaResource::teksUmur($state)),
                 Select::make('jenis_kelamin')
                     ->label('Jenis kelamin')
                     ->options(['L' => 'Laki-laki', 'P' => 'Perempuan'])
-                    ->required(),
+                    ->required()
+                    ->live(),
                 Select::make('status_kependudukan')
                     ->label('Status kependudukan')
                     ->options([
@@ -96,7 +110,8 @@ class AnggotaResource extends Resource
                         'pindah' => 'Pindah',
                         'meninggal' => 'Meninggal Dunia',
                     ])
-                    ->default('menetap'),
+                    ->default('menetap')
+                    ->live(),
                 Select::make('status_kawin')->live()
                     ->label('Status kawin')
                     ->options([
@@ -105,7 +120,8 @@ class AnggotaResource extends Resource
                         'cerai_hidup' => 'Cerai hidup',
                         'cerai_mati' => 'Cerai mati',
                     ])
-                    ->required(),
+                    ->required()
+                    ->afterStateUpdated(self::isiOtomatis('status_kawin')),
                 Select::make('id_agama')
                     ->label('Agama')
                     ->options(RefAgama::pluck('nama', 'id'))
@@ -121,7 +137,9 @@ class AnggotaResource extends Resource
                 Select::make('id_hubungan')
                     ->label('Hubungan')
                     ->options(RefHubungan::pluck('nama', 'id'))
-                    ->required(),
+                    ->required()
+                    ->live()
+                    ->afterStateUpdated(self::isiOtomatis('id_hubungan')),
                 TextInput::make('nama_ayah')
                     ->label('Nama ayah')
                     ->formatStateUsing(fn (?string $state, ?Anggota $record = null): ?string => $state ?? $record?->nama_ayah),
@@ -136,6 +154,38 @@ class AnggotaResource extends Resource
                 ...Profil::anggota(),
             ])->columns(3),
         ]);
+    }
+
+    /**
+     * Anggota lain dari database, orang ini dari isian formulir.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private static function barisFormulir(Get $get, Anggota $record): array
+    {
+        $rows = Anggota::barisAturan($record->id_keluarga);
+        foreach (['nik', 'nama_lengkap', 'tanggal_lahir', 'jenis_kelamin', 'status_kependudukan', 'status_kawin', 'id_agama', 'id_pendidikan', 'id_pekerjaan', 'id_hubungan', 'nama_ayah', 'nama_ibu', 'profil'] as $k) {
+            $rows[$record->id][$k] = $get($k);
+        }
+
+        return $rows;
+    }
+
+    /** Isian otomatis dari anggota lain di KK yang sama; hanya mengisi formulir ini. */
+    private static function isiOtomatis(string $kolom): \Closure
+    {
+        return function (Get $get, Set $set, mixed $old, ?Anggota $record) use ($kolom): void {
+            if ($record === null) {
+                return;
+            }
+
+            $rows = self::barisFormulir($get, $record);
+            foreach (AturanKeluarga::isianOtomatis($rows, $record->id, $kolom, $old, KeluargaResource::acuanIsianOtomatis()) as $path => $nilai) {
+                if (Str::before($path, '.') === (string) $record->id) {
+                    $set(Str::after($path, '.'), $nilai);
+                }
+            }
+        };
     }
 
     public static function table(Table $table): Table

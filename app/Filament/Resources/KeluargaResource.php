@@ -11,6 +11,7 @@ use App\Models\RefHubungan;
 use App\Models\RefPekerjaan;
 use App\Models\RefPendidikan;
 use App\Models\Wilayah;
+use App\Support\AturanKeluarga;
 use App\Support\SensitiveData;
 use App\Support\WilayahAccess;
 use Filament\Actions\Action;
@@ -21,6 +22,7 @@ use Filament\Actions\RestoreAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Field;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -38,6 +40,10 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Livewire\Component as LivewireComponent;
 
 // PRD §6/§7: entri keluarga + anggota dalam satu halaman dan satu transaksi;
 // daftar hanya menampilkan No KK tersamar, pencarian via hash (§9.4).
@@ -277,6 +283,9 @@ class KeluargaResource extends Resource
                         ->maxLength(16)
                         ->rule('regex:/^[0-9]{16}$/')
                         ->formatStateUsing(fn (?string $state, ?Keluarga $record = null): ?string => $state ?? $record?->no_kk)
+                        ->live(onBlur: true)
+                        ->afterStateUpdated(self::periksaSaatDiisi())
+                        ->rule(fn (?Keluarga $record = null): \Closure => self::noKkBelumTerdaftar($record?->id))
                         ->validationMessages([
                             'regex' => 'No KK harus 16 digit angka.',
                             'min' => 'No KK harus 16 digit angka.',
@@ -291,6 +300,7 @@ class KeluargaResource extends Resource
                     TextInput::make('kode_pos')
                         ->label('Kode Pos')
                         ->placeholder('5 digit angka')
+                        ->default(fn (): ?string => self::kodePosRt(request()->integer('id_wilayah') ?: (auth()->user()?->isAdminRt() ? auth()->user()->id_wilayah : null)))
                         ->required()
                         ->length(5)
                         ->minLength(5)
@@ -489,12 +499,17 @@ class KeluargaResource extends Resource
                                 'oninput' => "this.value = this.value.replace(/[^0-9]/g, '').slice(0, 16)",
                             ])
                             ->live(onBlur: true)
+                            ->afterStateUpdated(self::isiOtomatis('nik'))
+                            ->afterStateUpdated(self::periksaSaatDiisi())
+                            ->rule(fn (?Anggota $record = null): \Closure => self::nikBelumTerdaftar($record?->id))
                             ->formatStateUsing(fn (?string $state, ?Anggota $record = null): ?string => $state ?? $record?->nik),
                         TextInput::make('nama_lengkap')
                             ->label('Nama lengkap')
                             ->required()
                             ->maxLength(100)
                             ->live(onBlur: true)
+                            ->afterStateUpdated(self::isiOtomatis('nama_lengkap'))
+                            ->dehydrateStateUsing(fn (?string $state): string => Str::squish((string) $state))
                             ->formatStateUsing(fn (?string $state, ?Anggota $record = null): ?string => $state ?? $record?->nama_lengkap),
                         Select::make('status_kependudukan')
                             ->label('Status Kependudukan')
@@ -508,6 +523,7 @@ class KeluargaResource extends Resource
                             ->helperText(fn (Get $get): ?string => (int) $get('id_hubungan') === RefHubungan::KEPALA
                                 ? 'Jika Kepala Keluarga diubah ke Pindah/Menetap, anggota lain otomatis ikut menyesuaikan (masih bisa diubah per orang).'
                                 : null)
+                            ->afterStateUpdated(self::isiOtomatis('status_kependudukan'))
                             ->afterStateUpdated(function (?string $state, Get $get, Set $set): void {
                                 if ((int) $get('id_hubungan') !== RefHubungan::KEPALA || ! in_array($state, ['pindah', 'menetap'], true)) {
                                     return;
@@ -532,11 +548,16 @@ class KeluargaResource extends Resource
                         DatePicker::make('tanggal_lahir')
                             ->label('Tanggal lahir')
                             ->required()
-                            ->maxDate(now()),
+                            ->maxDate(now())
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(self::isiOtomatis('tanggal_lahir'))
+                            ->helperText(fn (?string $state): ?string => self::teksUmur($state)),
                         Select::make('jenis_kelamin')
                             ->label('Jenis kelamin')
                             ->options(['L' => 'Laki-laki', 'P' => 'Perempuan'])
-                            ->required(),
+                            ->required()
+                            ->live()
+                            ->afterStateUpdated(self::isiOtomatis('jenis_kelamin')),
                         Select::make('status_kawin')->live()
                             ->label('Status kawin')
                             ->options([
@@ -545,11 +566,14 @@ class KeluargaResource extends Resource
                                 'cerai_hidup' => 'Cerai hidup',
                                 'cerai_mati' => 'Cerai mati',
                             ])
-                            ->required(),
+                            ->required()
+                            ->afterStateUpdated(self::isiOtomatis('status_kawin')),
                         Select::make('id_agama')
                             ->label('Agama')
                             ->options(RefAgama::pluck('nama', 'id'))
-                            ->required(),
+                            ->required()
+                            ->live()
+                            ->afterStateUpdated(self::isiOtomatis('id_agama')),
                         Select::make('id_pendidikan')
                             ->label('Pendidikan')
                             ->options(RefPendidikan::pluck('nama', 'id'))
@@ -562,7 +586,8 @@ class KeluargaResource extends Resource
                             ->label('Hubungan')
                             ->options(RefHubungan::pluck('nama', 'id'))
                             ->required()
-                            ->live(),
+                            ->live()
+                            ->afterStateUpdated(self::isiOtomatis('id_hubungan')),
                         TextInput::make('nama_ayah')
                             ->label('Nama ayah')
                             ->formatStateUsing(fn (?string $state, ?Anggota $record = null): ?string => $state ?? $record?->nama_ayah),
@@ -580,6 +605,92 @@ class KeluargaResource extends Resource
             ])->columnSpanFull(),
         ])
             ->columns(1);
+    }
+
+    /** Isian otomatis antarkartu anggota; aturannya ada di AturanKeluarga. */
+    private static function isiOtomatis(string $kolom): \Closure
+    {
+        return function (Field $component, Get $get, Set $set, mixed $old) use ($kolom): void {
+            $semuaAnggota = $get('../../anggota');
+            if (! is_array($semuaAnggota)) {
+                return;
+            }
+
+            $kunci = Str::afterLast($component->getContainer()->getStatePath(), '.');
+            foreach (AturanKeluarga::isianOtomatis($semuaAnggota, $kunci, $kolom, $old, self::acuanIsianOtomatis()) as $path => $nilai) {
+                $set("../../anggota.{$path}", $nilai);
+            }
+        };
+    }
+
+    /** @return array{tidak_bekerja: ?int, tidak_sekolah: ?int} */
+    public static function acuanIsianOtomatis(): array
+    {
+        return [
+            'tidak_bekerja' => RefPekerjaan::where('nama', 'Tidak Bekerja')->value('id'),
+            'tidak_sekolah' => RefPendidikan::where('nama', 'Tidak Sekolah')->value('id'),
+        ];
+    }
+
+    /**
+     * Menolak penyimpanan bila aturan antaranggota dilanggar; pesannya muncul
+     * tepat di isian yang salah. Kesalahan yang sudah ada di data lama tidak
+     * menahan perubahan lain, supaya KK lama tetap bisa diubah.
+     *
+     * @param  array<array-key, array<string, mixed>>  $rows
+     */
+    public static function pastikanAturan(array $rows, ?Keluarga $lama = null): void
+    {
+        $sebelum = $lama ? Arr::prependKeysWith(AturanKeluarga::periksa(Anggota::barisAturan($lama->id)), 'record-') : [];
+        $galat = array_diff_assoc(AturanKeluarga::periksa($rows), $sebelum);
+        if ($galat !== []) {
+            throw ValidationException::withMessages(Arr::prependKeysWith($galat, 'data.anggota.'));
+        }
+    }
+
+    public static function teksUmur(mixed $tanggalLahir): ?string
+    {
+        $umur = AturanKeluarga::umur($tanggalLahir);
+
+        return $umur === null ? null : "Umur {$umur} tahun.";
+    }
+
+    /** Nomor ganda langsung diberi tahu di isiannya, termasuk milik wilayah lain dan yang ada di arsip. */
+    public static function nikBelumTerdaftar(?int $kecualiId): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail) use ($kecualiId): void {
+            $ada = filled($value) ? Anggota::findByNik((string) $value) : null;
+            if ($ada !== null && $ada->id !== $kecualiId) {
+                $fail($ada->trashed() ? 'NIK ini ada di arsip (terhapus). Pulihkan datanya, jangan dibuat ulang.' : 'NIK sudah terdaftar pada data lain.');
+            }
+        };
+    }
+
+    public static function noKkBelumTerdaftar(?int $kecualiId): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail) use ($kecualiId): void {
+            $ada = filled($value) ? Keluarga::findByNoKk((string) $value) : null;
+            if ($ada !== null && $ada->id !== $kecualiId) {
+                $fail($ada->trashed()
+                    ? 'No KK ini ada di arsip (terhapus). Pulihkan dulu lewat filter Sampah di daftar, lalu edit.'
+                    : 'No KK sudah terdaftar. Buka data keluarga yang ada untuk melihat atau mengubahnya.');
+            }
+        };
+    }
+
+    public static function periksaSaatDiisi(): \Closure
+    {
+        return function (Field $component, LivewireComponent $livewire, mixed $state): void {
+            if (filled($state)) {
+                $livewire->validateOnly($component->getStatePath());
+            }
+        };
+    }
+
+    /** Kode pos tetangga satu RT, supaya tidak perlu diketik ulang di tiap KK. */
+    private static function kodePosRt(?int $idRt): ?string
+    {
+        return $idRt ? Keluarga::where('id_wilayah', $idRt)->latest('id')->value('kode_pos') : null;
     }
 
     public static function table(Table $table): Table

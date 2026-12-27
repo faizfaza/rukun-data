@@ -146,6 +146,24 @@ class Anggota extends Model
         return SensitiveData::decrypt($value);
     }
 
+    /**
+     * Anggota satu KK dalam bentuk yang dipakai App\Support\AturanKeluarga.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function barisAturan(int $idKeluarga): array
+    {
+        return static::withoutGlobalScopes()
+            ->where('id_keluarga', $idKeluarga)
+            ->whereNull('deleted_at')
+            ->get()
+            ->mapWithKeys(fn (Anggota $a): array => [$a->id => [
+                ...$a->only(['nik', 'nama_lengkap', 'jenis_kelamin', 'status_kependudukan', 'status_kawin', 'id_agama', 'id_hubungan', 'nama_ayah', 'nama_ibu', 'profil']),
+                'tanggal_lahir' => $a->tanggal_lahir?->format('Y-m-d'),
+            ]])
+            ->all();
+    }
+
     public static function findByNik(string $nik): ?self
     {
         return static::withoutGlobalScopes()

@@ -145,6 +145,39 @@ class AuditFormatter
     }
 
     /**
+     * Daftar anggota sebuah KK untuk diperiksa RW/Desa di tiket validasi.
+     * NIK selalu tersamar, sama seperti nomor lain di tiket.
+     *
+     * @return list<array<string, string>>
+     */
+    public static function ringkasanAnggota(int $idKeluarga): array
+    {
+        return Anggota::withoutGlobalScopes()
+            ->with(['hubungan', 'agama', 'pendidikan', 'pekerjaan'])
+            ->where('id_keluarga', $idKeluarga)
+            ->whereNull('deleted_at')
+            ->orderBy('id_hubungan')
+            ->orderBy('tanggal_lahir')
+            ->get()
+            ->map(fn (Anggota $a): array => [
+                'nama' => $a->nama_lengkap ?: '—',
+                'nik' => $a->nik_masked ?: '—',
+                'hubungan' => $a->hubungan?->nama ?? '—',
+                'jenis_kelamin' => $a->jenis_kelamin === 'P' ? 'Perempuan' : ($a->jenis_kelamin === 'L' ? 'Laki-laki' : '—'),
+                'lahir' => ($a->tempat_lahir ?: '—').', '.($a->tanggal_lahir?->format('d M Y') ?? '—'),
+                'status_kawin' => self::labelStatusKawin($a->status_kawin),
+                'agama' => $a->agama?->nama ?? '—',
+                'pendidikan' => $a->pendidikan?->nama ?? '—',
+                'pekerjaan' => $a->pekerjaan?->nama ?? '—',
+                'status_kependudukan' => self::labelStatusKependudukan($a->status_kependudukan),
+                'nama_ayah' => $a->nama_ayah ?: '—',
+                'nama_ibu' => $a->nama_ibu ?: '—',
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
      * Membangun payload detail saat event model terjadi di AuditObserver.
      *
      * @param  array<string, string>  $sebelum

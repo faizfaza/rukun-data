@@ -65,6 +65,7 @@ class CreateKeluarga extends CreateRecord
         $raw = $this->form->getRawState();
 
         $this->assertNoDuplicates($data['no_kk'], $raw['anggota'] ?? []);
+        KeluargaResource::pastikanAturan($raw['anggota'] ?? []);
 
         return $data;
     }

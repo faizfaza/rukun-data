@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\AuditFormatter;
 use App\Support\SensitiveData;
 use App\Support\WilayahAccess;
 use Illuminate\Database\Eloquent\Model;
@@ -520,6 +521,21 @@ class ValidasiPerubahan extends Model
                     ->update($rawBefore);
             }
         }
+    }
+
+    /**
+     * Anggota yang diajukan bersama KK baru. Tiket lama yang belum menyimpan
+     * daftarnya memakai data anggota KK saat ini.
+     *
+     * @return list<array<string, string>>
+     */
+    public function anggotaDiajukan(): array
+    {
+        if ($this->nama_tabel !== 'keluarga' || $this->aksi !== 'created') {
+            return [];
+        }
+
+        return $this->payloadData['anggota_diajukan'] ?? AuditFormatter::ringkasanAnggota((int) $this->id_record);
     }
 
     public function labelKeluargaTerkait(): string

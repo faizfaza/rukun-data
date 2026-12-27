@@ -204,7 +204,9 @@ class AuditObserver
                     $freshPayload = AuditFormatter::buildPayload($kkFresh, 'created', []);
                     $existingKkTicket->update([
                         'ringkasan' => $freshPayload['ringkasan'] ?? $existingKkTicket->ringkasan,
-                        'payload' => array_merge($existingKkTicket->payloadData, $freshPayload),
+                        'payload' => array_merge($existingKkTicket->payloadData, $freshPayload, [
+                            'anggota_diajukan' => AuditFormatter::ringkasanAnggota((int) $idKeluarga),
+                        ]),
                     ]);
                 }
 

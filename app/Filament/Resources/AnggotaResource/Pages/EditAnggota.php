@@ -7,10 +7,12 @@ use App\Filament\Resources\AnggotaResource;
 use App\Models\Anggota;
 use App\Models\RefHubungan;
 use App\Observers\AuditObserver;
+use App\Support\AturanKeluarga;
 use App\Support\SensitiveData;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class EditAnggota extends EditRecord
@@ -74,7 +76,34 @@ class EditAnggota extends EditRecord
             }
         }
 
+        $this->pastikanAturan($data);
+
         return $data;
+    }
+
+    /**
+     * Aturan antaranggota, dilihat dari satu orang. Kesalahan pada anggota lain
+     * hanya ditahan bila baru muncul karena perubahan ini.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function pastikanAturan(array $data): void
+    {
+        $id = $this->getRecord()->getKey();
+        $sebelum = Anggota::barisAturan($this->getRecord()->id_keluarga);
+        $sesudah = $sebelum;
+        $sesudah[$id] = array_merge($sesudah[$id] ?? [], $data);
+
+        $galat = [];
+        foreach (array_diff_assoc(AturanKeluarga::periksa($sesudah), AturanKeluarga::periksa($sebelum)) as $path => $pesan) {
+            $galat['data.'.Str::after($path, '.')] = Str::before($path, '.') === (string) $id
+                ? $pesan
+                : ($sesudah[(int) Str::before($path, '.')]['nama_lengkap'] ?? 'Anggota lain').': '.$pesan;
+        }
+
+        if ($galat !== []) {
+            throw ValidationException::withMessages($galat);
+        }
     }
 
     protected function getRedirectUrl(): ?string

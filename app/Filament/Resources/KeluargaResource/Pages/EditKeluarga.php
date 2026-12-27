@@ -34,6 +34,13 @@ class EditKeluarga extends EditRecord
         return parent::getSaveFormAction()->label('Simpan keluarga');
     }
 
+    // Diperiksa sebelum kartu anggota tersimpan, supaya masih bisa dibandingkan
+    // dengan data lama di database.
+    protected function afterValidate(): void
+    {
+        KeluargaResource::pastikanAturan($this->form->getRawState()['anggota'] ?? [], $this->record);
+    }
+
     protected function mutateFormDataBeforeSave(array $data): array
     {
         $isSame = ($this->form->getRawState()['ktp_sama_domisili'] ?? false) || ! empty($data['ktp_sama_domisili']);

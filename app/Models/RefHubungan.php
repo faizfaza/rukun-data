@@ -4,11 +4,17 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-// Id 1 ditetapkan sebagai kepala keluarga (diisi seeder) dan dipakai
-// aturan satu-kepala di model Anggota.
+// Id mengikuti urutan DatabaseSeeder. Id 1 (kepala keluarga) dipakai aturan
+// satu-kepala di model Anggota; sisanya dipakai App\Support\AturanKeluarga.
 class RefHubungan extends Model
 {
     public const KEPALA = 1;
+
+    public const ISTRI = 2;
+
+    public const ANAK = 3;
+
+    public const MENANTU = 4;
 
     protected $table = 'ref_hubungan';
 

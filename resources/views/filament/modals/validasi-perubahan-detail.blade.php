@@ -6,6 +6,7 @@
     $sebelum = $payload['sebelum'] ?? [];
     $sesudah = $payload['sesudah'] ?? [];
     $dataPindah = $payload['data_pindah'] ?? null;
+    $anggotaDiajukan = $record->anggotaDiajukan();
 
     $tahapRwSelesai = in_array($record->status, [\App\Models\ValidasiPerubahan::STATUS_MENUNGGU_DESA, \App\Models\ValidasiPerubahan::STATUS_DISETUJUI], true);
     $tahapDesaSelesai = $record->status === \App\Models\ValidasiPerubahan::STATUS_DISETUJUI;
@@ -189,5 +190,41 @@
             </dl>
         </div>
     @endif
-</div>
 
+    {{-- Anggota yang ikut didaftarkan bersama KK baru --}}
+    @if($anggotaDiajukan !== [])
+        <div class="rounded-xl border border-gray-200 bg-white p-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-3">
+                Anggota yang Diajukan ({{ count($anggotaDiajukan) }} orang)
+            </div>
+            <div class="space-y-6">
+                @foreach($anggotaDiajukan as $anggota)
+                    <div>
+                        <div class="font-semibold text-gray-900 mb-2">
+                            {{ $loop->iteration }}. {{ $anggota['nama'] }} ({{ $anggota['hubungan'] }})
+                        </div>
+                        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-xs">
+                            @foreach([
+                                'nik' => 'NIK (Tersamar)',
+                                'lahir' => 'Tempat, Tanggal Lahir',
+                                'jenis_kelamin' => 'Jenis Kelamin',
+                                'status_kawin' => 'Status Perkawinan',
+                                'agama' => 'Agama',
+                                'pendidikan' => 'Pendidikan',
+                                'pekerjaan' => 'Pekerjaan',
+                                'status_kependudukan' => 'Status Kependudukan',
+                                'nama_ayah' => 'Nama Ayah',
+                                'nama_ibu' => 'Nama Ibu',
+                            ] as $kolom => $judul)
+                                <div class="border-b border-gray-100 pb-1.5 flex justify-between gap-2">
+                                    <dt class="text-gray-500">{{ $judul }}</dt>
+                                    <dd class="font-semibold text-gray-900 text-right">{{ $anggota[$kolom] ?? '—' }}</dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+</div>

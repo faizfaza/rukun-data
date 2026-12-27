@@ -2,6 +2,7 @@
 
 namespace App\Filament\Schemas;
 
+use App\Support\AturanKeluarga;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -40,10 +41,17 @@ final class Profil
                 if (str_contains($key, 'perceraian')) {
                     $field->visible(fn (Get $get) => $get('status_kawin') === 'cerai_hidup');
                 }
+                if (in_array($key, AturanKeluarga::KOLOM_PERKAWINAN, true)) {
+                    $terkunci = fn (Get $get): bool => ! AturanKeluarga::pernahKawin($get('status_kawin'));
+                    $field->disabled($terkunci)->dehydrated()
+                        ->extraAttributes(fn (Get $get): array => $terkunci($get) ? ['style' => 'opacity: .5'] : []);
+                }
                 $fields[] = $field->label(self::FIELDS[$key])->nullable();
             }
             $sections[] = Section::make($title)
-                ->description('Data tambahan (opsional) — klik untuk membuka atau menutup.')
+                ->description(fn (Get $get): string => $title === 'Pencatatan perkawinan' && ! AturanKeluarga::pernahKawin($get('status_kawin'))
+                    ? 'Terkunci. Bisa diisi setelah Status kawin dipilih selain Belum kawin.'
+                    : 'Data tambahan (opsional) — klik untuk membuka atau menutup.')
                 ->schema($fields)
                 ->columns(2)
                 ->collapsible()

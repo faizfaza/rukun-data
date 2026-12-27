@@ -38,6 +38,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 
 // PRD §6/§7: entri keluarga + anggota dalam satu halaman dan satu transaksi;
 // daftar hanya menampilkan No KK tersamar, pencarian via hash (§9.4).
@@ -61,12 +62,11 @@ class KeluargaResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Wilayah Penugasan RT')
+            Section::make('Wilayah')
                 ->description(fn (): string => auth()->user()?->isSuperadmin() || auth()->user()?->isAdmin()
-                    ? 'Pilih wilayah secara bertahap (terurut) mulai dari Provinsi hingga RT tujuan.'
+                    ? 'Pilih berurutan dari provinsi sampai RT.'
                     : 'Wilayah penugasan RT tempat keluarga ini didaftarkan.'
                 )
-                ->icon('heroicon-o-map-pin')
                 ->schema([
                     Select::make('provinsi_id')
                         ->label('1. Provinsi')
@@ -241,7 +241,7 @@ class KeluargaResource extends Resource
                         ->helperText(function (Get $get, ?Keluarga $record): ?string {
                             $user = auth()->user();
                             if ($user?->isAdminRt() && $user->wilayah) {
-                                return "Wilayah penugasan RT Anda: {$user->wilayah->alamatLengkap()}";
+                                return null;
                             }
                             if ($user?->isAdminRw() && $user->wilayah) {
                                 return "Pilih RT di bawah RW penugasan Anda: {$user->wilayah->alamatLengkap()}";
@@ -251,22 +251,16 @@ class KeluargaResource extends Resource
                             if (! $rtId) {
                                 return 'Pilih langkah 1 sampai 5 untuk memfilter RT tujuan.';
                             }
-                            $rt = Wilayah::find($rtId);
-                            if (! $rt) {
-                                return null;
-                            }
-
-                            return '📍 Lokasi Terpilih: '.$rt->alamatLengkap();
+                            return null;
                         })
                         ->columnSpan(fn (): int => auth()->user()?->isSuperadmin() || auth()->user()?->isAdmin() ? 1 : 3),
                 ])
                 ->columns(3)
                 ->columnSpanFull(),
 
-            // DESIGN.md §7.3: dua bagian pendek (data keluarga + data ekonomi)
-            // berbagi satu baris, sedangkan bagian anggota dibuat lebar penuh
-            // supaya daftar anggota yang panjang tidak menyisakan ruang kosong.
-            Grid::make(2)->schema([
+            // DESIGN.md §7.3: tiap bagian selebar halaman dan disusun ke bawah,
+            // supaya tepinya selalu sejajar walaupun isinya berbeda panjang.
+            Grid::make(1)->schema([
                 Section::make('Data Keluarga')->description(fn (?Keluarga $record) => $record && ! $record->wilayah->aktifEfektif() ? 'Wilayah nonaktif: koreksi data lama diperbolehkan; penambahan data baru diblokir sampai wilayah dan induknya aktif.' : null)->schema([
                     TextInput::make('no_kk')
                         ->label('No KK')
@@ -363,7 +357,7 @@ class KeluargaResource extends Resource
                         ->columnSpanFull(),
                 ])->columns(2),
 
-                Section::make('Data Ekonomi & Fasilitas')->schema([
+                Section::make('Ekonomi dan Aset')->schema([
                     Repeater::make('ekonomi')
                         ->relationship()
                         ->mutateRelationshipDataBeforeFillUsing(function (array $data, ?Keluarga $record): array {
@@ -374,7 +368,9 @@ class KeluargaResource extends Resource
 
                             return $data;
                         })
-                        ->label('Kategori Ekonomi')
+                        ->label('Kategori ekonomi')
+                        ->hiddenLabel()
+                        ->extraAttributes(['class' => 'rd-tanpa-judul'])
                         ->maxItems(1)
                         ->defaultItems(0)
                         ->addActionLabel('Tambah data ekonomi')
@@ -399,13 +395,14 @@ class KeluargaResource extends Resource
                         ]),
                     Repeater::make('aset')
                         ->relationship('aset')
-                        ->label('Aset & Fasilitas Keluarga (Opsional)')
+                        ->label('Aset (opsional)')
+                        ->extraAttributes(['class' => 'rd-tanpa-judul'])
                         ->defaultItems(0)
-                        ->addActionLabel('Tambah Aset / Fasilitas')
+                        ->addActionLabel('Tambah aset')
                         ->columns(2)
                         ->schema([
                             Select::make('jenis_aset')
-                                ->label('Jenis Aset / Fasilitas')
+                                ->label('Jenis aset')
                                 ->options([
                                     'Internet / WiFi' => 'Internet / WiFi',
                                     'PDAM / Air Bersih' => 'PDAM / Air Bersih',
@@ -443,25 +440,29 @@ class KeluargaResource extends Resource
 
                         return $data;
                     })
-                    ->label('')
+                    ->hiddenLabel()
                     ->minItems(1)
                     ->addActionLabel('Tambah anggota')
                     ->helperText('Ikon tempat sampah pada kartu anggota menghapus anggota tersebut setelah Simpan keluarga ditekan.')
                     // DESIGN.md §7.3.2: kartu anggota bisa dibuka/tutup dan kartu
                     // pertama otomatis berhubungan "Kepala keluarga".
                     ->collapsible()
+                    // Saat mengedit hanya anggota tersimpan pertama yang terbuka;
+                    // anggota yang baru ditambahkan selalu terbuka.
+                    ->collapsed(function (?Schema $item, Repeater $component): bool {
+                        $kunci = Str::afterLast((string) $item?->getStatePath(), '.');
+
+                        return str_starts_with($kunci, 'record-')
+                            && $kunci !== array_key_first($component->getRawState() ?? []);
+                    })
                     ->itemLabel(function (array $state): ?string {
                         $nama = trim((string) ($state['nama_lengkap'] ?? ''));
                         $hubId = $state['id_hubungan'] ?? null;
                         $hubNama = $hubId ? RefHubungan::whereKey($hubId)->value('nama') : null;
-                        $nik = trim((string) ($state['nik'] ?? ''));
 
-                        $label = $nama !== '' ? "Anggota: {$nama}" : 'Anggota Keluarga';
+                        $label = $nama !== '' ? $nama : 'Anggota baru';
                         if ($hubNama) {
                             $label .= " ({$hubNama})";
-                        }
-                        if ($nik !== '') {
-                            $label .= " — NIK: {$nik}";
                         }
 
                         return $label;
@@ -618,11 +619,12 @@ class KeluargaResource extends Resource
                     ->label('Kode pos'),
                 TextColumn::make('created_at')
                     ->label('Dibuat')
-                    ->dateTime('d M Y H:i')
+                    ->dateTime('d M Y H.i')
                     ->sortable(),
             ])
             // DESIGN.md §8: baris selang seling sangat tipis.
             ->striped()
+            ->stackedOnMobile()
             // Kotak cari: No KK / NIK persis, atau nama anggota (indeks butir).
             ->searchable()
             ->searchPlaceholder('Cari nama, No KK, atau NIK')
@@ -664,14 +666,16 @@ class KeluargaResource extends Resource
                     ->icon('heroicon-o-printer')
                     ->iconButton()
                     ->tooltip('Cetak Kartu Keluarga')
-                    ->color('info')
+                    ->color('gray')
                     ->url(fn (Keluarga $record): string => route('keluarga.cetak', $record))
                     ->openUrlInNewTab(),
                 Action::make('toggle_lock')
+                    ->extraAttributes(['class' => 'rd-desktop-saja'])
                     ->icon(fn (Keluarga $record): string => $record->isLocked() ? 'heroicon-o-lock-open' : 'heroicon-s-lock-closed')
                     ->iconButton()
                     ->tooltip(fn (Keluarga $record): string => $record->isLocked() ? 'Buka Kunci' : 'Kunci Data')
-                    ->color(fn (Keluarga $record): string => $record->isLocked() ? 'warning' : 'danger')
+                    ->color('gray')
+                    ->modalSubmitAction(fn (Action $action): Action => $action->color('primary'))
                     ->visible(fn (): bool => (bool) auth()->user()?->isSuperadmin())
                     ->requiresConfirmation()
                     ->modalHeading(fn (Keluarga $record): string => $record->isLocked() ? 'Buka Kunci Data Keluarga' : 'Kunci Data Keluarga')

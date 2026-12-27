@@ -42,8 +42,7 @@ final class Profil
                 }
                 $fields[] = $field->label(self::FIELDS[$key])->nullable();
             }
-            $sections[] = Section::make($title)
-                ->description('Data tambahan (opsional) — klik untuk membuka atau menutup.')
+            $sections[] = Section::make($title.' (opsional)')
                 ->schema($fields)
                 ->columns(2)
                 ->collapsible()
@@ -61,7 +60,7 @@ final class Profil
         return [
             Section::make('Profil tambahan')
                 ->schema(array_map(
-                    fn ($key) => TextEntry::make('profil.'.$key)->label(self::FIELDS[$key])->placeholder('—'),
+                    fn ($key) => TextEntry::make('profil.'.$key)->label(self::FIELDS[$key])->placeholder('Belum diisi'),
                     array_keys(self::FIELDS),
                 ))
                 ->columns(3)

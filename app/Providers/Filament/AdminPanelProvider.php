@@ -11,6 +11,7 @@ use App\Filament\Widgets\PekerjaanChart;
 use App\Filament\Widgets\PendidikanChart;
 use App\Filament\Widgets\RingkasanWidget;
 use App\Http\Middleware\WajibPanduan;
+use App\Models\Wilayah;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -58,19 +59,7 @@ class AdminPanelProvider extends PanelProvider
             ->darkMode(false)
             ->colors([
                 // Palet Resmi RUKUNDATA (rukundata.id): Navy Blue utama + aksen hijau daun & netral bersih.
-                'primary' => [
-                    50 => '#eff6ff',
-                    100 => '#dbeafe',
-                    200 => '#bfdbfe',
-                    300 => '#93c5fd',
-                    400 => '#3b82f6',
-                    500 => '#135c99',
-                    600 => '#0b4a7d',
-                    700 => '#093c66',
-                    800 => '#0a3154',
-                    900 => '#0c2742',
-                    950 => '#071a2e',
-                ],
+                'primary' => Wilayah::ronaTema(Wilayah::WARNA_TEMA_BAWAAN),
                 'gray' => Color::Slate,
                 'info' => Color::Sky,
                 'success' => [
@@ -116,6 +105,10 @@ class AdminPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
             ])
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn () => view('filament.hooks.angka-batang'),
+            )
             ->renderHook(
                 PanelsRenderHook::SIDEBAR_NAV_START,
                 fn () => view('filament.hooks.sidebar-desa-card'),

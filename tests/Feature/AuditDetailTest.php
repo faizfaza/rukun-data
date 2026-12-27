@@ -86,7 +86,7 @@ class AuditDetailTest extends TestCase
         // Cek halaman ViewKeluarga merender bagian Riwayat & Log Aktivitas
         $this->get('/admin/keluarga/'.$keluarga->id)
             ->assertOk()
-            ->assertSee('Riwayat & Log Aktivitas Keluarga')
+            ->assertSee('Riwayat Perubahan')
             ->assertSee('Sepeda Motor');
     }
 

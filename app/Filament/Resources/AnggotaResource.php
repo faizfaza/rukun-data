@@ -177,6 +177,7 @@ class AnggotaResource extends Resource
             ])
             // DESIGN.md §8: baris selang seling sangat tipis.
             ->striped()
+            ->stackedOnMobile()
             // Kotak cari: nama (indeks butir) atau NIK persis.
             ->searchable()
             ->searchPlaceholder('Cari nama atau NIK')

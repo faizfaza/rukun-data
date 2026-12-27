@@ -23,15 +23,24 @@ class Wilayah extends Model
 
     protected $fillable = ['kode', 'nama', 'level', 'tipe', 'parent_id', 'is_active', 'sumber', 'kode_sumber', 'versi_sumber', 'pengaturan'];
 
+    public const WARNA_TEMA_BAWAAN = 'navy';
+
     /**
      * Pilihan palet warna tema kustomisasi per Desa.
      *
-     * @var array<string, array{label: string, desc: string, hex: string, shades: array<int, string>}>
+     * @var array<string, array{label: string, hex: string, shades: array<int, string>}>
      */
     public const PALET_WARNA_DESA = [
+        'navy' => [
+            'label' => 'Navy (bawaan)',
+            'hex' => '#0b4a7d',
+            'shades' => [
+                50 => '#ebf4ff', 100 => '#dbeafe', 200 => '#cbe1fa', 300 => '#93c5fd', 400 => '#3b82f6',
+                500 => '#135c99', 600 => '#0b4a7d', 700 => '#093c66', 800 => '#073257', 900 => '#0c2742', 950 => '#071a2e',
+            ],
+        ],
         'teal' => [
-            'label' => 'Civic Teal (Bawaan)',
-            'desc' => 'Hijau kebiruan tenang & modern khas Rukun Data',
+            'label' => 'Teal',
             'hex' => '#0f766e',
             'shades' => [
                 50 => '#f0fdfa', 100 => '#ccfbf1', 200 => '#99f6e4', 300 => '#5eead4', 400 => '#2dd4bf',
@@ -39,8 +48,7 @@ class Wilayah extends Model
             ],
         ],
         'emerald' => [
-            'label' => 'Hijau Zamrud Desa (Emerald)',
-            'desc' => 'Hijau asri bernuansa agraris & kemakmuran desa',
+            'label' => 'Hijau',
             'hex' => '#047857',
             'shades' => [
                 50 => '#ecfdf5', 100 => '#d1fae5', 200 => '#a7f3d0', 300 => '#6ee7b7', 400 => '#34d399',
@@ -48,8 +56,7 @@ class Wilayah extends Model
             ],
         ],
         'blue' => [
-            'label' => 'Biru Pemerintahan (Royal Blue)',
-            'desc' => 'Biru formal instansi pelayanan publik & administrasi',
+            'label' => 'Biru',
             'hex' => '#1d4ed8',
             'shades' => [
                 50 => '#eff6ff', 100 => '#dbeafe', 200 => '#bfdbfe', 300 => '#93c5fd', 400 => '#60a5fa',
@@ -57,8 +64,7 @@ class Wilayah extends Model
             ],
         ],
         'indigo' => [
-            'label' => 'Biru Nusantara (Indigo)',
-            'desc' => 'Biru keunguan tegas, berwibawa, & kontras tinggi',
+            'label' => 'Indigo',
             'hex' => '#4338ca',
             'shades' => [
                 50 => '#eef2ff', 100 => '#e0e7ff', 200 => '#c7d2fe', 300 => '#a5b4fc', 400 => '#818cf8',
@@ -66,8 +72,7 @@ class Wilayah extends Model
             ],
         ],
         'amber' => [
-            'label' => 'Kuning Keemasan (Amber Klasik)',
-            'desc' => 'Nuansa hangat budaya & kearifan lokal desa',
+            'label' => 'Kuning tua',
             'hex' => '#b45309',
             'shades' => [
                 50 => '#fffbeb', 100 => '#fef3c7', 200 => '#fde68a', 300 => '#fcd34d', 400 => '#fbbf24',
@@ -75,8 +80,7 @@ class Wilayah extends Model
             ],
         ],
         'rose' => [
-            'label' => 'Merah Marun (Crimson)',
-            'desc' => 'Merah marun elegan & berani',
+            'label' => 'Merah marun',
             'hex' => '#be123c',
             'shades' => [
                 50 => '#fff1f2', 100 => '#ffe4e6', 200 => '#fecdd3', 300 => '#fda4af', 400 => '#fb7185',
@@ -93,7 +97,7 @@ class Wilayah extends Model
     public const DEFAULT_PENGATURAN_DESA = [
         'nama_tampilan' => '',
         'slogan' => 'Sistem Informasi Kependudukan Desa',
-        'warna_tema' => 'teal',
+        'warna_tema' => self::WARNA_TEMA_BAWAAN,
         'nama_kepala_desa' => '',
         'nip_kepala_desa' => '',
         'alamat_kantor' => '',
@@ -103,6 +107,25 @@ class Wilayah extends Model
         'arsip_otomatis_aktif' => true,
         'interval_arsip_jam' => 36,
     ];
+
+    /**
+     * Rona untuk token primary. Rona 600 disamakan dengan `hex` (warna yang
+     * dilihat admin saat memilih) agar teks putih di atasnya tetap terbaca.
+     *
+     * @return array<int, string>
+     */
+    public static function ronaTema(string $warna): array
+    {
+        $palet = self::PALET_WARNA_DESA[$warna] ?? self::PALET_WARNA_DESA[self::WARNA_TEMA_BAWAAN];
+        $rona = $palet['shades'];
+
+        if ($rona[600] !== $palet['hex']) {
+            $rona[600] = $palet['hex'];
+            $rona[700] = $rona[800];
+        }
+
+        return $rona;
+    }
 
     protected function casts(): array
     {

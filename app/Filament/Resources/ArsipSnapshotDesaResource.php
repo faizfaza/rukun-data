@@ -18,11 +18,11 @@ class ArsipSnapshotDesaResource extends Resource
 
     protected static ?string $slug = 'arsip-snapshot-desa';
 
-    protected static ?string $navigationLabel = 'Arsip Snapshot & Dataset';
+    protected static ?string $navigationLabel = 'Arsip Data';
 
-    protected static ?string $modelLabel = 'Batch Arsip Snapshot';
+    protected static ?string $modelLabel = 'Arsip';
 
-    protected static ?string $pluralModelLabel = 'Arsip Snapshot & Dataset';
+    protected static ?string $pluralModelLabel = 'Arsip Data';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Pengaturan';
 
@@ -72,21 +72,19 @@ class ArsipSnapshotDesaResource extends Resource
             ->columns([
                 TextColumn::make('created_at')
                     ->label('Waktu Arsip')
-                    ->dateTime('d F Y H:i')
+                    ->dateTime('d M Y H.i')
                     ->sortable()
                     ->description(fn (ArsipSnapshotDesa $record): string => "Interval tiap {$record->interval_jam} jam"),
 
                 TextColumn::make('kode_snapshot')
-                    ->label('Batch')
-                    ->badge()
-                    ->color('primary')
+                    ->label('Arsip')
                     ->formatStateUsing(function (ArsipSnapshotDesa $record): string {
                         $periode = $record->ringkasan_statistik['urutan_periode'] ?? null;
                         if (! $periode && preg_match('/(?:BATCH-|P)(\d+)/', $record->kode_snapshot, $m)) {
                             $periode = (int) $m[1];
                         }
 
-                        return $periode ? "Batch #{$periode}" : $record->kode_snapshot;
+                        return $periode ? "Arsip ke-{$periode}" : $record->kode_snapshot;
                     })
                     ->description(fn (ArsipSnapshotDesa $record): string => $record->kode_snapshot)
                     ->searchable(),
@@ -106,22 +104,21 @@ class ArsipSnapshotDesaResource extends Resource
 
                 TextColumn::make('jumlah_perubahan')
                     ->label('Perubahan Tercatat')
-                    ->badge()
-                    ->color('gray')
                     ->formatStateUsing(fn (int $state): string => "{$state} perubahan"),
             ])
             ->defaultSort('created_at', 'desc')
             ->striped()
-            ->emptyStateHeading('Belum ada batch arsip berkala')
-            ->emptyStateDescription('Batch arsip seluruh keluarga dan warga akan terekam otomatis mengikuti jadwal siklus jam.')
+            ->stackedOnMobile()
+            ->emptyStateHeading('Belum ada arsip')
+            ->emptyStateDescription('Arsip dibuat otomatis sesuai jadwal di Pengaturan Desa.')
             ->actions([
                 Action::make('lihatArsip')
-                    ->label('Lihat Batch')
+                    ->label('Lihat')
                     ->icon('heroicon-m-eye')
                     ->color('primary')
                     ->button()
                     ->size('sm')
-                    ->modalHeading(fn (ArsipSnapshotDesa $record): string => "Rincian Batch Arsip · {$record->kode_snapshot}")
+                    ->modalHeading(fn (ArsipSnapshotDesa $record): string => "Rincian arsip {$record->kode_snapshot}")
                     ->modalWidth('6xl')
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel('Tutup')
@@ -132,7 +129,7 @@ class ArsipSnapshotDesaResource extends Resource
                 Action::make('unduhCsv')
                     ->label('Unduh')
                     ->icon('heroicon-m-arrow-down-tray')
-                    ->color('success')
+                    ->color('gray')
                     ->button()
                     ->size('sm')
                     ->action(fn (ArsipSnapshotDesa $record): StreamedResponse => static::streamCsvDataset($record)),

@@ -9,7 +9,7 @@ use Filament\Widgets\ChartWidget;
 use Illuminate\Contracts\Support\Htmlable;
 
 // PRD F11/§10: komposisi jenis kelamin dari kolom enum (tanpa dekripsi).
-// Dua rona pada keluarga warna teal yang sama (DESIGN.md §4, satu warna aksen).
+// DESIGN.md §7.5: warna tetap, jumlah ditulis di keterangan grafik.
 class JenisKelaminChart extends ChartWidget
 {
     use MemoizesDetailItems;
@@ -65,7 +65,7 @@ class JenisKelaminChart extends ChartWidget
                 'data' => array_column($items, 'count'),
                 'backgroundColor' => array_column($items, 'color'),
             ]],
-            'labels' => array_column($items, 'label'),
+            'labels' => array_map(fn (array $item): string => "{$item['label']} ({$item['count']})", $items),
         ];
     }
 

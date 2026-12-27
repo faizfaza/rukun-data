@@ -15,6 +15,11 @@ class ListUsers extends ListRecords
 {
     protected static string $resource = UserResource::class;
 
+    public function getBreadcrumbs(): array
+    {
+        return [];
+    }
+
     protected static ?string $title = 'Kelola Admin';
 
     protected const WILAYAH_PER_HALAMAN = 25;

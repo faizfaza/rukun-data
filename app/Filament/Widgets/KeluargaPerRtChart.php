@@ -159,6 +159,8 @@ class KeluargaPerRtChart extends ChartWidget
     {
         return [
             'indexAxis' => 'y',
+            // Ruang untuk angka di ujung batang (filament.hooks.angka-batang).
+            'layout' => ['padding' => ['right' => 36]],
             'plugins' => [
                 'legend' => ['display' => false],
                 'tooltip' => ['enabled' => true, 'intersect' => false],

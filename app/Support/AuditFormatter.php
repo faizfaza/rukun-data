@@ -40,12 +40,12 @@ class AuditFormatter
                 ->first();
 
             return [
-                'No. KK (Tersamar)' => $model->no_kk_masked ?? '—',
-                'Kepala Keluarga' => $kepala?->nama_lengkap ?? '—',
-                'Wilayah RT / RW' => $wilayah ? $wilayah->alamatLengkap() : '—',
-                'Alamat Domisili' => $model->alamat ?: '—',
-                'Alamat KTP' => $model->alamat_ktp ?: ($model->alamat ?: '—'),
-                'Kode Pos' => $model->kode_pos ?: '—',
+                'No. KK (Tersamar)' => $model->no_kk_masked ?? 'Belum diisi',
+                'Kepala Keluarga' => $kepala?->nama_lengkap ?? 'Belum diisi',
+                'Wilayah RT / RW' => $wilayah ? $wilayah->alamatLengkap() : 'Belum diisi',
+                'Alamat Domisili' => $model->alamat ?: 'Belum diisi',
+                'Alamat KTP' => $model->alamat_ktp ?: ($model->alamat ?: 'Belum diisi'),
+                'Kode Pos' => $model->kode_pos ?: 'Belum diisi',
                 'Status Kunci Data' => $model->isLocked() ? 'Terkunci' : 'Terbuka',
                 'Status Arsip KK' => $model->trashed() ? 'Diarsipkan (Terhapus)' : 'Aktif',
             ];
@@ -59,23 +59,23 @@ class AuditFormatter
                 : null;
 
             $snap = [
-                'Nama Lengkap' => $model->nama_lengkap ?: '—',
-                'NIK (Tersamar)' => $model->nik_masked ?: '—',
-                'Hubungan Keluarga' => RefHubungan::find($model->id_hubungan)?->nama ?? '—',
+                'Nama Lengkap' => $model->nama_lengkap ?: 'Belum diisi',
+                'NIK (Tersamar)' => $model->nik_masked ?: 'Belum diisi',
+                'Hubungan Keluarga' => RefHubungan::find($model->id_hubungan)?->nama ?? 'Belum diisi',
                 'Status Kependudukan' => self::labelStatusKependudukan($model->status_kependudukan),
                 'Status Perkawinan' => self::labelStatusKawin($model->status_kawin),
-                'Jenis Kelamin' => $model->jenis_kelamin === 'P' ? 'Perempuan' : ($model->jenis_kelamin === 'L' ? 'Laki-laki' : '—'),
-                'Tempat, Tanggal Lahir' => trim(($model->tempat_lahir ?: '—').', '.($model->tanggal_lahir ? $model->tanggal_lahir->format('d M Y') : '—')),
-                'Agama' => RefAgama::find($model->id_agama)?->nama ?? '—',
-                'Pendidikan' => RefPendidikan::find($model->id_pendidikan)?->nama ?? '—',
-                'Pekerjaan' => RefPekerjaan::find($model->id_pekerjaan)?->nama ?? '—',
-                'Nama Ayah' => $model->nama_ayah ?: '—',
-                'Nama Ibu' => $model->nama_ibu ?: '—',
+                'Jenis Kelamin' => $model->jenis_kelamin === 'P' ? 'Perempuan' : ($model->jenis_kelamin === 'L' ? 'Laki-laki' : 'Belum diisi'),
+                'Tempat, Tanggal Lahir' => trim(($model->tempat_lahir ?: 'Belum diisi').', '.($model->tanggal_lahir ? $model->tanggal_lahir->translatedFormat('d M Y') : 'Belum diisi')),
+                'Agama' => RefAgama::find($model->id_agama)?->nama ?? 'Belum diisi',
+                'Pendidikan' => RefPendidikan::find($model->id_pendidikan)?->nama ?? 'Belum diisi',
+                'Pekerjaan' => RefPekerjaan::find($model->id_pekerjaan)?->nama ?? 'Belum diisi',
+                'Nama Ayah' => $model->nama_ayah ?: 'Belum diisi',
+                'Nama Ibu' => $model->nama_ibu ?: 'Belum diisi',
                 'Penghasilan / Bulan' => $model->penghasilan_bulanan !== null && $model->penghasilan_bulanan !== ''
                     ? 'Rp '.number_format((float) $model->penghasilan_bulanan, 0, ',', '.')
-                    : '—',
-                'Kartu Keluarga (Kepala)' => $kepala?->nama_lengkap ?? ($keluarga?->no_kk_masked ?? '—'),
-                'Wilayah RT / RW' => $wilayah ? $wilayah->alamatLengkap() : '—',
+                    : 'Belum diisi',
+                'Kartu Keluarga (Kepala)' => $kepala?->nama_lengkap ?? ($keluarga?->no_kk_masked ?? 'Belum diisi'),
+                'Wilayah RT / RW' => $wilayah ? $wilayah->alamatLengkap() : 'Belum diisi',
                 'Status di KK' => $model->trashed() ? 'Diarsipkan (Keluar / Dihapus dari KK)' : 'Aktif di KK',
             ];
 
@@ -97,10 +97,10 @@ class AuditFormatter
                 : null;
 
             return [
-                'Jenis Aset / Fasilitas' => $model->jenis_aset ?: '—',
-                'Keterangan Aset' => $model->keterangan ?: '—',
-                'Milik Keluarga (Kepala KK)' => $kepala?->nama_lengkap ?? ($keluarga?->no_kk_masked ?? '—'),
-                'Wilayah RT / RW' => $wilayah ? $wilayah->alamatLengkap() : '—',
+                'Jenis Aset / Fasilitas' => $model->jenis_aset ?: 'Belum diisi',
+                'Keterangan Aset' => $model->keterangan ?: 'Belum diisi',
+                'Milik Keluarga (Kepala KK)' => $kepala?->nama_lengkap ?? ($keluarga?->no_kk_masked ?? 'Belum diisi'),
+                'Wilayah RT / RW' => $wilayah ? $wilayah->alamatLengkap() : 'Belum diisi',
             ];
         }
 
@@ -112,18 +112,18 @@ class AuditFormatter
                 : null;
 
             return [
-                'Kategori Ekonomi' => $model->kategori_ekonomi ?: '—',
-                'Tahun Data' => (string) ($model->tahun_data ?: '—'),
-                'Milik Keluarga (Kepala KK)' => $kepala?->nama_lengkap ?? ($keluarga?->no_kk_masked ?? '—'),
-                'Wilayah RT / RW' => $wilayah ? $wilayah->alamatLengkap() : '—',
+                'Kategori Ekonomi' => $model->kategori_ekonomi ?: 'Belum diisi',
+                'Tahun Data' => (string) ($model->tahun_data ?: 'Belum diisi'),
+                'Milik Keluarga (Kepala KK)' => $kepala?->nama_lengkap ?? ($keluarga?->no_kk_masked ?? 'Belum diisi'),
+                'Wilayah RT / RW' => $wilayah ? $wilayah->alamatLengkap() : 'Belum diisi',
             ];
         }
 
         if ($model instanceof Wilayah) {
             return [
-                'Nama Wilayah' => $model->nama ?: '—',
+                'Nama Wilayah' => $model->nama ?: 'Belum diisi',
                 'Tingkat (Level)' => Wilayah::labelLevel((string) $model->level),
-                'Kode Wilayah' => $model->kode ?: '—',
+                'Kode Wilayah' => $model->kode ?: 'Belum diisi',
                 'Lokasi Lengkap' => $model->alamatLengkap(),
                 'Status Operasional' => $model->is_active ? 'Aktif' : 'Nonaktif',
             ];
@@ -133,8 +133,8 @@ class AuditFormatter
             $wilayah = $model->id_wilayah ? Wilayah::withoutGlobalScopes()->find($model->id_wilayah) : null;
 
             return [
-                'Nama Akun' => $model->name ?: '—',
-                'Username' => $model->username ?: '—',
+                'Nama Akun' => $model->name ?: 'Belum diisi',
+                'Username' => $model->username ?: 'Belum diisi',
                 'Peran (Role)' => $model->role instanceof Role ? $model->role->label() : (string) $model->role,
                 'Wilayah Penugasan' => $wilayah ? $wilayah->alamatLengkap() : 'Seluruh Wilayah',
                 'Status Akun' => $model->is_active ? 'Aktif' : 'Nonaktif',
@@ -168,40 +168,40 @@ class AuditFormatter
                     "Adanya penambahan Anggota Warga baru '%s' (%s) pada keluarga %s%s.",
                     $sesudah['Nama Lengkap'] ?? $namaSubjek,
                     $sesudah['Hubungan Keluarga'] ?? 'Anggota',
-                    $sesudah['Kartu Keluarga (Kepala)'] ?? '—',
+                    $sesudah['Kartu Keluarga (Kepala)'] ?? 'Belum diisi',
                     $ketLokasi
                 ),
                 'aset_keluarga' => sprintf(
                     "Adanya penambahan Aset Keluarga '%s'%s pada keluarga %s%s.",
-                    $sesudah['Jenis Aset / Fasilitas'] ?? '—',
-                    ($sesudah['Keterangan Aset'] ?? '—') !== '—' ? " ({$sesudah['Keterangan Aset']})" : '',
-                    $sesudah['Milik Keluarga (Kepala KK)'] ?? '—',
+                    $sesudah['Jenis Aset / Fasilitas'] ?? 'Belum diisi',
+                    ($sesudah['Keterangan Aset'] ?? 'Belum diisi') !== 'Belum diisi' ? " ({$sesudah['Keterangan Aset']})" : '',
+                    $sesudah['Milik Keluarga (Kepala KK)'] ?? 'Belum diisi',
                     $ketLokasi
                 ),
                 'ekonomi_keluarga' => sprintf(
                     "Adanya penambahan Data Ekonomi keluarga '%s' (Tahun %s) pada keluarga %s%s.",
-                    $sesudah['Kategori Ekonomi'] ?? '—',
-                    $sesudah['Tahun Data'] ?? '—',
-                    $sesudah['Milik Keluarga (Kepala KK)'] ?? '—',
+                    $sesudah['Kategori Ekonomi'] ?? 'Belum diisi',
+                    $sesudah['Tahun Data'] ?? 'Belum diisi',
+                    $sesudah['Milik Keluarga (Kepala KK)'] ?? 'Belum diisi',
                     $ketLokasi
                 ),
                 'wilayah' => sprintf(
                     "Adanya penambahan wilayah %s baru '%s' (%s).",
                     $sesudah['Tingkat (Level)'] ?? 'Wilayah',
                     $sesudah['Nama Wilayah'] ?? $namaSubjek,
-                    $sesudah['Lokasi Lengkap'] ?? '—'
+                    $sesudah['Lokasi Lengkap'] ?? 'Belum diisi'
                 ),
                 'users' => sprintf(
                     "Adanya penambahan akun pengguna baru '%s' dengan peran '%s' (%s).",
                     $sesudah['Nama Akun'] ?? $namaSubjek,
-                    $sesudah['Peran (Role)'] ?? '—',
-                    $sesudah['Wilayah Penugasan'] ?? '—'
+                    $sesudah['Peran (Role)'] ?? 'Belum diisi',
+                    $sesudah['Wilayah Penugasan'] ?? 'Belum diisi'
                 ),
                 default => "Adanya penambahan data {$namaSubjek}{$ketLokasi}.",
             };
         } elseif ($aksi === 'updated') {
             foreach ($sesudah as $label => $nilaiBaru) {
-                $nilaiLama = $sebelum[$label] ?? '—';
+                $nilaiLama = $sebelum[$label] ?? 'Belum diisi';
                 if ($nilaiLama !== $nilaiBaru) {
                     $perubahan[] = [
                         'label' => $label,
@@ -214,13 +214,13 @@ class AuditFormatter
 
             // Cek jika ada field profil yang tadinya ada lalu dikosongkan
             foreach ($sebelum as $label => $nilaiLama) {
-                if (! array_key_exists($label, $sesudah) && $nilaiLama !== '—') {
+                if (! array_key_exists($label, $sesudah) && $nilaiLama !== 'Belum diisi') {
                     $perubahan[] = [
                         'label' => $label,
                         'sebelum' => $nilaiLama,
-                        'sesudah' => '— (Dikosongkan)',
+                        'sesudah' => 'Dikosongkan',
                     ];
-                    $kalimat[] = self::kalimatPerubahan($model->getTable(), $namaSubjek, $label, $nilaiLama, '— (Dikosongkan)', $lokasi);
+                    $kalimat[] = self::kalimatPerubahan($model->getTable(), $namaSubjek, $label, $nilaiLama, 'Dikosongkan', $lokasi);
                 }
             }
 
@@ -234,21 +234,21 @@ class AuditFormatter
                     "Anggota Warga '%s' (%s) telah dihapus / dikeluarkan dari KK %s%s dan dipindahkan ke Arsip.",
                     $sebelum['Nama Lengkap'] ?? $sesudah['Nama Lengkap'] ?? $namaSubjek,
                     $sebelum['Hubungan Keluarga'] ?? $sesudah['Hubungan Keluarga'] ?? 'Anggota',
-                    $sebelum['Kartu Keluarga (Kepala)'] ?? $sesudah['Kartu Keluarga (Kepala)'] ?? '—',
+                    $sebelum['Kartu Keluarga (Kepala)'] ?? $sesudah['Kartu Keluarga (Kepala)'] ?? 'Belum diisi',
                     $ketLokasi
                 ),
                 'aset_keluarga' => sprintf(
                     "Aset Keluarga '%s' (%s) dihapus dari keluarga %s%s.",
-                    $sebelum['Jenis Aset / Fasilitas'] ?? $sesudah['Jenis Aset / Fasilitas'] ?? '—',
-                    $sebelum['Keterangan Aset'] ?? $sesudah['Keterangan Aset'] ?? '—',
-                    $sebelum['Milik Keluarga (Kepala KK)'] ?? $sesudah['Milik Keluarga (Kepala KK)'] ?? '—',
+                    $sebelum['Jenis Aset / Fasilitas'] ?? $sesudah['Jenis Aset / Fasilitas'] ?? 'Belum diisi',
+                    $sebelum['Keterangan Aset'] ?? $sesudah['Keterangan Aset'] ?? 'Belum diisi',
+                    $sebelum['Milik Keluarga (Kepala KK)'] ?? $sesudah['Milik Keluarga (Kepala KK)'] ?? 'Belum diisi',
                     $ketLokasi
                 ),
                 'ekonomi_keluarga' => sprintf(
                     "Data Ekonomi '%s' (Tahun %s) dihapus dari keluarga %s%s.",
-                    $sebelum['Kategori Ekonomi'] ?? $sesudah['Kategori Ekonomi'] ?? '—',
-                    $sebelum['Tahun Data'] ?? $sesudah['Tahun Data'] ?? '—',
-                    $sebelum['Milik Keluarga (Kepala KK)'] ?? $sesudah['Milik Keluarga (Kepala KK)'] ?? '—',
+                    $sebelum['Kategori Ekonomi'] ?? $sesudah['Kategori Ekonomi'] ?? 'Belum diisi',
+                    $sebelum['Tahun Data'] ?? $sesudah['Tahun Data'] ?? 'Belum diisi',
+                    $sebelum['Milik Keluarga (Kepala KK)'] ?? $sesudah['Milik Keluarga (Kepala KK)'] ?? 'Belum diisi',
                     $ketLokasi
                 ),
                 'wilayah' => "Wilayah '{$namaSubjek}' ({$lokasi}) telah dihapus.",
@@ -262,7 +262,7 @@ class AuditFormatter
                     "Anggota Warga '%s' (%s) telah dipulihkan kembali dari Arsip ke dalam KK %s%s.",
                     $sesudah['Nama Lengkap'] ?? $namaSubjek,
                     $sesudah['Hubungan Keluarga'] ?? 'Anggota',
-                    $sesudah['Kartu Keluarga (Kepala)'] ?? '—',
+                    $sesudah['Kartu Keluarga (Kepala)'] ?? 'Belum diisi',
                     $ketLokasi
                 ),
                 default => "Data {$konteks['jenis_objek']} '{$namaSubjek}'{$ketLokasi} telah dipulihkan kembali dari Arsip.",
@@ -271,7 +271,7 @@ class AuditFormatter
 
         if (in_array($aksi, ['deleted', 'restored'], true) && $sebelum !== []) {
             foreach ($sesudah as $label => $nilaiBaru) {
-                $nilaiLama = $sebelum[$label] ?? '—';
+                $nilaiLama = $sebelum[$label] ?? 'Belum diisi';
                 if ($nilaiLama !== $nilaiBaru) {
                     $perubahan[] = ['label' => $label, 'sebelum' => $nilaiLama, 'sesudah' => $nilaiBaru];
                 }
@@ -384,7 +384,7 @@ class AuditFormatter
 
             return [
                 'jenis_objek' => 'Aset Keluarga',
-                'nama_subjek' => ($model->jenis_aset ?: 'Aset').($kepala ? " — KK {$kepala->nama_lengkap}" : ''),
+                'nama_subjek' => ($model->jenis_aset ?: 'Aset').($kepala ? ", KK {$kepala->nama_lengkap}" : ''),
                 'id_keluarga' => $model->id_keluarga,
                 'id_wilayah' => $keluarga?->id_wilayah,
                 'lokasi_singkat' => $wilayah ? $wilayah->alamatLengkap() : '',
@@ -436,6 +436,34 @@ class AuditFormatter
     }
 
     /**
+     * Merapikan nilai kosong "—" dan nama bulan berbahasa Inggris pada log dan arsip lama saat ditampilkan.
+     * Data yang tersimpan tidak diubah.
+     */
+    public static function tanpaDash(mixed $nilai): mixed
+    {
+        if (is_array($nilai)) {
+            return array_map(self::tanpaDash(...), $nilai);
+        }
+
+        return match ($nilai) {
+            '—' => 'Belum diisi',
+            '— (Dikosongkan)' => 'Dikosongkan',
+            default => is_string($nilai)
+                ? preg_replace_callback(
+                    '/\b(\d{2}) (May|Aug|Oct|Dec) (\d{4})\b/',
+                    fn (array $m): string => $m[1].' '.['May' => 'Mei', 'Aug' => 'Agt', 'Oct' => 'Okt', 'Dec' => 'Des'][$m[2]].' '.$m[3],
+                    $nilai,
+                )
+                : $nilai,
+        };
+    }
+
+    private static function kalimatTanpaDash(string $kalimat): string
+    {
+        return str_replace(['— (Dikosongkan)', ' — ', '—'], ['Dikosongkan', ', ', 'belum diisi'], $kalimat);
+    }
+
+    /**
      * Menghasilkan deskripsi lengkap untuk ditampilkan pada tabel & modal Log Aktivitas,
      * baik untuk log baru (yang sudah punya kolom detail) maupun log lama (fallback).
      *
@@ -458,19 +486,19 @@ class AuditFormatter
             $shortcuts = self::buildShortcuts($record, $konteks);
             $perubahanTersimpan = array_values((array) ($saved['perubahan'] ?? []));
             $kalimatTersimpan = array_values((array) ($saved['kalimat'] ?? []));
-            $ringkasanTersimpan = (string) ($saved['ringkasan'] ?? $kalimatTersimpan[0] ?? '—');
+            $ringkasanTersimpan = (string) ($saved['ringkasan'] ?? $kalimatTersimpan[0] ?? 'Belum diisi');
 
             if ($record->aksi === 'updated' && $perubahanTersimpan === []) {
-                $ringkasanTersimpan = 'Tidak ada nilai yang berubah — data ini hanya ikut tersimpan ulang saat form Kartu Keluarga disimpan.';
+                $ringkasanTersimpan = 'Tidak ada nilai yang berubah. Data ini hanya ikut tersimpan ulang saat form Kartu Keluarga disimpan.';
                 $kalimatTersimpan = [$ringkasanTersimpan];
             }
 
             return [
-                'ringkasan' => $ringkasanTersimpan,
-                'kalimat' => $kalimatTersimpan,
-                'perubahan' => $perubahanTersimpan,
-                'sebelum' => (array) ($saved['sebelum'] ?? []),
-                'sesudah' => (array) ($saved['sesudah'] ?? []),
+                'ringkasan' => self::kalimatTanpaDash($ringkasanTersimpan),
+                'kalimat' => array_map(fn ($kalimat): string => self::kalimatTanpaDash((string) $kalimat), $kalimatTersimpan),
+                'perubahan' => self::tanpaDash($perubahanTersimpan),
+                'sebelum' => self::tanpaDash((array) ($saved['sebelum'] ?? [])),
+                'sesudah' => self::tanpaDash((array) ($saved['sesudah'] ?? [])),
                 'konteks' => $konteks,
                 'shortcuts' => $shortcuts['links'],
                 'status_arsip' => $shortcuts['status_arsip'],
@@ -547,50 +575,50 @@ class AuditFormatter
 
             $kalimatDeskriptif = match ($record->nama_tabel) {
                 'keluarga' => sprintf(
-                    "Data Kartu Keluarga (%s)%s diperbarui — Status Kunci: '%s', Alamat Domisili: '%s', Status KK: '%s'.",
+                    "Data Kartu Keluarga (%s)%s diperbarui. Status Kunci: '%s', Alamat Domisili: '%s', Status KK: '%s'.",
                     $namaSubjek,
                     $lokasi,
                     $sesudah['Status Kunci Data'] ?? 'Terbuka',
-                    $sesudah['Alamat Domisili'] ?? '—',
+                    $sesudah['Alamat Domisili'] ?? 'Belum diisi',
                     $sesudah['Status Arsip KK'] ?? 'Aktif'
                 ),
                 'anggota' => sprintf(
-                    "Data Anggota Warga '%s' (%s) pada %s%s diperbarui — Status Kependudukan: '%s', Status Kawin: '%s', Pendidikan: '%s', Pekerjaan: '%s'.",
+                    "Data Anggota Warga '%s' (%s) pada %s%s diperbarui. Status Kependudukan: '%s', Status Kawin: '%s', Pendidikan: '%s', Pekerjaan: '%s'.",
                     $sesudah['Nama Lengkap'] ?? $namaSubjek,
                     $sesudah['Hubungan Keluarga'] ?? 'Anggota',
                     $sesudah['Kartu Keluarga (Kepala)'] ?? 'KK',
                     $lokasi,
                     $sesudah['Status Kependudukan'] ?? 'Menetap (Aktif)',
-                    $sesudah['Status Perkawinan'] ?? '—',
-                    $sesudah['Pendidikan'] ?? '—',
-                    $sesudah['Pekerjaan'] ?? '—'
+                    $sesudah['Status Perkawinan'] ?? 'Belum diisi',
+                    $sesudah['Pendidikan'] ?? 'Belum diisi',
+                    $sesudah['Pekerjaan'] ?? 'Belum diisi'
                 ),
                 'aset_keluarga' => sprintf(
                     "Data Aset Keluarga '%s' (%s) pada %s%s diperbarui.",
-                    $sesudah['Jenis Aset / Fasilitas'] ?? '—',
-                    $sesudah['Keterangan Aset'] ?? '—',
-                    $sesudah['Milik Keluarga (Kepala KK)'] ?? '—',
+                    $sesudah['Jenis Aset / Fasilitas'] ?? 'Belum diisi',
+                    $sesudah['Keterangan Aset'] ?? 'Belum diisi',
+                    $sesudah['Milik Keluarga (Kepala KK)'] ?? 'Belum diisi',
                     $lokasi
                 ),
                 'ekonomi_keluarga' => sprintf(
                     "Data Ekonomi Keluarga pada %s%s diperbarui menjadi kategori '%s' (Tahun %s).",
-                    $sesudah['Milik Keluarga (Kepala KK)'] ?? '—',
+                    $sesudah['Milik Keluarga (Kepala KK)'] ?? 'Belum diisi',
                     $lokasi,
-                    $sesudah['Kategori Ekonomi'] ?? '—',
-                    $sesudah['Tahun Data'] ?? '—'
+                    $sesudah['Kategori Ekonomi'] ?? 'Belum diisi',
+                    $sesudah['Tahun Data'] ?? 'Belum diisi'
                 ),
                 'wilayah' => sprintf(
-                    "Data Wilayah %s '%s' (%s) diperbarui — Status Operasional saat ini: '%s'.",
+                    "Data Wilayah %s '%s' (%s) diperbarui. Status Operasional saat ini: '%s'.",
                     $sesudah['Tingkat (Level)'] ?? '',
                     $sesudah['Nama Wilayah'] ?? $namaSubjek,
-                    $sesudah['Lokasi Lengkap'] ?? '—',
+                    $sesudah['Lokasi Lengkap'] ?? 'Belum diisi',
                     $sesudah['Status Operasional'] ?? 'Aktif'
                 ),
                 'users' => sprintf(
-                    "Data Akun Pengguna '%s' (%s) diperbarui — Wilayah Penugasan: '%s', Status: '%s'.",
+                    "Data Akun Pengguna '%s' (%s) diperbarui. Wilayah Penugasan: '%s', Status: '%s'.",
                     $sesudah['Nama Akun'] ?? $namaSubjek,
-                    $sesudah['Peran (Role)'] ?? '—',
-                    $sesudah['Wilayah Penugasan'] ?? '—',
+                    $sesudah['Peran (Role)'] ?? 'Belum diisi',
+                    $sesudah['Wilayah Penugasan'] ?? 'Belum diisi',
                     $sesudah['Status Akun'] ?? 'Aktif'
                 ),
                 default => $payload['ringkasan'],
@@ -776,7 +804,7 @@ class AuditFormatter
             'kawin' => 'Kawin',
             'cerai_hidup' => 'Cerai hidup',
             'cerai_mati' => 'Cerai mati',
-            default => $status ?: '—',
+            default => $status ?: 'Belum diisi',
         };
     }
 

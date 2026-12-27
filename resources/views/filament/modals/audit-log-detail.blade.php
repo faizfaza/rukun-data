@@ -12,10 +12,10 @@
     $adaArsipSebelum = ! empty($sebelum) && ! empty($perubahanList);
 
     $labelAksi = match ($record->aksi) {
-        'login' => 'Login (Masuk)',
-        'created' => 'Tambah (Create)',
-        'updated' => 'Ubah (Update)',
-        'deleted' => 'Hapus / Arsip',
+        'login' => 'Masuk',
+        'created' => 'Tambah',
+        'updated' => 'Ubah',
+        'deleted' => 'Hapus',
         'restored' => 'Pulihkan',
         default => ucfirst((string) $record->aksi),
     };
@@ -34,7 +34,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-lg border border-gray-200 bg-gray-50/70 p-3.5 text-xs">
         <div>
             <div class="font-medium text-gray-500">Waktu</div>
-            <div class="mt-0.5 text-sm font-semibold text-gray-900">{{ $record->waktu?->format('d M Y, H:i:s') ?? 'Belum diisi' }}</div>
+            <div class="mt-0.5 text-sm font-semibold text-gray-900">{{ $record->waktu?->translatedFormat('d M Y H.i.s') ?? 'Belum diisi' }}</div>
         </div>
         <div>
             <div class="font-medium text-gray-500">Pengguna</div>

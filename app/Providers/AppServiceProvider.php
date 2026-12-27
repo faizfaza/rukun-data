@@ -20,6 +20,7 @@ use Filament\Actions\EditAction;
 use Filament\Actions\RestoreAction;
 use Filament\Events\ServingFilament;
 use Filament\Support\Facades\FilamentColor;
+use Filament\Tables\Table;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
@@ -60,6 +61,12 @@ class AppServiceProvider extends ServiceProvider
         foreach ([CreateAction::class, EditAction::class, DeleteAction::class, RestoreAction::class, DeleteBulkAction::class] as $aksi) {
             $aksi::configureUsing(fn (Action $action) => $action->extraAttributes(['class' => 'rd-desktop-saja'], merge: true));
         }
+
+        // DESIGN.md §7.2: tombol filter dan kolom selalu memakai teks.
+        Table::configureUsing(fn (Table $table): Table => $table
+            ->filtersTriggerAction(fn (Action $action): Action => $action->button()->label('Filter')->color('gray')
+                ->extraAttributes(['class' => $table->getActiveFiltersCount() ? '' : 'rd-tanpa-angka'], merge: true))
+            ->columnManagerTriggerAction(fn (Action $action): Action => $action->button()->label('Kolom')->color('gray')));
 
         Event::listen(ServingFilament::class, function (): void {
             $user = auth()->user();

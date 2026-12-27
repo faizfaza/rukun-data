@@ -162,7 +162,7 @@ class ViewKeluarga extends ViewRecord
                                 ->label('Diarsipkan Pada')
                                 ->badge()
                                 ->color('warning')
-                                ->dateTime('d M Y H:i'),
+                                ->dateTime('d M Y H.i'),
                         ])
                         ->columns(5),
                 ])

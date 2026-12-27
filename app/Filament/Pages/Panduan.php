@@ -69,15 +69,15 @@ class Panduan extends Page
     private function materi(Role $role): array
     {
         $wilayah = match ($role) {
-            Role::AdminRt => ['Buka RT penugasan', 'Buka Jelajah Wilayah. Daftar keluarga langsung tampil untuk RT penugasan Anda.', 'jelajah'],
-            Role::AdminRw => ['Pilih RT di bawah RW Anda', 'Buka Jelajah Wilayah dan pilih RT. Daftar keluarga tampil setelah RT dipilih.', 'jelajah'],
-            Role::AdminDesa => ['Pantau RW dan RT di Desa Anda', 'Buka Jelajah Wilayah untuk memilih RW dan RT di desa Anda, serta sahkan pengajuan pada menu Validasi.', 'jelajah'],
-            Role::Admin, Role::Superadmin => ['Temukan RT yang dituju', 'Buka Jelajah Wilayah. Pilih provinsi dan lanjutkan hingga RT. Daftar keluarga tampil setelah RT dipilih.', 'jelajah'],
+            Role::AdminRt => ['Buka RT penugasan', 'Buka Kelola Warga. Daftar keluarga langsung tampil untuk RT penugasan Anda.', 'jelajah'],
+            Role::AdminRw => ['Pilih RT di bawah RW Anda', 'Buka Kelola Warga dan pilih RT. Daftar keluarga tampil setelah RT dipilih.', 'jelajah'],
+            Role::AdminDesa => ['Pantau RW dan RT di Desa Anda', 'Buka Kelola Warga untuk memilih RW dan RT di desa Anda, serta sahkan pengajuan pada menu Validasi.', 'jelajah'],
+            Role::Admin, Role::Superadmin => ['Temukan RT yang dituju', 'Buka Kelola Warga. Pilih provinsi dan lanjutkan hingga RT. Daftar keluarga tampil setelah RT dipilih.', 'jelajah'],
         };
 
         $langkah = [
             $wilayah,
-            ['Cari keluarga', 'Di Jelajah Wilayah, pilih Cari No KK / NIK dan masukkan nomor lengkap 16 digit untuk membuka detail keluarga.', 'jelajah'],
+            ['Cari keluarga', 'Di Kelola Warga, pilih Cari No KK / NIK dan masukkan nomor lengkap 16 digit untuk membuka detail keluarga.', 'jelajah'],
             ['Coba tambah keluarga', 'Pilih Tambah keluarga. Isi data KK dan anggota, lalu tetapkan satu anggota sebagai kepala keluarga sebelum menyimpan.', 'jelajah'],
         ];
 

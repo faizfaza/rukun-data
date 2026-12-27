@@ -61,7 +61,7 @@
                 @click="selectedDesaId = {{ $hanyaDesaId !== null ? $hanyaDesaId : 'null' }}; selectedKk = null"
                 class="text-primary-700 hover:underline font-bold cursor-pointer"
             >
-                {{ $record->kode_snapshot }} ({{ $record->created_at?->format('d M Y H:i') }})
+                {{ $record->kode_snapshot }} ({{ $record->created_at?->translatedFormat('d M Y H.i') }})
             </button>
 
             <template x-if="selectedDesaId !== null">
@@ -254,7 +254,7 @@
                     Kembali ke daftar KK
                 </button>
                 <div class="text-xs text-gray-500">
-                    Rekaman KK <strong>{{ $kk['kepala_keluarga'] ?? 'Belum diisi' }}</strong> pada <strong>{{ $record->created_at?->format('d M Y H:i') }}</strong>
+                    Rekaman KK <strong>{{ $kk['kepala_keluarga'] ?? 'Belum diisi' }}</strong> pada <strong>{{ $record->created_at?->translatedFormat('d M Y H.i') }}</strong>
                 </div>
             </div>
 

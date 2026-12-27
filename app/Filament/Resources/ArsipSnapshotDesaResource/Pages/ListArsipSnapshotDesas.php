@@ -11,6 +11,11 @@ class ListArsipSnapshotDesas extends ListRecords
 {
     protected static string $resource = ArsipSnapshotDesaResource::class;
 
+    public function getBreadcrumbs(): array
+    {
+        return [];
+    }
+
     protected function getHeaderActions(): array
     {
         return [

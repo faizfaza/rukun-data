@@ -102,7 +102,7 @@
                     <button
                         type="button"
                         @click="openFilterModal = true"
-                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border {{ $this->jumlahFilterAktif > 0 ? 'border-primary-300 bg-primary-50 text-primary-600' : 'border-[#e5ecf4] bg-white text-[#334155] hover:bg-[#f0f7ff]' }} text-xs font-semibold shadow-sm transition"
+                        class="rd-tombol-filter {{ $this->jumlahFilterAktif > 0 ? 'rd-aktif' : '' }}"
                     >
                         <x-filament::icon icon="heroicon-m-funnel" class="h-4 w-4 {{ $this->jumlahFilterAktif > 0 ? 'text-primary-600' : 'text-[#64748b]' }}" />
                         <span>Filter</span>
@@ -129,11 +129,11 @@
                 <!-- Bubbles / Chips Filter yang Sedang Aktif -->
                 @if ($this->jumlahFilterAktif > 0)
                     <div class="mt-3 flex flex-wrap items-center gap-1.5 pt-1">
-                        <span class="text-xs font-bold text-gray-400 mr-1">Filter Aktif:</span>
+                        <span class="text-xs font-semibold text-gray-500 mr-1">Filter aktif:</span>
 
                         @if (filled($statusFilter))
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-600 border border-primary-200">
-                                <span>Status: <strong>{{ $statusFilter === 'aktif' ? 'Wilayah Aktif' : ($statusFilter === 'nonaktif' ? 'Nonaktif' : 'Induk Down') }}</strong></span>
+                                <span>Status: <strong>{{ $statusFilter === 'aktif' ? 'Wilayah Aktif' : ($statusFilter === 'nonaktif' ? 'Nonaktif' : 'Induk nonaktif') }}</strong></span>
                                 <button type="button" wire:click="hapusFilterStatus" class="text-primary-600/60 hover:text-primary-600">
                                     <x-filament::icon icon="heroicon-m-x-mark" class="h-3.5 w-3.5" />
                                 </button>
@@ -297,9 +297,6 @@
                                 <!-- Modal Header -->
                                 <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4 bg-white shrink-0">
                                     <div class="flex items-center gap-3">
-                                        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-50 text-primary-600">
-                                            <x-filament::icon icon="heroicon-o-funnel" class="h-5 w-5" />
-                                        </div>
                                         <div>
                                             <h3 class="text-base font-bold text-gray-950" id="modal-filter-warga-title">Filter Kelola Warga</h3>
                                             <p class="text-xs text-gray-500">Saring wilayah berdasarkan status operasional atau lompat ke hierarki wilayah tertentu.</p>
@@ -323,7 +320,7 @@
                                             <option value="">Semua Status</option>
                                             <option value="aktif">Hanya Wilayah Aktif</option>
                                             <option value="nonaktif">Hanya Wilayah Nonaktif</option>
-                                            <option value="down">Hanya Down (Induk Nonaktif)</option>
+                                            <option value="down">Induk nonaktif</option>
                                         </select>
                                     </label>
 
@@ -331,9 +328,6 @@
                                     <div class="rounded-xl border border-primary-100 bg-primary-50/40 p-4">
                                         <div class="flex items-center justify-between gap-2 mb-2">
                                             <div class="flex items-center gap-2">
-                                                <span class="flex h-5 w-5 items-center justify-center rounded-full bg-primary-600 text-xs font-bold text-white">
-                                                    <x-filament::icon icon="heroicon-m-map-pin" class="h-3 w-3" />
-                                                </span>
                                                 <span class="text-xs font-bold text-gray-900">Filter wilayah</span>
                                             </div>
 
@@ -589,7 +583,7 @@
                                                 @if (! $opsi->is_active)
                                                     <span class="rd-chip border-rose-200 bg-rose-50 text-rose-700">Nonaktif</span>
                                                 @elseif (! $opsi->aktifEfektif())
-                                                    <span class="rd-chip border-amber-200 bg-amber-50 text-amber-700">Induk Down</span>
+                                                    <span class="rd-chip border-amber-200 bg-amber-50 text-amber-700">Induk nonaktif</span>
                                                 @endif
                                                 @if ($h !== null)
                                                     <span class="text-xs text-gray-500">{{ $h['label'] }}</span>
@@ -615,7 +609,7 @@
                 <div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 flex items-center gap-3">
                     <x-filament::icon icon="heroicon-m-exclamation-triangle" class="h-5 w-5 text-rose-600 shrink-0" />
                     <div>
-                        <p class="font-semibold">Wilayah ini sedang DOWN / Nonaktif</p>
+                        <p class="font-semibold">Wilayah ini sedang nonaktif</p>
                         <p class="text-xs text-rose-700 mt-0.5">
                             {{ ! $rt->is_active ? 'RT ini dinonaktifkan secara langsung.' : 'RT ini tidak operasional karena induk wilayahnya sedang dinonaktifkan.' }}
                             Penambahan data keluarga di wilayah ini tidak dapat dilakukan sampai wilayah diaktifkan kembali.

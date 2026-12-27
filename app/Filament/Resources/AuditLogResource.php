@@ -161,7 +161,7 @@ class AuditLogResource extends Resource
             ->columns([
                 TextColumn::make('waktu')
                     ->label('Waktu')
-                    ->dateTime('d M Y H:i:s')
+                    ->dateTime('d M Y H.i')
                     ->sortable(),
                 TextColumn::make('pengguna.name')
                     ->label('Pengguna')
@@ -184,10 +184,10 @@ class AuditLogResource extends Resource
                         default => 'gray',
                     })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'login' => 'Login (Masuk)',
-                        'created' => 'Tambah (Create)',
-                        'updated' => 'Ubah (Update)',
-                        'deleted' => 'Hapus / Arsip',
+                        'login' => 'Masuk',
+                        'created' => 'Tambah',
+                        'updated' => 'Ubah',
+                        'deleted' => 'Hapus',
                         'restored' => 'Pulihkan',
                         default => ucfirst($state),
                     }),
@@ -210,16 +210,16 @@ class AuditLogResource extends Resource
             ->stackedOnMobile()
             ->filters([
                 SelectFilter::make('aksi')
-                    ->label('Filter Aksi')
+                    ->label('Aksi')
                     ->options([
-                        'login' => 'Login (Masuk)',
-                        'created' => 'Tambah (Create)',
-                        'updated' => 'Ubah (Update)',
-                        'deleted' => 'Hapus / Arsip',
+                        'login' => 'Masuk',
+                        'created' => 'Tambah',
+                        'updated' => 'Ubah',
+                        'deleted' => 'Hapus',
                         'restored' => 'Pulihkan',
                     ]),
                 SelectFilter::make('nama_tabel')
-                    ->label('Filter Objek')
+                    ->label('Objek')
                     ->options([
                         'keluarga' => 'Keluarga',
                         'anggota' => 'Anggota Warga',
@@ -237,7 +237,7 @@ class AuditLogResource extends Resource
                     ->tooltip('Lihat rincian')
                     ->color('primary')
                     ->modalHeading(fn (AuditLog $record): string => 'Rincian Log Aktivitas · '.AuditFormatter::labelTabel((string) $record->nama_tabel))
-                    ->modalDescription(fn (AuditLog $record): string => 'Dicatat pada '.($record->waktu?->format('d M Y H:i:s') ?? 'Belum diisi').' oleh '.($record->pengguna?->name ?? 'Sistem / Tamu'))
+                    ->modalDescription(fn (AuditLog $record): string => 'Dicatat pada '.($record->waktu?->translatedFormat('d M Y H.i.s') ?? 'Belum diisi').' oleh '.($record->pengguna?->name ?? 'Sistem / Tamu'))
                     ->modalWidth('4xl')
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel('Tutup Rincian')

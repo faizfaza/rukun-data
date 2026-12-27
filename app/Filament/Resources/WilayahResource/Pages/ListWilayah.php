@@ -23,6 +23,11 @@ class ListWilayah extends ListRecords
 {
     protected static string $resource = WilayahResource::class;
 
+    public function getBreadcrumbs(): array
+    {
+        return [];
+    }
+
     protected string $view = 'filament.resources.wilayah-resource.pages.list-wilayah';
 
     #[Url(as: 'parent')]

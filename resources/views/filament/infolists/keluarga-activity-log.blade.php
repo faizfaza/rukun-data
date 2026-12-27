@@ -36,7 +36,7 @@
                                     'login' => 'Login',
                                     'created' => 'Tambah',
                                     'updated' => 'Ubah',
-                                    'deleted' => 'Hapus / Arsip',
+                                    'deleted' => 'Hapus',
                                     'restored' => 'Pulihkan',
                                     default => ucfirst((string) $log->aksi),
                                 };
@@ -60,7 +60,7 @@
 
                             <tr class="hover:bg-gray-50/70 transition">
                                 <td class="py-2.5 px-3.5 font-medium text-gray-900 whitespace-nowrap">
-                                    {{ $log->waktu?->format('d M Y H:i:s') ?? 'Belum diisi' }}
+                                    {{ $log->waktu?->translatedFormat('d M Y H.i.s') ?? 'Belum diisi' }}
                                 </td>
                                 <td class="py-2.5 px-3.5 text-gray-700 whitespace-nowrap">
                                     <span class="font-medium text-gray-900">{{ $log->pengguna?->name ?? 'Sistem / Tamu' }}</span>

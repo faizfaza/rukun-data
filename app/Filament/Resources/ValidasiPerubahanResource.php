@@ -148,7 +148,7 @@ class ValidasiPerubahanResource extends Resource
             ->columns([
                 TextColumn::make('created_at')
                     ->label('Waktu Pengajuan')
-                    ->dateTime('d M Y H:i')
+                    ->dateTime('d M Y H.i')
                     ->sortable(),
 
                 TextColumn::make('pengaju.name')

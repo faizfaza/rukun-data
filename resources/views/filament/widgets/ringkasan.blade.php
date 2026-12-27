@@ -113,7 +113,7 @@
                                 <button
                                     type="button"
                                     @click="openFilterDetail = true"
-                                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border {{ $this->jumlahFilterDetailAktif > 0 ? 'border-primary-300 bg-primary-50 text-primary-700' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50' }} text-xs font-semibold shadow-sm transition cursor-pointer"
+                                    class="rd-tombol-filter {{ $this->jumlahFilterDetailAktif > 0 ? 'rd-aktif' : '' }}"
                                 >
                                     <x-filament::icon icon="heroicon-m-funnel" class="h-4 w-4 {{ $this->jumlahFilterDetailAktif > 0 ? 'text-primary-600' : 'text-gray-500' }}" />
                                     <span>Filter</span>
@@ -140,7 +140,7 @@
                             {{-- Indikator Filter Aktif --}}
                             @if ($this->jumlahFilterDetailAktif > 0)
                                 <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
-                                    <span class="text-xs font-bold text-gray-400 mr-1">Filter Aktif:</span>
+                                    <span class="text-xs font-semibold text-gray-500 mr-1">Filter aktif:</span>
 
                                     @if (filled($filterProvinsi))
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-200">
@@ -360,9 +360,6 @@
                             {{-- Modal Header --}}
                             <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4 bg-white shrink-0">
                                 <div class="flex items-center gap-3">
-                                    <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-50 text-primary-600">
-                                        <x-filament::icon icon="heroicon-o-funnel" class="h-5 w-5" />
-                                    </div>
                                     <div>
                                         <h3 class="text-base font-bold text-gray-950">Filter Rincian Data</h3>
                                         <p class="text-xs text-gray-500">Saring data warga dan keluarga berdasarkan umur, rincian kependudukan, atau wilayah.</p>
@@ -396,9 +393,6 @@
                                 {{-- Box 1: Filter Umur & Rincian Data Warga --}}
                                 <div class="rounded-xl border border-gray-200 bg-gray-50/60 p-4">
                                     <div class="flex items-center gap-2 mb-3">
-                                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-primary-600 text-xs font-bold text-white">
-                                            <x-filament::icon icon="heroicon-m-user" class="h-3 w-3" />
-                                        </span>
                                         <span class="text-xs font-bold text-gray-900">Filter Umur dan Rincian Warga</span>
                                     </div>
 
@@ -492,9 +486,6 @@
                                 <div class="rounded-xl border border-primary-100 bg-primary-50/40 p-4">
                                     <div class="flex items-center justify-between gap-2 mb-2">
                                         <div class="flex items-center gap-2">
-                                            <span class="flex h-5 w-5 items-center justify-center rounded-full bg-primary-600 text-xs font-bold text-white">
-                                                <x-filament::icon icon="heroicon-m-map-pin" class="h-3 w-3" />
-                                            </span>
                                             <span class="text-xs font-bold text-gray-900">Filter wilayah</span>
                                         </div>
 

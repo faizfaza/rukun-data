@@ -619,7 +619,7 @@ class KeluargaResource extends Resource
                     ->label('Kode pos'),
                 TextColumn::make('created_at')
                     ->label('Dibuat')
-                    ->dateTime('d M Y H:i')
+                    ->dateTime('d M Y H.i')
                     ->sortable(),
             ])
             // DESIGN.md §8: baris selang seling sangat tipis.

@@ -65,7 +65,7 @@ class AuditFormatter
                 'Status Kependudukan' => self::labelStatusKependudukan($model->status_kependudukan),
                 'Status Perkawinan' => self::labelStatusKawin($model->status_kawin),
                 'Jenis Kelamin' => $model->jenis_kelamin === 'P' ? 'Perempuan' : ($model->jenis_kelamin === 'L' ? 'Laki-laki' : 'Belum diisi'),
-                'Tempat, Tanggal Lahir' => trim(($model->tempat_lahir ?: 'Belum diisi').', '.($model->tanggal_lahir ? $model->tanggal_lahir->format('d M Y') : 'Belum diisi')),
+                'Tempat, Tanggal Lahir' => trim(($model->tempat_lahir ?: 'Belum diisi').', '.($model->tanggal_lahir ? $model->tanggal_lahir->translatedFormat('d M Y') : 'Belum diisi')),
                 'Agama' => RefAgama::find($model->id_agama)?->nama ?? 'Belum diisi',
                 'Pendidikan' => RefPendidikan::find($model->id_pendidikan)?->nama ?? 'Belum diisi',
                 'Pekerjaan' => RefPekerjaan::find($model->id_pekerjaan)?->nama ?? 'Belum diisi',
@@ -436,7 +436,7 @@ class AuditFormatter
     }
 
     /**
-     * Merapikan nilai kosong "—" pada log dan arsip lama saat ditampilkan.
+     * Merapikan nilai kosong "—" dan nama bulan berbahasa Inggris pada log dan arsip lama saat ditampilkan.
      * Data yang tersimpan tidak diubah.
      */
     public static function tanpaDash(mixed $nilai): mixed
@@ -448,7 +448,13 @@ class AuditFormatter
         return match ($nilai) {
             '—' => 'Belum diisi',
             '— (Dikosongkan)' => 'Dikosongkan',
-            default => $nilai,
+            default => is_string($nilai)
+                ? preg_replace_callback(
+                    '/\b(\d{2}) (May|Aug|Oct|Dec) (\d{4})\b/',
+                    fn (array $m): string => $m[1].' '.['May' => 'Mei', 'Aug' => 'Agt', 'Oct' => 'Okt', 'Dec' => 'Des'][$m[2]].' '.$m[3],
+                    $nilai,
+                )
+                : $nilai,
         };
     }
 

@@ -72,7 +72,7 @@ class ArsipSnapshotDesaResource extends Resource
             ->columns([
                 TextColumn::make('created_at')
                     ->label('Waktu Arsip')
-                    ->dateTime('d F Y H:i')
+                    ->dateTime('d M Y H.i')
                     ->sortable()
                     ->description(fn (ArsipSnapshotDesa $record): string => "Interval tiap {$record->interval_jam} jam"),
 

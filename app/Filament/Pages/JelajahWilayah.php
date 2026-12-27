@@ -165,6 +165,8 @@ class JelajahWilayah extends Page implements HasTable
                 TextColumn::make('kode_pos')
                     ->label('Kode pos'),
             ])
+            ->filtersTriggerAction(fn (Action $action): Action => $action->button()->label('Filter keluarga')->color('gray')
+                ->extraAttributes(['class' => $table->getActiveFiltersCount() ? '' : 'rd-tanpa-angka'], merge: true))
             ->filters([
                 \Filament\Tables\Filters\Filter::make('punya_arsip_anggota')
                     ->label('Memiliki Anggota di Arsip (Terhapus)')

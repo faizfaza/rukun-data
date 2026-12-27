@@ -347,7 +347,7 @@ class UserResource extends Resource
                             $isOperasional = $w->aktifEfektif();
                             $statusBadge = $isOperasional
                                 ? '<span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">Aktif</span>'
-                                : '<span class="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-800">Nonaktif / Down</span>';
+                                : '<span class="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-800">Nonaktif</span>';
 
                             return new HtmlString('<div class="rounded-xl bg-blue-50/70 border border-blue-200 p-3 text-sm text-blue-950 flex flex-col gap-1">
                                 <div class="flex items-center justify-between gap-2">

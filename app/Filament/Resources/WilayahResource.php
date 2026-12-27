@@ -391,13 +391,13 @@ class WilayahResource extends Resource
                                 $turunan = $record->descendants()->count();
                                 $keteranganTurunan = $turunan > 0 ? ". Seluruh {$turunan} sub-wilayah di bawahnya ikut down" : '';
 
-                                return new HtmlString("<div class=\"inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200\"><span class=\"h-2 w-2 rounded-full bg-rose-500\"></span> Nonaktif / Down (Dinonaktifkan langsung{$keteranganTurunan})</div>");
+                                return new HtmlString("<div class=\"inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200\"><span class=\"h-2 w-2 rounded-full bg-rose-500\"></span> Nonaktif (Dinonaktifkan langsung{$keteranganTurunan})</div>");
                             }
 
                             $ancestorNonaktif = $record->ancestors()->where('is_active', false)->first();
                             $namaInduk = $ancestorNonaktif ? "{$ancestorNonaktif->nama} (".Wilayah::labelLevel($ancestorNonaktif->level).")" : 'Induk';
 
-                            return new HtmlString("<div class=\"inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200\"><span class=\"h-2 w-2 rounded-full bg-amber-500\"></span> Terblokir / Down (karena induk {$namaInduk} nonaktif)</div>");
+                            return new HtmlString("<div class=\"inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200\"><span class=\"h-2 w-2 rounded-full bg-amber-500\"></span> Nonaktif karena induknya, {$namaInduk}, nonaktif</div>");
                         })
                         ->visible(fn (?Wilayah $record): bool => $record !== null),
                 ])
@@ -421,10 +421,10 @@ class WilayahResource extends Resource
                     ->label('Operasional')
                     ->getStateUsing(function (Wilayah $record): string {
                         if (! $record->is_active) {
-                            return 'Down (Nonaktif)';
+                            return 'Nonaktif';
                         }
                         if (! $record->aktifEfektif()) {
-                            return 'Down (Induk nonaktif)';
+                            return 'Induk nonaktif';
                         }
 
                         return 'Aktif';
@@ -432,7 +432,7 @@ class WilayahResource extends Resource
                     ->badge()
                     ->color(fn (string $state) => match ($state) {
                         'Aktif' => 'success',
-                        'Down (Induk nonaktif)' => 'warning',
+                        'Induk nonaktif' => 'warning',
                         default => 'danger',
                     })
                     ->tooltip(function (Wilayah $record): string {
@@ -542,10 +542,10 @@ class WilayahResource extends Resource
                             if ($record->is_active) {
                                 $turunan = $record->descendants()->count();
                                 if ($turunan > 0) {
-                                    return "Menonaktifkan {$record->nama} ({$levelLabel}) akan menyebabkan wilayah ini beserta seluruh {$turunan} sub-wilayah di bawahnya (termasuk RT dan RW di dalamnya) menjadi DOWN / tidak operasional.";
+                                    return "Menonaktifkan {$record->nama} ({$levelLabel}) akan menyebabkan wilayah ini beserta seluruh {$turunan} sub-wilayah di bawahnya (termasuk RT dan RW di dalamnya) menjadi nonaktif.";
                                 }
 
-                                return "Menonaktifkan {$record->nama} ({$levelLabel}) hanya akan menyebabkan {$levelLabel} ini saja yang DOWN / tidak operasional.";
+                                return "Menonaktifkan {$record->nama} ({$levelLabel}) hanya akan menyebabkan {$levelLabel} ini saja yang nonaktif.";
                             }
 
                             return "Mengaktifkan {$record->nama} ({$levelLabel}). Seluruh sub-wilayah di bawahnya yang aktif akan kembali operasional.";

@@ -26,7 +26,7 @@
                         <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
                         1. Diajukan
                     </span>
-                    <span class="text-xs text-gray-500">{{ $record->created_at?->format('d M Y H:i') }}</span>
+                    <span class="text-xs text-gray-500">{{ $record->created_at?->translatedFormat('d M Y H.i') }}</span>
                 </div>
                 <div class="mt-1 font-semibold text-gray-900">
                     {{ $record->pengaju?->name ?? 'Petugas' }}
@@ -52,7 +52,7 @@
                         2. Verifikasi RW
                     </span>
                     <span class="text-xs text-gray-500">
-                        {{ $record->waktu_verifikasi_rw ? $record->waktu_verifikasi_rw->format('d M Y H:i') : 'Menunggu' }}
+                        {{ $record->waktu_verifikasi_rw ? $record->waktu_verifikasi_rw->translatedFormat('d M Y H.i') : 'Menunggu' }}
                     </span>
                 </div>
                 <div class="mt-1 font-semibold text-gray-900">
@@ -88,7 +88,7 @@
                         3. Pengesahan Desa
                     </span>
                     <span class="text-xs text-gray-500">
-                        {{ $record->waktu_verifikasi_desa ? $record->waktu_verifikasi_desa->format('d M Y H:i') : 'Menunggu' }}
+                        {{ $record->waktu_verifikasi_desa ? $record->waktu_verifikasi_desa->translatedFormat('d M Y H.i') : 'Menunggu' }}
                     </span>
                 </div>
                 <div class="mt-1 font-semibold text-gray-900">

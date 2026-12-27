@@ -15,45 +15,19 @@
     @endphp
 
     <div class="space-y-5">
-        {{-- Navigasi Tab --}}
+        <x-filament::tabs label="Jenis notifikasi">
+            <x-filament::tabs.item :active="$this->tab === 'hasil'" :badge="$unreadHasilCount ?: null" wire:click="setTab('hasil')">
+                Hasil
+            </x-filament::tabs.item>
+            <x-filament::tabs.item :active="$this->tab === 'antrean'" :badge="$pendingAntreanCount ?: null" wire:click="setTab('antrean')">
+                Antrean
+            </x-filament::tabs.item>
+            <x-filament::tabs.item :active="$this->tab === 'log_kk'" :badge="$logPerubahanKkCount ?: null" wire:click="setTab('log_kk')">
+                Perubahan data
+            </x-filament::tabs.item>
+        </x-filament::tabs>
+
         <div class="rounded-xl border border-[#d3dfec] bg-white overflow-hidden">
-            <div class="border-b border-[#d3dfec] bg-[#e6eef7] px-4 py-3 flex flex-wrap items-center gap-2.5">
-                <button
-                    type="button"
-                    wire:click="setTab('hasil')"
-                    class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition cursor-pointer {{ $this->tab === 'hasil' ? 'bg-primary-600 text-white shadow-md' : 'bg-white text-[#0f2643] border border-[#b4c7dc] shadow-sm hover:bg-[#f0f7ff] hover:text-primary-600' }}"
-                >
-                    <span>Hasil</span>
-                    @if($unreadHasilCount > 0)
-                        <span class="inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-bold {{ $this->tab === 'hasil' ? 'bg-white/20 text-white' : 'bg-primary-600 text-white' }}">
-                            {{ $unreadHasilCount }} baru
-                        </span>
-                    @endif
-                </button>
-
-                <button
-                    type="button"
-                    wire:click="setTab('antrean')"
-                    class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition cursor-pointer {{ $this->tab === 'antrean' ? 'bg-primary-600 text-white shadow-md' : 'bg-white text-[#0f2643] border border-[#b4c7dc] shadow-sm hover:bg-[#f0f7ff] hover:text-primary-600' }}"
-                >
-                    <span>Antrean</span>
-                    <span class="inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-bold {{ $this->tab === 'antrean' ? 'bg-white/20 text-white' : 'bg-primary-50 text-primary-600' }}">
-                        {{ $pendingAntreanCount }}
-                    </span>
-                </button>
-
-                <button
-                    type="button"
-                    wire:click="setTab('log_kk')"
-                    class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition cursor-pointer {{ $this->tab === 'log_kk' ? 'bg-primary-600 text-white shadow-md' : 'bg-white text-[#0f2643] border border-[#b4c7dc] shadow-sm hover:bg-[#f0f7ff] hover:text-primary-600' }}"
-                >
-                    <span>Perubahan data</span>
-                    <span class="inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-bold {{ $this->tab === 'log_kk' ? 'bg-white/20 text-white' : 'bg-primary-50 text-primary-600' }}">
-                        {{ $logPerubahanKkCount }}
-                    </span>
-                </button>
-            </div>
-
             {{-- TAB 1: HASIL & STATUS VERIFIKASI --}}
             @if($this->tab === 'hasil')
                 <div class="divide-y divide-gray-100">
@@ -86,7 +60,7 @@
                                     @endif
                                 </div>
                                 <span class="text-xs text-[#64748b] shrink-0">
-                                    {{ $notif->created_at?->format('d M Y H:i') }} ({{ $notif->created_at?->diffForHumans() }})
+                                    {{ $notif->created_at?->translatedFormat('d M Y H.i') }} ({{ $notif->created_at?->diffForHumans() }})
                                 </span>
                             </div>
 
@@ -133,7 +107,7 @@
                                     </span>
                                 </div>
                                 <span class="text-xs text-gray-400">
-                                    {{ $item->created_at?->format('d M Y H:i') }} ({{ $item->created_at?->diffForHumans() }})
+                                    {{ $item->created_at?->translatedFormat('d M Y H.i') }} ({{ $item->created_at?->diffForHumans() }})
                                 </span>
                             </div>
 
@@ -202,7 +176,7 @@
                                     </span>
                                 </div>
                                 <span class="text-xs text-gray-400">
-                                    {{ $log->waktu?->format('d M Y H:i') }} ({{ $log->waktu?->diffForHumans() }})
+                                    {{ $log->waktu?->translatedFormat('d M Y H.i') }} ({{ $log->waktu?->diffForHumans() }})
                                 </span>
                             </div>
 

@@ -11,9 +11,15 @@
     $tahapRwSelesai = in_array($record->status, [\App\Models\ValidasiPerubahan::STATUS_MENUNGGU_DESA, \App\Models\ValidasiPerubahan::STATUS_DISETUJUI], true);
     $tahapDesaSelesai = $record->status === \App\Models\ValidasiPerubahan::STATUS_DISETUJUI;
     $isDitolak = $record->status === \App\Models\ValidasiPerubahan::STATUS_DITOLAK;
+    $isDibatalkan = $record->status === \App\Models\ValidasiPerubahan::STATUS_DIBATALKAN;
 @endphp
 
 <div class="space-y-5 text-sm text-gray-800">
+    @if($isDibatalkan)
+        <div class="rounded-xl border border-gray-200 bg-gray-50 p-4 font-semibold text-gray-700">
+            Pengajuan ini dibatalkan oleh pengaju pada {{ $record->updated_at?->translatedFormat('d M Y H.i') }}. Data resmi tidak berubah.
+        </div>
+    @endif
     {{-- Alur Verifikasi Berjenjang (Stepper 3 Tahap) --}}
     <div class="rounded-xl border border-gray-200 bg-gray-50/70 p-4">
         <div class="text-xs font-bold text-gray-500 mb-3">
@@ -53,7 +59,7 @@
                         2. Verifikasi RW
                     </span>
                     <span class="text-xs text-gray-500">
-                        {{ $record->waktu_verifikasi_rw ? $record->waktu_verifikasi_rw->translatedFormat('d M Y H.i') : 'Menunggu' }}
+                        {{ $record->waktu_verifikasi_rw ? $record->waktu_verifikasi_rw->translatedFormat('d M Y H.i') : ($isDibatalkan ? '—' : 'Menunggu') }}
                     </span>
                 </div>
                 <div class="mt-1 font-semibold text-gray-900">
@@ -71,7 +77,7 @@
                     @elseif($isDitolak && $record->id_verifikator_rw)
                         Ditolak pada tingkat RW
                     @else
-                        Menunggu pemeriksaan Admin RW
+                        {{ $isDibatalkan ? 'Dibatalkan pengaju' : 'Menunggu pemeriksaan Admin RW' }}
                     @endif
                 </div>
                 @if(filled($record->catatan_rw))
@@ -89,7 +95,7 @@
                         3. Pengesahan Desa
                     </span>
                     <span class="text-xs text-gray-500">
-                        {{ $record->waktu_verifikasi_desa ? $record->waktu_verifikasi_desa->translatedFormat('d M Y H.i') : 'Menunggu' }}
+                        {{ $record->waktu_verifikasi_desa ? $record->waktu_verifikasi_desa->translatedFormat('d M Y H.i') : ($isDibatalkan ? '—' : 'Menunggu') }}
                     </span>
                 </div>
                 <div class="mt-1 font-semibold text-gray-900">
@@ -107,7 +113,7 @@
                     @elseif($isDitolak && $record->id_verifikator_desa)
                         Ditolak oleh Desa
                     @else
-                        Menunggu pengesahan akhir Desa
+                        {{ $isDibatalkan ? 'Dibatalkan pengaju' : 'Menunggu pengesahan akhir Desa' }}
                     @endif
                 </div>
                 @if(filled($record->catatan_desa))

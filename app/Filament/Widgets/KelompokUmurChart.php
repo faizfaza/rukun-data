@@ -56,7 +56,7 @@ class KelompokUmurChart extends ChartWidget
             $selects[] = "SUM(CASE WHEN {$kondisi} THEN 1 ELSE 0 END) as b{$i}";
         }
 
-        $row = Anggota::query()->selectRaw(implode(', ', $selects), $bindings)->toBase()->first();
+        $row = Anggota::resmi()->menetap()->selectRaw(implode(', ', $selects), $bindings)->toBase()->first();
 
         $items = [];
         foreach (array_keys($buckets) as $i => $key) {

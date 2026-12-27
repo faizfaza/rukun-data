@@ -8,7 +8,6 @@ use App\Models\Anggota;
 use App\Models\Keluarga;
 use App\Models\User;
 use App\Models\Wilayah;
-use App\Support\SensitiveData;
 use App\Support\WilayahLabels;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -192,7 +191,8 @@ class JelajahWilayah extends Page implements HasTable
                     ->disabled(fn (Keluarga $record): bool => $record->isLocked() && ! (bool) auth()->user()?->isSuperadmin()),
                 RestoreAction::make()
                     ->iconButton()
-                    ->tooltip('Pulihkan KK dari Arsip'),
+                    ->tooltip('Pulihkan KK dari Arsip')
+                    ->hidden(fn (Keluarga $record): bool => ! $record->trashed() || $record->pengajuanGagal()),
             ])
             ->recordUrl(fn (Keluarga $record): string => KeluargaResource::getUrl('view', ['record' => $record]))
             ->paginated([25, 50, 100])
@@ -827,15 +827,15 @@ class JelajahWilayah extends Page implements HasTable
         $totalSemua = Keluarga::where('id_wilayah', $rt->id)->count();
         $menungguVerifikasi = max(0, $totalSemua - $keluarga);
 
-        $anggotaMenetap = Anggota::whereIn('id_keluarga', $keluargaIds)
+        $anggotaMenetap = Anggota::resmi()->whereIn('id_keluarga', $keluargaIds)
             ->where(fn ($q) => $q->where('status_kependudukan', 'menetap')->orWhereNull('status_kependudukan'))
             ->count();
 
-        $anggotaPindah = Anggota::whereIn('id_keluarga', $keluargaIds)
+        $anggotaPindah = Anggota::resmi()->whereIn('id_keluarga', $keluargaIds)
             ->where('status_kependudukan', 'pindah')
             ->count();
 
-        $anggotaTotal = Anggota::whereIn('id_keluarga', $keluargaIds)->count();
+        $anggotaTotal = Anggota::resmi()->whereIn('id_keluarga', $keluargaIds)->count();
 
         $teks = "{$keluarga} keluarga | {$anggotaMenetap} warga aktif (menetap), {$anggotaPindah} pindah (total: {$anggotaTotal} jiwa)";
         if ($menungguVerifikasi > 0) {
@@ -871,10 +871,8 @@ class JelajahWilayah extends Page implements HasTable
 
     public function cariPersis(string $nomor): void
     {
-        $hash = SensitiveData::hash(SensitiveData::digits($nomor));
-
         // Scope wilayah berlaku otomatis, jadi lintas wilayah tidak ketemu.
-        $keluarga = Keluarga::where('no_kk_hash', $hash)->first();
+        $keluarga = Keluarga::noKkPersis($nomor)->first();
 
         if ($keluarga !== null) {
             $this->redirect(KeluargaResource::getUrl('view', ['record' => $keluarga]));
@@ -882,7 +880,7 @@ class JelajahWilayah extends Page implements HasTable
             return;
         }
 
-        $anggota = Anggota::where('nik_hash', $hash)->first();
+        $anggota = Anggota::nikPersis($nomor)->first();
 
         if ($anggota !== null) {
             $this->redirect(AnggotaResource::getUrl('view', ['record' => $anggota]));

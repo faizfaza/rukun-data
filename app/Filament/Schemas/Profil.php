@@ -2,6 +2,7 @@
 
 namespace App\Filament\Schemas;
 
+use App\Filament\Resources\KeluargaResource;
 use App\Support\AturanKeluarga;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -20,7 +21,7 @@ final class Profil
         'tempat_perkawinan' => 'Tempat perkawinan', 'pencatatan_perkawinan' => 'Pencatatan perkawinan',
         'nomor_perkawinan' => 'Nomor akta / buku nikah', 'tanggal_perceraian' => 'Tanggal perceraian',
         'nomor_perceraian' => 'Nomor akta perceraian', 'kewarganegaraan' => 'Kewarganegaraan',
-        'nomor_akta_lahir' => 'Nomor akta kelahiran',
+        'nomor_akta_lahir' => 'Nomor akta kelahiran', 'tanggal_meninggal' => 'Tanggal meninggal',
     ];
 
     public static function anggota(): array
@@ -33,13 +34,19 @@ final class Profil
             foreach ($keys as $key) {
                 $field = str_starts_with($key, 'tanggal_') ? DatePicker::make('profil.'.$key)->maxDate(now()) : TextInput::make('profil.'.$key)->maxLength(200);
                 if ($key === 'status_sekolah') {
-                    $field = Select::make('profil.'.$key)->options(['belum_sekolah' => 'Belum sekolah', 'bersekolah' => 'Sedang bersekolah', 'tidak_bersekolah' => 'Tidak sedang bersekolah']);
+                    $field = Select::make('profil.'.$key)->live()
+                        ->options(fn (Get $get, mixed $state): array => KeluargaResource::pilihanUmur('profil.status_sekolah', ['belum_sekolah' => 'Belum sekolah', 'bersekolah' => 'Sedang bersekolah', 'tidak_bersekolah' => 'Tidak sedang bersekolah'], $get, $state));
                 }
                 if ($key === 'pencatatan_perkawinan') {
                     $field = Select::make('profil.'.$key)->options(['tercatat' => 'Tercatat', 'belum_tercatat' => 'Belum tercatat', 'tidak_diketahui' => 'Tidak diketahui']);
                 }
                 if (str_contains($key, 'perceraian')) {
                     $field->visible(fn (Get $get) => $get('status_kawin') === 'cerai_hidup');
+                }
+                if (in_array($key, ['nama_sekolah', 'jenjang_berjalan', 'kelas_program', 'lokasi_sekolah'], true)) {
+                    $belumSekolah = fn (Get $get, mixed $state): bool => blank($state) && ! array_key_exists('bersekolah', KeluargaResource::pilihanUmur('profil.status_sekolah', ['bersekolah' => ''], $get, null));
+                    $field->disabled($belumSekolah)->dehydrated()
+                        ->extraAttributes(fn (Get $get, mixed $state): array => $belumSekolah($get, $state) ? ['style' => 'opacity: .5'] : []);
                 }
                 if (in_array($key, AturanKeluarga::KOLOM_PERKAWINAN, true)) {
                     $terkunci = fn (Get $get): bool => ! AturanKeluarga::pernahKawin($get('status_kawin'));
@@ -62,6 +69,16 @@ final class Profil
         }
 
         return $sections;
+    }
+
+    /** Muncul di samping Status kependudukan, hanya bila Meninggal Dunia. */
+    public static function tanggalMeninggal(): DatePicker
+    {
+        return DatePicker::make('profil.tanggal_meninggal')
+            ->label(self::FIELDS['tanggal_meninggal'])
+            ->maxDate(now())
+            ->helperText('Boleh dikosongkan bila belum diketahui.')
+            ->visible(fn (Get $get): bool => $get('status_kependudukan') === 'meninggal');
     }
 
     public static function detail(): array

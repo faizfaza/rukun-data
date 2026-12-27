@@ -249,24 +249,24 @@ class RingkasanWidget extends Widget
     /** @return array<string, mixed> */
     protected function getViewData(): array
     {
-        $keluarga = Keluarga::count();
+        $keluarga = Keluarga::terverifikasi()->count();
 
         // Satu query agregat untuk seluruh angka kartu ringkasan anggota
         // (sebelumnya 6 query COUNT terpisah). Global scope wilayah tetap berlaku.
-        $agg = Anggota::query()
+        $agg = Anggota::resmi()
             ->selectRaw(
                 'COUNT(*) as total,
                 SUM(CASE WHEN status_kependudukan = ? OR status_kependudukan IS NULL THEN 1 ELSE 0 END) as menetap,
                 SUM(CASE WHEN status_kependudukan = ? THEN 1 ELSE 0 END) as pindah,
                 SUM(CASE WHEN id_hubungan = ? THEN 1 ELSE 0 END) as kepala,
                 SUM(CASE WHEN id_hubungan = ? AND jenis_kelamin = ? THEN 1 ELSE 0 END) as kepala_perempuan,
-                SUM(CASE WHEN tanggal_lahir <= ? AND tanggal_lahir > ? THEN 1 ELSE 0 END) as produktif',
+                SUM(CASE WHEN tanggal_lahir <= ? AND tanggal_lahir > ? AND (status_kependudukan = ? OR status_kependudukan IS NULL) THEN 1 ELSE 0 END) as produktif',
                 [
                     'menetap',
                     'pindah',
                     RefHubungan::KEPALA,
                     RefHubungan::KEPALA, 'P',
-                    now()->subYears(18)->toDateTimeString(), now()->subYears(60)->toDateTimeString(),
+                    now()->subYears(18)->toDateTimeString(), now()->subYears(60)->toDateTimeString(), 'menetap',
                 ]
             )
             ->toBase()
@@ -309,8 +309,8 @@ class RingkasanWidget extends Widget
                     'category' => 'Demografi',
                     'label' => 'Usia Produktif',
                     'value' => $produktif,
-                    'description' => $anggota > 0
-                        ? round($produktif / $anggota * 100).'% rentang 18 sampai 59 tahun'
+                    'description' => $wargaMenetap > 0
+                        ? round($produktif / $wargaMenetap * 100).'% warga aktif, rentang 18 sampai 59 tahun'
                         : 'Rentang 18 sampai 59 tahun',
                     'icon' => 'heroicon-o-briefcase',
                     'url' => route('filament.admin.pages.jelajah'),
@@ -362,32 +362,32 @@ class RingkasanWidget extends Widget
     {
         return match ($tipe) {
             'ringkasan' => [
-                ['key' => 'keluarga', 'label' => 'Total Keluarga', 'count' => Keluarga::count()],
+                ['key' => 'keluarga', 'label' => 'Total Keluarga', 'count' => Keluarga::terverifikasi()->count()],
                 [
                     'key' => 'warga_menetap',
                     'label' => 'Warga Menetap (Aktif)',
-                    'count' => Anggota::where(fn ($q) => $q->where('status_kependudukan', 'menetap')->orWhereNull('status_kependudukan'))->count(),
+                    'count' => Anggota::resmi()->menetap()->count(),
                 ],
-                ['key' => 'warga_pindah', 'label' => 'Warga Pindah', 'count' => Anggota::where('status_kependudukan', 'pindah')->count()],
+                ['key' => 'warga_pindah', 'label' => 'Warga Pindah', 'count' => Anggota::resmi()->where('status_kependudukan', 'pindah')->count()],
                 [
                     'key' => 'kepala_perempuan',
                     'label' => 'Kepala Keluarga Perempuan',
-                    'count' => Anggota::where('id_hubungan', RefHubungan::KEPALA)->where('jenis_kelamin', 'P')->count(),
+                    'count' => Anggota::resmi()->menetap()->where('id_hubungan', RefHubungan::KEPALA)->where('jenis_kelamin', 'P')->count(),
                 ],
                 [
                     'key' => 'usia_produktif',
                     'label' => 'Usia Produktif (18 sampai 59)',
-                    'count' => Anggota::where('tanggal_lahir', '<=', now()->subYears(18))->where('tanggal_lahir', '>', now()->subYears(60))->count(),
+                    'count' => Anggota::resmi()->menetap()->where('tanggal_lahir', '<=', now()->subYears(18))->where('tanggal_lahir', '>', now()->subYears(60))->count(),
                 ],
             ],
             'jenis_kelamin' => [
-                ['key' => 'semua', 'label' => 'Semua Warga', 'count' => Anggota::count()],
-                ['key' => 'L', 'label' => 'Laki-laki', 'count' => Anggota::where('jenis_kelamin', 'L')->count()],
-                ['key' => 'P', 'label' => 'Perempuan', 'count' => Anggota::where('jenis_kelamin', 'P')->count()],
+                ['key' => 'semua', 'label' => 'Semua Warga', 'count' => Anggota::resmi()->menetap()->count()],
+                ['key' => 'L', 'label' => 'Laki-laki', 'count' => Anggota::resmi()->menetap()->where('jenis_kelamin', 'L')->count()],
+                ['key' => 'P', 'label' => 'Perempuan', 'count' => Anggota::resmi()->menetap()->where('jenis_kelamin', 'P')->count()],
             ],
             'pendidikan' => array_merge(
-                [['key' => 'semua', 'label' => 'Semua Pendidikan', 'count' => Anggota::count()]],
-                Anggota::query()
+                [['key' => 'semua', 'label' => 'Semua Pendidikan', 'count' => Anggota::resmi()->menetap()->count()]],
+                Anggota::resmi()->menetap()
                     ->selectRaw('anggota.id_pendidikan as id_ref, ref_pendidikan.nama as label, COUNT(*) as total')
                     ->join('ref_pendidikan', 'ref_pendidikan.id', '=', 'anggota.id_pendidikan')
                     ->groupBy('anggota.id_pendidikan', 'ref_pendidikan.nama')
@@ -401,8 +401,8 @@ class RingkasanWidget extends Widget
                     ->all()
             ),
             'pekerjaan' => array_merge(
-                [['key' => 'semua', 'label' => 'Semua Pekerjaan', 'count' => Anggota::count()]],
-                Anggota::query()
+                [['key' => 'semua', 'label' => 'Semua Pekerjaan', 'count' => Anggota::resmi()->menetap()->count()]],
+                Anggota::resmi()->menetap()
                     ->selectRaw('anggota.id_pekerjaan as id_ref, ref_pekerjaan.nama as label, COUNT(*) as total')
                     ->join('ref_pekerjaan', 'ref_pekerjaan.id', '=', 'anggota.id_pekerjaan')
                     ->groupBy('anggota.id_pekerjaan', 'ref_pekerjaan.nama')
@@ -429,11 +429,11 @@ class RingkasanWidget extends Widget
         $buckets = self::umurBuckets();
         $now = now();
         $items = [
-            ['key' => 'semua', 'label' => 'Semua Kelompok Umur', 'count' => Anggota::count()],
+            ['key' => 'semua', 'label' => 'Semua Kelompok Umur', 'count' => Anggota::resmi()->menetap()->count()],
         ];
 
         foreach ($buckets as $key => $info) {
-            $q = Anggota::query()->where('tanggal_lahir', '<=', $now->copy()->subYears($info['min']));
+            $q = Anggota::resmi()->menetap()->where('tanggal_lahir', '<=', $now->copy()->subYears($info['min']));
             if ($info['max'] !== null) {
                 $q->where('tanggal_lahir', '>', $now->copy()->subYears($info['max'] + 1));
             }
@@ -452,7 +452,7 @@ class RingkasanWidget extends Widget
      */
     protected function getKeluargaPerRtSubKategori(): array
     {
-        $rows = Keluarga::query()
+        $rows = Keluarga::query()->terverifikasi()
             ->selectRaw('keluarga.id_wilayah, COUNT(*) as total')
             ->join('wilayah', 'wilayah.id', '=', 'keluarga.id_wilayah')
             ->groupBy('keluarga.id_wilayah', 'wilayah.path')
@@ -466,7 +466,7 @@ class RingkasanWidget extends Widget
             ->keyBy('id');
 
         $items = [
-            ['key' => 'semua', 'label' => 'Semua RT', 'count' => Keluarga::count()],
+            ['key' => 'semua', 'label' => 'Semua RT', 'count' => Keluarga::terverifikasi()->count()],
         ];
 
         foreach ($rows as $row) {
@@ -650,7 +650,7 @@ class RingkasanWidget extends Widget
      */
     protected function buildDetailKeluarga(string $tipe, string $kunci, string $wilayahDesc, array $subKategori): array
     {
-        $query = Keluarga::query()
+        $query = Keluarga::query()->terverifikasi()
             ->with([
                 'kepala',
                 'anggota' => fn ($q) => $q->orderBy('id_hubungan')->orderBy('tanggal_lahir'),
@@ -771,7 +771,7 @@ class RingkasanWidget extends Widget
      */
     protected function buildDetailAnggota(string $tipe, string $kunci, string $wilayahDesc, array $subKategori): array
     {
-        $query = Anggota::query()
+        $query = Anggota::resmi()
             ->with([
                 'hubungan',
                 'pendidikan',
@@ -786,6 +786,10 @@ class RingkasanWidget extends Widget
             ->orderBy('id');
 
         $judul = $this->applyAnggotaCategoryFilter($query, $tipe, $kunci);
+        // Rincian mengikuti angka grafik: warga aktif, kecuali status lain memang dipilih.
+        if ($this->filterStatusWarga === '' && ! ($tipe === 'ringkasan' && $kunci === 'warga_pindah')) {
+            $query->menetap();
+        }
         $this->applyDemographicFiltersToAnggotaQuery($query);
 
         $totalSemua = (clone $query)->count();

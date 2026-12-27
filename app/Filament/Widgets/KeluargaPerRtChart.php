@@ -44,7 +44,7 @@ class KeluargaPerRtChart extends ChartWidget
     {
         $palette = ['#0b4a7d', '#1d6fa5', '#2563eb', '#3b82f6', '#60a5fa', '#93c5fd', '#475569', '#94a3b8'];
 
-        $rows = Keluarga::query()
+        $rows = Keluarga::query()->terverifikasi()
             ->selectRaw('keluarga.id_wilayah, COUNT(*) as total')
             ->join('wilayah', 'wilayah.id', '=', 'keluarga.id_wilayah')
             ->groupBy('keluarga.id_wilayah', 'wilayah.path', 'wilayah.nama', 'wilayah.kode')

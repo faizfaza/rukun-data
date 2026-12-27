@@ -32,6 +32,9 @@ class ViewAnggota extends ViewRecord
                             ? $state
                             : $record->nik_masked),
                     TextEntry::make('nama_lengkap')->label('Nama lengkap'),
+                    TextEntry::make('jenis_kelamin')->label('Jenis kelamin'),
+                    TextEntry::make('tempat_lahir')->label('Tempat lahir'),
+                    TextEntry::make('tanggal_lahir')->label('Tanggal lahir')->date('d M Y'),
                     TextEntry::make('status_kependudukan')
                         ->label('Status Kependudukan')
                         ->badge()
@@ -45,17 +48,14 @@ class ViewAnggota extends ViewRecord
                             'meninggal' => 'Meninggal Dunia',
                             default => 'Menetap (Aktif)',
                         }),
-                    TextEntry::make('tempat_lahir')->label('Tempat lahir'),
-                    TextEntry::make('tanggal_lahir')->label('Tanggal lahir')->date('d M Y'),
-                    TextEntry::make('jenis_kelamin')->label('Jenis kelamin'),
+                    TextEntry::make('hubungan.nama')->label('Hubungan dalam keluarga'),
                     TextEntry::make('status_kawin')->label('Status kawin'),
                     TextEntry::make('agama.nama')->label('Agama'),
                     TextEntry::make('pendidikan.nama')->label('Pendidikan'),
                     TextEntry::make('pekerjaan.nama')->label('Pekerjaan'),
-                    TextEntry::make('hubungan.nama')->label('Hubungan dalam keluarga'),
+                    TextEntry::make('penghasilan_bulanan')->label('Penghasilan/bulan (Rp)'),
                     TextEntry::make('nama_ayah')->label('Nama ayah'),
                     TextEntry::make('nama_ibu')->label('Nama ibu'),
-                    TextEntry::make('penghasilan_bulanan')->label('Penghasilan/bulan (Rp)'),
                 ])->columns(3),
 
             ...Profil::detail(),

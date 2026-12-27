@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Keluarga;
+use App\Models\ValidasiPerubahan;
 use App\Models\Wilayah;
 use App\Support\WilayahAccess;
 use Illuminate\Http\Request;
@@ -28,7 +29,10 @@ class CetakController extends Controller
             'aset',
         ]);
 
-        return view('cetak.keluarga', compact('keluarga'));
+        $belumDisahkan = $keluarga->menungguDisahkan();
+        $anggotaMenunggu = ValidasiPerubahan::where('nama_tabel', 'anggota')->where('id_keluarga', $keluarga->id)->where('aksi', 'created')->menunggu()->pluck('id_record')->all();
+
+        return view('cetak.keluarga', compact('keluarga', 'belumDisahkan', 'anggotaMenunggu'));
     }
 
     /**
@@ -47,11 +51,11 @@ class CetakController extends Controller
             abort_unless($hasAccess, 403, 'Anda tidak memiliki akses ke wilayah ini.');
         }
 
-        $query = Keluarga::query()
+        $query = Keluarga::query()->terverifikasi()
             ->with([
                 'wilayah',
                 'kepala',
-                'anggota' => fn ($q) => $q->orderBy('id_hubungan', 'asc'),
+                'anggota' => fn ($q) => $q->resmi()->orderBy('id_hubungan', 'asc'),
             ]);
 
         if ($wilayah->level === 'rt') {

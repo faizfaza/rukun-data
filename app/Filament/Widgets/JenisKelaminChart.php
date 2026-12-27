@@ -39,7 +39,7 @@ class JenisKelaminChart extends ChartWidget
      */
     protected function hitungDetailItems(): array
     {
-        $rows = Anggota::query()
+        $rows = Anggota::resmi()->menetap()
             ->selectRaw('jenis_kelamin, COUNT(*) as total')
             ->groupBy('jenis_kelamin')
             ->pluck('total', 'jenis_kelamin');

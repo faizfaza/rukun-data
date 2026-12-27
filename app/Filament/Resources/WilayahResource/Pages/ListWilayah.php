@@ -162,8 +162,8 @@ class ListWilayah extends ListRecords
             return ['keluarga' => 0, 'anggota' => 0];
         }
 
-        $keluargaCount = Keluarga::where('id_wilayah', $parent->id)->count();
-        $anggotaCount = Anggota::whereIn(
+        $keluargaCount = Keluarga::terverifikasi()->where('id_wilayah', $parent->id)->count();
+        $anggotaCount = Anggota::resmi()->whereIn(
             'id_keluarga',
             Keluarga::where('id_wilayah', $parent->id)->select('id')
         )->count();
@@ -241,15 +241,14 @@ class ListWilayah extends ListRecords
                     ->helperText('Masukkan 16 digit lengkap.'),
             ])
             ->action(function (array $data): void {
-                $hash = SensitiveData::hash(SensitiveData::digits($data['nomor']));
-                $keluarga = Keluarga::where('no_kk_hash', $hash)->first();
+                $keluarga = Keluarga::noKkPersis($data['nomor'])->first();
                 if ($keluarga !== null) {
                     $this->redirect(KeluargaResource::getUrl('view', ['record' => $keluarga]));
 
                     return;
                 }
 
-                $anggota = Anggota::where('nik_hash', $hash)->first();
+                $anggota = Anggota::nikPersis($data['nomor'])->first();
                 if ($anggota !== null) {
                     $this->redirect(AnggotaResource::getUrl('view', ['record' => $anggota]));
 

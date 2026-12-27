@@ -147,7 +147,7 @@ class ValidasiDanDesaTest extends TestCase
 
         // 5. Admin RT mengajukan pindah lewat tombol Ajukan Pindah di ViewKeluarga
         $this->actingAs($adminRt);
-        $anggotaPindah = $keluarga->anggota()->orderBy('id')->first();
+        $anggotaPindah = $keluarga->anggota()->where('id_hubungan', 2)->first();
 
         Livewire::test(ViewKeluarga::class, ['record' => $keluarga->id])
             ->callAction('ajukan_pindah', [

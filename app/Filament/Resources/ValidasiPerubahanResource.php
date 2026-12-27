@@ -221,6 +221,7 @@ class ValidasiPerubahanResource extends Resource
                         ValidasiPerubahan::STATUS_MENUNGGU_DESA => 'Menunggu Verifikasi Desa',
                         ValidasiPerubahan::STATUS_DISETUJUI => 'Disetujui (Terverifikasi Desa)',
                         ValidasiPerubahan::STATUS_DITOLAK => 'Ditolak (Dikembalikan)',
+                        ValidasiPerubahan::STATUS_DIBATALKAN => 'Dibatalkan pengaju',
                     ]),
                 SelectFilter::make('aksi')
                     ->label('Jenis Pengajuan')
@@ -281,7 +282,13 @@ class ValidasiPerubahanResource extends Resource
                         $user = auth()->user();
                         abort_unless($user && $record->bolehDiverifikasiDesaOleh($user), 403);
 
-                        $record->setujuiOlehDesa($user, $data['catatan_desa'] ?? null);
+                        try {
+                            $record->setujuiOlehDesa($user, $data['catatan_desa'] ?? null);
+                        } catch (\LogicException $e) {
+                            Notification::make()->title('Belum bisa disahkan')->body($e->getMessage())->danger()->persistent()->send();
+
+                            return;
+                        }
 
                         Notification::make()
                             ->title('Data Resmi Disahkan Desa')
@@ -319,6 +326,32 @@ class ValidasiPerubahanResource extends Resource
                             ->warning()
                             ->send();
                     }),
+
+                Action::make('batalkan')
+                    ->label('Batalkan')
+                    ->icon('heroicon-m-arrow-uturn-left')
+                    ->color('gray')
+                    ->button()
+                    ->size('sm')
+                    ->visible(fn (ValidasiPerubahan $record): bool => auth()->user() ? $record->bolehDibatalkanOleh(auth()->user()) : false)
+                    ->requiresConfirmation()
+                    ->modalHeading('Batalkan pengajuan ini?')
+                    ->modalDescription('Pengajuan ditarik dari antrean dan data resmi tidak berubah. Anda bisa mengajukan lagi kapan saja.')
+                    ->modalSubmitActionLabel('Batalkan pengajuan')
+                    ->modalCancelActionLabel('Kembali')
+                    ->action(function (ValidasiPerubahan $record): void {
+                        $record->refresh()->batalkan(auth()->user());
+                        Notification::make()->title('Pengajuan dibatalkan')->success()->send();
+                    }),
+
+                Action::make('perbaiki')
+                    ->label('Perbaiki dan ajukan ulang')
+                    ->icon('heroicon-m-pencil-square')
+                    ->color('primary')
+                    ->button()
+                    ->size('sm')
+                    ->visible(fn (ValidasiPerubahan $record): bool => auth()->user() ? $record->bolehDiperbaikiOleh(auth()->user()) : false)
+                    ->url(fn (ValidasiPerubahan $record): string => KeluargaResource::getUrl('create', ['perbaiki' => $record->id])),
 
                 Action::make('lihatRincian')
                     ->label('Rincian')

@@ -7,10 +7,13 @@ use App\Filament\Resources\KeluargaResource\Pages\CreateKeluarga;
 use App\Filament\Resources\KeluargaResource\Pages\EditKeluarga;
 use App\Models\Anggota;
 use App\Models\Keluarga;
+use App\Models\RefHubungan;
+use App\Models\RefPendidikan;
 use App\Models\ValidasiPerubahan;
 use App\Support\AturanKeluarga;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Once;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -123,6 +126,76 @@ class AturanKeluargaTest extends TestCase
             ->fillForm(['no_kk' => '0000010101000001', 'alamat' => 'Jl. Uji', 'kode_pos' => '00000'])
             ->set('data.anggota', collect($anggota)->mapWithKeys(fn (array $a, int $i): array => ["a{$i}" => $a])->all())
             ->call('create');
+    }
+
+    /** Isian anak kecil yang masuk akal. @return array<string, mixed> */
+    private function balita(int $umur, array $ubah = []): array
+    {
+        return $this->anak(['tanggal_lahir' => now()->subYears($umur)->format('Y-m-d'), 'id_pendidikan' => $this->idPendidikan('Tidak Sekolah'), ...$ubah]);
+    }
+
+    private function idPendidikan(string $nama): int
+    {
+        return RefPendidikan::firstOrCreate(['nama' => $nama])->id;
+    }
+
+    public function test_isian_yang_mustahil_untuk_umurnya_ditolak(): void
+    {
+        $f = $this->buka();
+        foreach (['Tidak Sekolah', 'SMP', 'Diploma', 'Pascasarjana'] as $nama) {
+            $this->idPendidikan($nama);
+        }
+        foreach (['Menantu', 'Cucu', 'Orang Tua', 'Famili Lain'] as $nama) {
+            RefHubungan::firstOrCreate(['nama' => $nama]);
+        }
+        Once::flush(); // Daftar pendidikan diingat selama satu permintaan.
+        $periksa = fn (array ...$r): array => array_keys(AturanKeluarga::periksa($r));
+        $salah = fn (int $umur, array $ubah): array => $periksa($this->orang(), $this->balita($umur, $ubah));
+
+        $this->assertSame([], $salah(0, []));
+        foreach (['kawin', 'cerai_hidup', 'cerai_mati'] as $status) {
+            $this->assertSame(['1.status_kawin'], $salah(0, ['status_kawin' => $status]));
+        }
+        $this->assertSame([['1.status_kawin'], []], [$salah(14, ['status_kawin' => 'kawin']), $salah(15, ['status_kawin' => 'kawin'])]);
+        foreach (['SD' => 5, 'SMP' => 10, 'SMA/SMK' => 13, 'Diploma' => 15, 'Sarjana' => 15, 'Pascasarjana' => 18] as $nama => $umur) {
+            $id = ['id_pendidikan' => $this->idPendidikan($nama)];
+            $this->assertSame([['1.id_pendidikan'], []], [$salah($umur - 1, $id), $salah($umur, $id)], $nama);
+        }
+        $this->assertSame([['1.id_pekerjaan'], []], [$salah(12, ['id_pekerjaan' => 2]), $salah(13, ['id_pekerjaan' => 2])]);
+        $this->assertSame([['1.id_pekerjaan'], []], [$salah(17, ['id_pekerjaan' => 3]), $salah(18, ['id_pekerjaan' => 3])]);
+        $this->assertSame([['1.penghasilan_bulanan'], []], [$salah(12, ['penghasilan_bulanan' => '5000']), $salah(12, ['penghasilan_bulanan' => '0'])]);
+        $this->assertSame(['1.profil.status_sekolah'], $salah(0, ['profil' => ['status_sekolah' => 'bersekolah']]));
+        $this->assertSame(['1.id_hubungan'], $salah(5, ['id_hubungan' => 2, 'jenis_kelamin' => 'P']));
+        $this->assertSame([['1.id_hubungan'], []], [$salah(5, ['id_hubungan' => 6]), $salah(5, ['id_hubungan' => 5])]);
+        $this->assertSame(['0.id_hubungan'], $periksa($this->balita(3, ['id_hubungan' => 1])));
+        $this->assertSame(['0.tanggal_lahir'], $periksa($this->orang(['tanggal_lahir' => '1826-01-01'])));
+        // Yang meninggal dinilai dari umurnya saat meninggal.
+        $this->assertSame(['1.status_kawin'], $periksa($this->orang(), $this->anak(['tanggal_lahir' => '1990-01-01', 'status_kependudukan' => 'meninggal', 'status_kawin' => 'kawin', 'id_pendidikan' => $this->idPendidikan('Tidak Sekolah'), 'profil' => ['tanggal_meninggal' => '1993-01-01']])));
+        $this->assertSame(['0.profil.tanggal_perkawinan'], $periksa($this->orang(['profil' => ['tanggal_perkawinan' => '1985-01-01']])));
+
+        $this->simpan($this->orang(), $this->balita(0, ['status_kawin' => 'kawin']))->assertHasErrors(['data.anggota.a1.status_kawin' => 'Umur di bawah 15 tahun belum bisa berstatus kawin atau cerai. Periksa juga tanggal lahirnya.']);
+        $this->assertSame(0, Keluarga::count());
+    }
+
+    public function test_pilihan_yang_mustahil_tidak_ditampilkan(): void
+    {
+        $f = $this->buka();
+        $this->idPendidikan('Tidak Sekolah');
+        Once::flush();
+        $k = $this->tambah($f);
+        $pilihan = fn (string $kolom): array => array_values($f->instance()->form->getFlatFields(withHidden: true)["anggota.{$k}.{$kolom}"]->getOptions());
+
+        $this->assertCount(4, $pilihan('status_kawin'));
+        $f->set("data.anggota.{$k}.tanggal_lahir", now()->subDays(2)->format('Y-m-d'));
+        $this->assertSame([['Belum kawin'], ['Tidak Sekolah'], ['Tidak Bekerja'], ['Anak']], array_map($pilihan, ['status_kawin', 'id_pendidikan', 'id_pekerjaan', 'id_hubungan']));
+        $f->assertFormFieldDisabled("anggota.{$k}.penghasilan_bulanan")->assertFormFieldDisabled("anggota.{$k}.profil.nama_sekolah");
+        $f->set("data.anggota.{$k}.tanggal_lahir", '1990-01-01')->assertFormFieldEnabled("anggota.{$k}.penghasilan_bulanan");
+        $this->assertSame(['SD', 'SMA/SMK', 'Sarjana', 'Tidak Sekolah'], $pilihan('id_pendidikan'));
+
+        // Tanggal lahir diisi belakangan: isian yang jadi mustahil langsung ditandai, tidak dihapus diam-diam.
+        $f->set("data.anggota.{$k}.status_kawin", 'kawin')->set("data.anggota.{$k}.tanggal_lahir", now()->subDays(2)->format('Y-m-d'))
+            ->assertHasErrors(["data.anggota.{$k}.status_kawin"])->assertSet("data.anggota.{$k}.status_kawin", 'kawin')
+            ->set("data.anggota.{$k}.status_kawin", 'belum_kawin')->assertHasNoErrors(["data.anggota.{$k}.status_kawin"]);
     }
 
     public function test_yang_tidak_lazim_tetap_diterima_tanpa_peringatan(): void

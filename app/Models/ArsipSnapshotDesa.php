@@ -300,6 +300,8 @@ class ArsipSnapshotDesa extends Model
 
             $keluargaModels = Keluarga::withoutGlobalScopes()
                 ->whereIn('id_wilayah', $rtIds)
+                ->terverifikasi()
+                ->tanpaPengajuanGagal()
                 ->with([
                     'wilayah.'.Wilayah::RELASI_LELUHUR,
                     'anggota' => fn ($q) => $q->withoutGlobalScopes()->withTrashed()->orderBy('id_hubungan'),

@@ -191,7 +191,7 @@
                 @forelse($keluargaList as $idx => $k)
                     <tr>
                         <td class="text-center">{{ $idx + 1 }}</td>
-                        <td class="text-center"><strong>{{ $k->no_kk }}</strong></td>
+                        <td class="text-center"><strong>{{ $k->noKkTampil() }}</strong></td>
                         <td><strong>{{ $k->kepala?->nama_lengkap ?? '' }}</strong></td>
                         <td>{{ $k->alamat }}</td>
                         <td>{{ $k->alamat_ktp ?: $k->alamat }}</td>

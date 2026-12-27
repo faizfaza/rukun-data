@@ -41,7 +41,7 @@ class PendidikanChart extends ChartWidget
     {
         $palette = ['#0b4a7d', '#1d6fa5', '#2563eb', '#3b82f6', '#60a5fa', '#93c5fd', '#64748b'];
 
-        $rows = Anggota::query()
+        $rows = Anggota::resmi()->menetap()
             ->selectRaw('anggota.id_pendidikan as id_ref, ref_pendidikan.nama as label, COUNT(*) as total')
             ->join('ref_pendidikan', 'ref_pendidikan.id', '=', 'anggota.id_pendidikan')
             ->groupBy('anggota.id_pendidikan', 'ref_pendidikan.nama')

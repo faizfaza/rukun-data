@@ -16,6 +16,10 @@ class RefHubungan extends Model
 
     public const MENANTU = 4;
 
+    public const ORANG_TUA = 6;
+
+    public const FAMILI_LAIN = 7;
+
     protected $table = 'ref_hubungan';
 
     public $timestamps = false;

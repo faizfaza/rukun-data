@@ -35,6 +35,8 @@ class ListValidasiPerubahans extends ListRecords
             'ditolak' => Tab::make('Ditolak')
                 ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', ValidasiPerubahan::STATUS_DITOLAK))
                 ->badgeColor('danger'),
+            'dibatalkan' => Tab::make('Dibatalkan')
+                ->modifyQueryUsing(fn (Builder $query): Builder => $query->where('status', ValidasiPerubahan::STATUS_DIBATALKAN)),
         ];
     }
 }

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kartu Keluarga - {{ $keluarga->no_kk }}</title>
+    <title>Kartu Keluarga - {{ $keluarga->noKkTampil() }}</title>
     <style>
         * {
             box-sizing: border-box;
@@ -177,9 +177,14 @@
     </div>
 
     <div class="container">
+        @if($belumDisahkan)
+            <div style="border: 1px solid #b45309; background: #fffbeb; color: #b45309; text-align: center; font-weight: 600; padding: 8px; margin-bottom: 12px;">
+                Belum disahkan desa. Data ini masih menunggu persetujuan dan belum berlaku sebagai data resmi.
+            </div>
+        @endif
         <div class="header">
             <h1>KARTU KELUARGA</h1>
-            <h2>No. KK: {{ $keluarga->no_kk }}</h2>
+            <h2>No. KK: {{ $keluarga->noKkTampil() }}</h2>
             <p>{{ $keluarga->wilayah?->alamatLengkap() ?? 'Sistem Administrasi Rukun Data' }}</p>
         </div>
 
@@ -257,8 +262,8 @@
                 @forelse($keluarga->anggota as $idx => $a)
                     <tr>
                         <td class="text-center">{{ $idx + 1 }}</td>
-                        <td><strong>{{ $a->nama_lengkap }}</strong></td>
-                        <td class="text-center">{{ $a->nik }}</td>
+                        <td><strong>{{ $a->nama_lengkap }}</strong>@if(in_array($a->id, $anggotaMenunggu, true))<br><small style="color: #b45309">(menunggu persetujuan)</small>@endif</td>
+                        <td class="text-center">{{ $a->nikTampil() }}</td>
                         <td class="text-center">{{ $a->jenis_kelamin }}</td>
                         <td>{{ $a->tempat_lahir }}, {{ $a->tanggal_lahir?->translatedFormat('d-m-Y') }}</td>
                         <td>{{ $a->agama?->nama ?? '' }}</td>

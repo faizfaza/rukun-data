@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use App\Support\AuditFormatter;
+use App\Support\MutasiWarga;
 use App\Support\SensitiveData;
 use App\Support\WilayahAccess;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 
 class ValidasiPerubahan extends Model
@@ -18,6 +21,13 @@ class ValidasiPerubahan extends Model
     public const STATUS_DISETUJUI = 'disetujui';
 
     public const STATUS_DITOLAK = 'ditolak';
+
+    public const STATUS_DIBATALKAN = 'dibatalkan';
+
+    public const STATUS_MENUNGGU = [self::STATUS_MENUNGGU_RW, self::STATUS_MENUNGGU_DESA];
+
+    /** Pengajuan yang tidak pernah menjadi data resmi. */
+    public const STATUS_GAGAL = [self::STATUS_DITOLAK, self::STATUS_DIBATALKAN];
 
     protected $table = 'validasi_perubahan';
 
@@ -133,6 +143,7 @@ class ValidasiPerubahan extends Model
             self::STATUS_MENUNGGU_DESA => 'Menunggu Verifikasi Desa',
             self::STATUS_DISETUJUI => 'Disetujui (Terverifikasi Desa)',
             self::STATUS_DITOLAK => 'Ditolak (Dikembalikan)',
+            self::STATUS_DIBATALKAN => 'Dibatalkan pengaju',
             default => ucfirst($status),
         };
     }
@@ -215,8 +226,45 @@ class ValidasiPerubahan extends Model
         return $this->bolehDiverifikasiRwOleh($user) || $this->bolehDiverifikasiDesaOleh($user);
     }
 
+    /** Pengaju boleh menarik pengajuannya sendiri selama belum disahkan Desa. */
+    public function bolehDibatalkanOleh(User $user): bool
+    {
+        return in_array($this->status, self::STATUS_MENUNGGU, true) && (int) $this->id_pengguna === (int) $user->id;
+    }
+
+    /** KK baru yang gagal disahkan bisa dibetulkan lalu diajukan ulang tanpa mengetik dari awal. */
+    public function bolehDiperbaikiOleh(User $user): bool
+    {
+        return $this->nama_tabel === 'keluarga'
+            && $this->aksi === 'created'
+            && in_array($this->status, self::STATUS_GAGAL, true)
+            && (int) $this->id_pengguna === (int) $user->id
+            && (bool) Keluarga::withoutGlobalScopes()->withTrashed()->find($this->id_record)?->pengajuanGagal();
+    }
+
+    public function scopeMenunggu(Builder $query): Builder
+    {
+        return $query->whereIn('status', self::STATUS_MENUNGGU);
+    }
+
+    public function batalkan(User $user): void
+    {
+        if (! $this->bolehDibatalkanOleh($user)) {
+            throw new \LogicException('Pengajuan ini sudah selesai diproses, jadi tidak bisa dibatalkan.');
+        }
+
+        DB::transaction(function (): void {
+            $this->update(['status' => self::STATUS_DIBATALKAN]);
+            $this->rollbackPerubahan();
+        });
+    }
+
     public function setujuiOlehRw(User $user, ?string $catatan = null): void
     {
+        if ($this->status !== self::STATUS_MENUNGGU_RW) {
+            throw new \LogicException('Pengajuan ini sudah tidak menunggu verifikasi RW.');
+        }
+
         $this->update([
             'status' => self::STATUS_MENUNGGU_DESA,
             'id_verifikator_rw' => $user->id,
@@ -270,6 +318,10 @@ class ValidasiPerubahan extends Model
             throw new \LogicException('Pengajuan harus diverifikasi oleh Admin RW terlebih dahulu sebelum disahkan oleh Desa.');
         }
 
+        if (($kendala = $this->kendalaPengesahan()) !== null) {
+            throw new \LogicException($kendala);
+        }
+
         $verifikatorRwSebelumnya = $this->id_verifikator_rw;
 
         $updates = [
@@ -285,10 +337,12 @@ class ValidasiPerubahan extends Model
             $updates['catatan_rw'] = $this->catatan_rw ?: 'Diajukan pada tingkat RW (langsung ke Desa)';
         }
 
-        $this->update($updates);
-
-        $this->terapkanPerubahanSaatDisahkan();
-        $this->terapkanDataPindahJikaAda();
+        // Satu transaksi: status Disetujui tidak pernah tersimpan tanpa datanya.
+        DB::transaction(function () use ($updates): void {
+            $this->update($updates);
+            $this->terapkanPerubahanSaatDisahkan();
+            $this->terapkanDataPindahJikaAda();
+        });
 
         $labelKk = $this->labelKeluargaTerkait();
         $tautanDetail = '/admin/konfirmasi-pengajuan?tiket='.$this->id;
@@ -349,20 +403,153 @@ class ValidasiPerubahan extends Model
             return;
         }
 
-        if (in_array($this->aksi, ['updated', 'pindah'], true) && is_array($rawAfter) && $rawAfter !== []) {
-            $updateCols = $rawAfter;
-            if ($model->usesTimestamps() && $model->getUpdatedAtColumn()) {
-                $updateCols[$model->getUpdatedAtColumn()] = now();
+        if ($this->aksi === 'restored') {
+            if ($model instanceof Anggota) {
+                $model->pulihkanTanpaPeristiwa();
+            } elseif ($model instanceof Keluarga) {
+                Model::withoutEvents(fn () => $model->restore());
             }
 
-            DB::table($model->getTable())
-                ->where($model->getKeyName(), $model->getKey())
-                ->update($updateCols);
+            return;
         }
+
+        if (! in_array($this->aksi, ['updated', 'pindah'], true) || ! is_array($rawAfter) || $rawAfter === []) {
+            return;
+        }
+
+        $kolom = $this->kolomBerubah();
+        if ($model instanceof Anggota) {
+            $kolom = $this->siapkanGantiKepala($model, $kolom);
+        }
+        if ($kolom === []) {
+            return;
+        }
+
+        if ($model->usesTimestamps() && $model->getUpdatedAtColumn()) {
+            $kolom[$model->getUpdatedAtColumn()] = now();
+        }
+
+        DB::table($model->getTable())
+            ->where($model->getKeyName(), $model->getKey())
+            ->update($kolom);
+    }
+
+    /**
+     * Hanya kolom yang memang diubah pengaju. Kolom lain dibiarkan mengikuti data
+     * resmi saat ini, supaya dua pengajuan untuk orang yang sama tidak saling menimpa.
+     *
+     * @return array<string, mixed>
+     */
+    private function kolomBerubah(): array
+    {
+        $payload = $this->payloadData;
+        $sebelum = $payload['raw_before'] ?? [];
+        $sesudah = $payload['raw_after'] ?? [];
+        $seragam = fn (mixed $v): string => is_bool($v) ? (string) (int) $v : (string) preg_replace('/^(\d{4}-\d{2}-\d{2}) 00:00:00$/', '$1', (string) $v);
+
+        $kolom = array_filter(
+            $sesudah,
+            fn (mixed $nilai, string $k): bool => ! array_key_exists($k, $sebelum) || $seragam($nilai) !== $seragam($sebelum[$k]),
+            ARRAY_FILTER_USE_BOTH,
+        );
+
+        // Profil tambahan tersimpan dalam satu kolom, jadi digabung per isian.
+        if (array_key_exists('profil', $kolom)) {
+            $lama = self::bukaProfil($sebelum['profil'] ?? null);
+            $baru = self::bukaProfil($kolom['profil']);
+            $kini = self::bukaProfil(DB::table('anggota')->where('id', $this->id_record)->value('profil'));
+            foreach (array_keys($lama + $baru) as $k) {
+                if (($lama[$k] ?? null) !== ($baru[$k] ?? null)) {
+                    $kini[$k] = $baru[$k] ?? null;
+                }
+            }
+            $kini = array_filter($kini, fn (mixed $v): bool => filled($v));
+            $kolom['profil'] = $kini === [] ? null : Crypt::encryptString((string) json_encode($kini, JSON_UNESCAPED_UNICODE));
+        }
+
+        return $kolom;
+    }
+
+    /** @return array<string, mixed> */
+    private static function bukaProfil(mixed $mentah): array
+    {
+        if (! is_string($mentah) || $mentah === '') {
+            return [];
+        }
+
+        try {
+            $isi = json_decode(Crypt::decryptString($mentah), true);
+        } catch (\Throwable) {
+            return [];
+        }
+
+        return is_array($isi) ? $isi : [];
+    }
+
+    /**
+     * Kepala lama dan kepala baru berganti bersamaan, sehingga KK selalu punya
+     * tepat satu kepala dalam urutan persetujuan apa pun.
+     *
+     * @param  array<string, mixed>  $kolom
+     * @return array<string, mixed>
+     */
+    private function siapkanGantiKepala(Anggota $model, array $kolom): array
+    {
+        if (! array_key_exists('id_hubungan', $kolom)) {
+            return $kolom;
+        }
+
+        if ((int) $kolom['id_hubungan'] !== RefHubungan::KEPALA) {
+            if ((int) $model->id_hubungan === RefHubungan::KEPALA) {
+                unset($kolom['id_hubungan'], $kolom['kepala_lock']);
+            }
+
+            return $kolom;
+        }
+
+        $lama = $this->payloadData['kepala_lama'] ?? [];
+        Anggota::lepaskanKepala((int) $model->id_keluarga, (int) $model->id, isset($lama['id_hubungan']) ? (int) $lama['id_hubungan'] : null);
+        $kolom['kepala_lock'] = $model->id_keluarga;
+
+        return $kolom;
+    }
+
+    /** Alasan pengajuan ini tidak bisa disahkan sekarang, atau null bila aman. */
+    public function kendalaPengesahan(): ?string
+    {
+        $payload = $this->payloadData;
+
+        if (is_array($payload['data_pindah'] ?? null)) {
+            return MutasiWarga::kendala($payload['data_pindah'], $this->id_keluarga);
+        }
+
+        if (! in_array($this->nama_tabel, ['keluarga', 'anggota'], true) || ! in_array($this->aksi, ['updated', 'pindah'], true)) {
+            return null;
+        }
+
+        $kolom = $this->kolomBerubah();
+        if ($this->nama_tabel === 'keluarga') {
+            $keluarga = Keluarga::withoutGlobalScopes()->find($this->id_record);
+            $bentrok = $keluarga !== null && isset($kolom['no_kk_hash'])
+                && Keluarga::pesanNoKkBentrok((string) SensitiveData::decrypt($kolom['no_kk']), $keluarga, ! $keluarga->sudahPindah(), (int) $keluarga->id_wilayah) !== null;
+        } else {
+            $anggota = Anggota::withoutGlobalScopes()->find($this->id_record);
+            $status = $kolom['status_kependudukan'] ?? $anggota?->status_kependudukan;
+            $bentrok = $anggota !== null && (isset($kolom['nik_hash']) || isset($kolom['status_kependudukan']))
+                && Anggota::pesanNikBentrok((string) (isset($kolom['nik']) ? SensitiveData::decrypt($kolom['nik']) : $anggota->nik), $anggota, $status) !== null;
+        }
+
+        return $bentrok
+            ? ($this->nama_tabel === 'keluarga' ? 'No KK' : 'NIK').' ini sudah dipakai data lain. Tolak pengajuan ini agar pengaju bisa memeriksanya.'
+            : null;
     }
 
     public function tolak(User $user, string $alasan): void
     {
+        if (! in_array($this->status, self::STATUS_MENUNGGU, true)) {
+            throw new \LogicException('Pengajuan ini sudah selesai diproses.');
+        }
+
         $ditolakRw = $this->status === self::STATUS_MENUNGGU_RW && $user->isAdminRw();
         $verifikatorRwSebelumnya = $this->id_verifikator_rw;
 
@@ -380,9 +567,10 @@ class ValidasiPerubahan extends Model
             $updates['catatan_desa'] = $alasan;
         }
 
-        $this->update($updates);
-
-        $this->rollbackPerubahan();
+        DB::transaction(function () use ($updates): void {
+            $this->update($updates);
+            $this->rollbackPerubahan();
+        });
 
         $labelKk = $this->labelKeluargaTerkait();
         $tautanDetail = '/admin/konfirmasi-pengajuan?tiket='.$this->id;
@@ -412,38 +600,11 @@ class ValidasiPerubahan extends Model
 
     protected function terapkanDataPindahJikaAda(): void
     {
-        $payload = $this->payloadData;
-        $dataPindah = $payload['data_pindah'] ?? null;
+        $dataPindah = $this->payloadData['data_pindah'] ?? null;
 
-        if (! is_array($dataPindah)) {
-            return;
-        }
-
-        $jenisMutasi = $dataPindah['jenis_mutasi'] ?? 'keluarga';
-        $rtTujuan = isset($dataPindah['id_wilayah_tujuan']) ? (int) $dataPindah['id_wilayah_tujuan'] : null;
-        $alamatBaru = $dataPindah['alamat_tujuan'] ?? null;
-
-        if ($jenisMutasi === 'keluarga' && $this->id_keluarga) {
-            $keluarga = Keluarga::withoutGlobalScopes()->withTrashed()->find($this->id_keluarga);
-            if ($keluarga) {
-                if ($rtTujuan) {
-                    $updates = ['id_wilayah' => $rtTujuan];
-                    if (filled($alamatBaru)) {
-                        $updates['alamat'] = $alamatBaru;
-                    }
-                    $keluarga->forceFill($updates)->saveQuietly();
-                } else {
-                    // Pindah keluar desa: tandai seluruh anggota sebagai pindah
-                    Anggota::withoutGlobalScopes()
-                        ->where('id_keluarga', $keluarga->id)
-                        ->update(['status_kependudukan' => 'pindah']);
-                }
-            }
-        } elseif ($jenisMutasi === 'anggota' && ! empty($dataPindah['id_anggota'])) {
-            $anggota = Anggota::withoutGlobalScopes()->withTrashed()->find((int) $dataPindah['id_anggota']);
-            if ($anggota) {
-                $anggota->forceFill(['status_kependudukan' => 'pindah'])->saveQuietly();
-            }
+        if (is_array($dataPindah)) {
+            MutasiWarga::terapkan($dataPindah, $this->id_keluarga);
+            MutasiWarga::beriTahuRtTujuan($this, $dataPindah);
         }
     }
 

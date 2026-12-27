@@ -11,6 +11,8 @@
         $sedangMenungguDesa = $tiketUtama?->status === \App\Models\ValidasiPerubahan::STATUS_MENUNGGU_DESA;
         $sudahDisetujui = $tiketUtama?->status === \App\Models\ValidasiPerubahan::STATUS_DISETUJUI;
         $sudahDitolak = $tiketUtama?->status === \App\Models\ValidasiPerubahan::STATUS_DITOLAK;
+        $dibatalkan = $tiketUtama?->status === \App\Models\ValidasiPerubahan::STATUS_DIBATALKAN;
+        $tiketPerbaikan = $user ? $this->tiketList->first(fn ($t) => $t->bolehDiperbaikiOleh($user)) : null;
     @endphp
 
     <div class="space-y-6" x-data="{ tampilRincian: true }">
@@ -40,6 +42,10 @@
                                 <span class="inline-flex items-center rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
                                     Pengajuan Ditolak
                                 </span>
+                            @elseif($dibatalkan)
+                                <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-700">
+                                    Dibatalkan
+                                </span>
                             @else
                                 <span class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
                                     Pengajuan Berhasil Dikirim
@@ -61,6 +67,8 @@
                                 Verifikasi Berhasil dan Perubahan Sudah Masuk Data Resmi
                             @elseif($sudahDitolak)
                                 Pengajuan Perubahan Ditolak
+                            @elseif($dibatalkan)
+                                Pengajuan ini sudah dibatalkan
                             @else
                                 Perubahan Anda Berhasil Diajukan dan Menunggu Verifikasi
                             @endif
@@ -71,6 +79,8 @@
                                 Seluruh tahapan verifikasi telah selesai dan disahkan oleh <strong>{{ $tiketUtama->verifikatorDesa?->name ?? 'Kepala Desa / Admin Desa' }}</strong>. Perubahan yang diajukan kini telah resmi diterapkan ke database utama.
                             @elseif($sudahDitolak)
                                 Pengajuan ini ditolak dengan alasan: <strong>{{ $tiketUtama->catatan_desa ?: $tiketUtama->catatan_rw ?: 'Tidak memenuhi syarat verifikasi' }}</strong>. Data utama di database tetap utuh dan tidak berubah.
+                            @elseif($dibatalkan)
+                                Pengajuan ditarik oleh pengajunya sendiri. Data resmi tidak berubah.
                             @elseif($sedangMenungguRw)
                                 Pengajuan ini telah dikirim sesuai alur berjenjang: akan diperiksa oleh <strong>Admin RW</strong> terlebih dahulu, lalu diteruskan ke <strong>Admin Desa / Kepala Desa</strong> untuk pengesahan akhir. Data resmi di database <strong>belum berubah</strong> sampai seluruh tahapan verifikasi disetujui.
                             @elseif($sedangMenungguDesa)
@@ -86,10 +96,18 @@
             {{-- Tombol Pintasan (Shortcut) --}}
             <div class="px-6 py-4 bg-white flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2.5">
+                    @if($tiketPerbaikan)
+                        <a
+                            href="{{ \App\Filament\Resources\KeluargaResource::getUrl('create', ['perbaiki' => $tiketPerbaikan->id]) }}"
+                            class="inline-flex items-center gap-2 rounded-lg bg-primary-700 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-primary-800 transition"
+                        >
+                            Perbaiki dan ajukan ulang
+                        </a>
+                    @endif
                     <a
                         href="{{ $urlValidasi }}"
                         wire:navigate
-                        class="inline-flex items-center gap-2 rounded-lg bg-primary-700 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-primary-800 transition"
+                        class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition {{ $tiketPerbaikan ? 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50' : 'bg-primary-700 text-white shadow-xs hover:bg-primary-800' }}"
                     >
                         <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />

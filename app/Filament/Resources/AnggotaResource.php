@@ -56,7 +56,7 @@ class AnggotaResource extends Resource
     {
         return $schema->components([
             Section::make('Identitas')->schema([
-                TextInput::make('nik')
+                KeluargaResource::nomorTersamar(TextInput::make('nik')
                     ->label('NIK')
                     ->placeholder('16 digit angka NIK')
                     ->required()
@@ -75,11 +75,12 @@ class AnggotaResource extends Resource
                         'pattern' => '[0-9]{16}',
                         'oninput' => "this.value = this.value.replace(/[^0-9]/g, '').slice(0, 16)",
                     ])
-                    ->formatStateUsing(fn (?string $state, ?Anggota $record = null): ?string => $state ?? $record?->nik)
+                    ->formatStateUsing(fn (?string $state, ?Anggota $record = null): ?string => $state ?? $record?->nikTampil())
                     ->live(onBlur: true)
                     ->afterStateUpdated(self::isiOtomatis('nik'))
+                    ->afterStateUpdated(KeluargaResource::periksaUmurSaatDiisi())
                     ->afterStateUpdated(KeluargaResource::periksaSaatDiisi())
-                    ->rule(fn (?Anggota $record = null): \Closure => KeluargaResource::nikBelumTerdaftar($record?->id)),
+                    ->rule(fn (Get $get, ?Anggota $record = null): \Closure => KeluargaResource::nikBelumTerdaftar($get, $record, null))),
                 TextInput::make('nama_lengkap')
                     ->label('Nama lengkap')
                     ->required()
@@ -87,6 +88,12 @@ class AnggotaResource extends Resource
                     ->formatStateUsing(fn (?string $state, ?Anggota $record = null): ?string => $state ?? $record?->nama_lengkap)
                     ->live(onBlur: true)
                     ->dehydrateStateUsing(fn (?string $state): string => Str::squish((string) $state)),
+                Select::make('jenis_kelamin')
+                    ->label('Jenis kelamin')
+                    ->options(fn (Get $get, mixed $state): array => KeluargaResource::pilihanUmur('jenis_kelamin', ['L' => 'Laki-laki', 'P' => 'Perempuan'], $get, $state))
+                    ->required()
+                    ->live()
+                    ->afterStateUpdated(KeluargaResource::periksaUmurSaatDiisi()),
                 TextInput::make('tempat_lahir')
                     ->label('Tempat lahir')
                     ->required()
@@ -97,12 +104,8 @@ class AnggotaResource extends Resource
                     ->maxDate(now())
                     ->live(onBlur: true)
                     ->afterStateUpdated(self::isiOtomatis('tanggal_lahir'))
+                    ->afterStateUpdated(KeluargaResource::periksaUmurSaatDiisi())
                     ->helperText(fn (?string $state): ?string => KeluargaResource::teksUmur($state)),
-                Select::make('jenis_kelamin')
-                    ->label('Jenis kelamin')
-                    ->options(['L' => 'Laki-laki', 'P' => 'Perempuan'])
-                    ->required()
-                    ->live(),
                 Select::make('status_kependudukan')
                     ->label('Status kependudukan')
                     ->options([
@@ -112,45 +115,52 @@ class AnggotaResource extends Resource
                     ])
                     ->default('menetap')
                     ->live(),
-                Select::make('status_kawin')->live()
-                    ->label('Status kawin')
-                    ->options([
-                        'belum_kawin' => 'Belum kawin',
-                        'kawin' => 'Kawin',
-                        'cerai_hidup' => 'Cerai hidup',
-                        'cerai_mati' => 'Cerai mati',
-                    ])
-                    ->required()
-                    ->afterStateUpdated(self::isiOtomatis('status_kawin')),
-                Select::make('id_agama')
-                    ->label('Agama')
-                    ->options(RefAgama::pluck('nama', 'id'))
-                    ->required(),
-                Select::make('id_pendidikan')
-                    ->label('Pendidikan')
-                    ->options(RefPendidikan::pluck('nama', 'id'))
-                    ->required(),
-                Select::make('id_pekerjaan')
-                    ->label('Pekerjaan')
-                    ->options(RefPekerjaan::pluck('nama', 'id'))
-                    ->required(),
-                Select::make('id_hubungan')
+                Profil::tanggalMeninggal(),
+                KeluargaResource::setelahTanggalLahir(Select::make('id_hubungan')
                     ->label('Hubungan')
-                    ->options(RefHubungan::pluck('nama', 'id'))
+                    ->options(fn (Get $get, mixed $state): array => KeluargaResource::pilihanUmur('id_hubungan', RefHubungan::orderBy('id')->pluck('nama', 'id')->all(), $get, $state))
                     ->required()
                     ->live()
-                    ->afterStateUpdated(self::isiOtomatis('id_hubungan')),
+                    ->afterStateUpdated(self::isiOtomatis('id_hubungan'))
+                    ->afterStateUpdated(KeluargaResource::periksaUmurSaatDiisi())),
+                KeluargaResource::setelahTanggalLahir(Select::make('status_kawin')->live()
+                    ->label('Status kawin')
+                    ->options(fn (Get $get, mixed $state): array => KeluargaResource::pilihanUmur('status_kawin', ['belum_kawin' => 'Belum kawin', 'kawin' => 'Kawin', 'cerai_hidup' => 'Cerai hidup', 'cerai_mati' => 'Cerai mati'], $get, $state))
+                    ->required()
+                    ->afterStateUpdated(self::isiOtomatis('status_kawin'))
+                    ->afterStateUpdated(KeluargaResource::periksaUmurSaatDiisi())),
+                Select::make('id_agama')
+                    ->label('Agama')
+                    ->options(RefAgama::orderBy('id')->pluck('nama', 'id'))
+                    ->required(),
+                KeluargaResource::setelahTanggalLahir(Select::make('id_pendidikan')
+                    ->label('Pendidikan')
+                    ->options(fn (Get $get, mixed $state): array => KeluargaResource::pilihanUmur('id_pendidikan', AturanKeluarga::namaPendidikan(), $get, $state))
+                    ->required()
+                    ->live()
+                    ->afterStateUpdated(KeluargaResource::periksaUmurSaatDiisi())),
+                KeluargaResource::setelahTanggalLahir(Select::make('id_pekerjaan')
+                    ->label('Pekerjaan')
+                    ->options(fn (Get $get, mixed $state): array => KeluargaResource::pilihanUmur('id_pekerjaan', AturanKeluarga::namaPekerjaan(), $get, $state))
+                    ->required()
+                    ->live()
+                    ->afterStateUpdated(KeluargaResource::periksaUmurSaatDiisi())),
+                TextInput::make('penghasilan_bulanan')
+                    ->label('Penghasilan/bulan (Rp)')
+                    ->live(onBlur: true)
+                    ->afterStateUpdated(KeluargaResource::periksaUmurSaatDiisi())
+                    ->disabled($belumBekerja = fn (Get $get, mixed $state): bool => blank($state) && (blank($get('tanggal_lahir')) || KeluargaResource::pilihanUmur('penghasilan_bulanan', ['1' => ''], $get, null) === []))
+                    ->extraAttributes(fn (Get $get, mixed $state): array => $belumBekerja($get, $state) ? ['style' => 'opacity: .5'] : [])
+                    ->dehydrated()
+                    ->numeric()
+                    ->minValue(0)
+                    ->formatStateUsing(fn ($state, ?Anggota $record = null) => $state ?? $record?->penghasilan_bulanan),
                 TextInput::make('nama_ayah')
                     ->label('Nama ayah')
                     ->formatStateUsing(fn (?string $state, ?Anggota $record = null): ?string => $state ?? $record?->nama_ayah),
                 TextInput::make('nama_ibu')
                     ->label('Nama ibu')
                     ->formatStateUsing(fn (?string $state, ?Anggota $record = null): ?string => $state ?? $record?->nama_ibu),
-                TextInput::make('penghasilan_bulanan')
-                    ->label('Penghasilan/bulan (Rp)')
-                    ->numeric()
-                    ->minValue(0)
-                    ->formatStateUsing(fn ($state, ?Anggota $record = null) => $state ?? $record?->penghasilan_bulanan),
                 ...Profil::anggota(),
             ])->columns(3),
         ]);

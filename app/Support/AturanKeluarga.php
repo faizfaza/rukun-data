@@ -3,12 +3,14 @@
 namespace App\Support;
 
 use App\Models\RefHubungan;
+use App\Models\RefPekerjaan;
+use App\Models\RefPendidikan;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
- * Aturan antaranggota dalam satu KK. Tidak menyentuh database, jadi bisa
- * dipakai formulir keluarga maupun formulir satu anggota.
+ * Aturan isian anggota dalam satu KK, dipakai formulir keluarga maupun formulir
+ * satu anggota. Dari database hanya membaca nama pendidikan dan pekerjaan.
  *
  * - isianOtomatis(): mengisi kotak kosong yang bisa diturunkan dari isian lain.
  * - periksa(): menolak hanya data yang mustahil atau saling bertentangan. Data
@@ -20,6 +22,31 @@ final class AturanKeluarga
 {
     /** Isian profil yang hanya ada bila orangnya pernah kawin. */
     public const KOLOM_PERKAWINAN = ['tanggal_perkawinan', 'tempat_perkawinan', 'pencatatan_perkawinan', 'nomor_perkawinan'];
+
+    // Batas "mustahil" sengaja longgar: hanya menolak yang tidak mungkin, bukan
+    // yang jarang. Ubah angkanya di sini bila perlu.
+
+    /** Kawin, cerai, istri, menantu, orang tua. Di atasnya diterima, karena ada dispensasi kawin. */
+    public const UMUR_MINIMAL_KAWIN = 15;
+
+    public const UMUR_MINIMAL_KEPALA = 13;
+
+    /** Bekerja dan punya penghasilan. */
+    public const UMUR_MINIMAL_BEKERJA = 13;
+
+    public const UMUR_PNS = 18;
+
+    public const UMUR_MINIMAL_SEKOLAH = 2;
+
+    public const UMUR_PENDIDIKAN = ['SD' => 5, 'SMP' => 10, 'SMA/SMK' => 13, 'Diploma' => 15, 'Sarjana' => 15, 'Pascasarjana' => 18];
+
+    public const UMUR_TERTUA = 130;
+
+    /** Umur saat menikah; dipakai untuk menangkap salah ketik tahun perkawinan. */
+    public const UMUR_SAAT_NIKAH = 10;
+
+    /** Kolom yang diperiksa mustahil(). */
+    public const KOLOM_UMUR = ['tanggal_lahir', 'jenis_kelamin', 'status_kawin', 'id_pendidikan', 'id_pekerjaan', 'id_hubungan', 'penghasilan_bulanan', 'profil.status_sekolah'];
 
     /** Di bawah umur ini status kawin yang masih kosong diisi Belum kawin. */
     public const UMUR_KAWIN = 19;
@@ -129,7 +156,9 @@ final class AturanKeluarga
             }
         }
 
-        // Nama ayah dan ibu setiap Anak mengikuti Kepala Keluarga dan Istri.
+        // Nama ayah dan ibu setiap Anak mengikuti Kepala Keluarga dan Istri. Yang sudah
+        // terisi hanya ikut saat namanya dibetulkan, bukan saat kepalanya berganti orang.
+        $dibetulkan = in_array($kolom, ['nama_lengkap', 'jenis_kelamin'], true);
         $dulu = self::orangTua($sebelum);
         $kini = self::orangTua($rows);
         foreach ($rows as $k => $row) {
@@ -141,7 +170,7 @@ final class AturanKeluarga
             foreach (['nama_ayah', 'nama_ibu'] as $kol) {
                 $sekarang = Str::squish((string) ($row[$kol] ?? ''));
                 $baru = $anak ? $kini[$kol] : '';
-                if ($sekarang === $baru || ($sekarang !== '' && $sekarang !== $dulu[$kol])) {
+                if ($sekarang === $baru || ($sekarang !== '' && ($sekarang !== $dulu[$kol] || ! ($dibetulkan || $bekasAnak)))) {
                     continue;
                 }
                 $hasil["{$k}.{$kol}"] = $baru === '' ? null : $baru;
@@ -175,14 +204,11 @@ final class AturanKeluarga
             $kawin = $row['status_kawin'] ?? null;
 
             if ($hubungan === RefHubungan::ISTRI) {
-                if (($row['jenis_kelamin'] ?? null) === 'L') {
-                    $galat["{$k}.jenis_kelamin"] = 'Istri harus berjenis kelamin Perempuan.';
-                }
                 if (($kepala['jenis_kelamin'] ?? null) === 'P') {
                     $galat["{$kunciKepala}.jenis_kelamin"] = 'Kepala Keluarga yang memiliki istri harus berjenis kelamin Laki-laki.';
                 }
                 if (($row['status_kependudukan'] ?? 'menetap') === 'menetap') {
-                    if (filled($kawin) && $kawin !== 'kawin' && ($kepalaHidup || $kawin !== 'cerai_mati')) {
+                    if (filled($kawin) && $kawin !== 'kawin' && self::mustahil('id_hubungan', RefHubungan::ISTRI, $row) === null && ($kepalaHidup || $kawin !== 'cerai_mati')) {
                         $galat["{$k}.status_kawin"] = 'Istri yang masih menetap harus berstatus Kawin. Bila sudah bercerai, ubah juga Hubungan atau Status Kependudukannya.';
                     }
                     if ($kepalaHidup && filled($kepala['status_kawin'] ?? null) && $kepala['status_kawin'] !== 'kawin') {
@@ -191,10 +217,22 @@ final class AturanKeluarga
                 }
             }
 
+            foreach (self::KOLOM_UMUR as $kol) {
+                if (($pesan = self::mustahil($kol, data_get($row, $kol), $row)) !== null) {
+                    $galat["{$k}.{$kol}"] = $pesan;
+                }
+            }
+
             $nikah = self::tanggal($row['profil']['tanggal_perkawinan'] ?? null);
             $cerai = $kawin === 'cerai_hidup' ? self::tanggal($row['profil']['tanggal_perceraian'] ?? null) : null;
             if ($nikah !== null && $lahir !== null && $nikah->lessThanOrEqualTo($lahir)) {
                 $galat["{$k}.profil.tanggal_perkawinan"] = 'Tanggal perkawinan harus sesudah tanggal lahir.';
+            } elseif ($nikah !== null && $lahir !== null && $lahir->diffInYears($nikah) < self::UMUR_SAAT_NIKAH) {
+                $galat["{$k}.profil.tanggal_perkawinan"] = 'Pada tanggal itu umurnya belum '.self::UMUR_SAAT_NIKAH.' tahun. Periksa tanggalnya.';
+            }
+            $wafat = ($row['status_kependudukan'] ?? null) === 'meninggal' ? self::tanggal($row['profil']['tanggal_meninggal'] ?? null) : null;
+            if ($wafat !== null && $lahir !== null && $wafat->lessThan($lahir)) {
+                $galat["{$k}.profil.tanggal_meninggal"] = 'Tanggal meninggal tidak boleh sebelum tanggal lahir.';
             }
             if ($nikah !== null && $cerai !== null && $cerai->lessThan($nikah)) {
                 $galat["{$k}.profil.tanggal_perceraian"] = 'Tanggal perceraian tidak boleh sebelum tanggal perkawinan.';
@@ -202,6 +240,19 @@ final class AturanKeluarga
         }
 
         return $galat;
+    }
+
+    /**
+     * Hubungan anggota lain setelah seorang anggota menggantikan Kepala Keluarga.
+     * Bila penggantinya Istri, hubungan yang lain tetap benar.
+     */
+    public static function hubunganSetelahGantiKepala(int $hubunganPengganti, int $hubungan): int
+    {
+        if ($hubunganPengganti === RefHubungan::ISTRI) {
+            return $hubungan;
+        }
+
+        return $hubunganPengganti === RefHubungan::ANAK && $hubungan === RefHubungan::ISTRI ? RefHubungan::ORANG_TUA : RefHubungan::FAMILI_LAIN;
     }
 
     /**
@@ -235,6 +286,109 @@ final class AturanKeluarga
     public static function pernahKawin(?string $statusKawin): bool
     {
         return filled($statusKawin) && $statusKawin !== 'belum_kawin';
+    }
+
+    /**
+     * Alasan sebuah isian mustahil untuk umur orangnya, atau null bila mungkin.
+     * Dipakai untuk menyembunyikan pilihan di formulir dan menolak saat disimpan.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    public static function mustahil(string $kolom, mixed $nilai, array $row): ?string
+    {
+        if (blank($nilai)) {
+            return null;
+        }
+
+        if ($kolom === 'jenis_kelamin') {
+            return $nilai === 'L' && self::hubungan($row) === RefHubungan::ISTRI ? 'Istri harus berjenis kelamin Perempuan.' : null;
+        }
+
+        $umur = self::umurOrang($row);
+        if ($umur === null) {
+            return null;
+        }
+
+        if ($kolom === 'tanggal_lahir') {
+            return $umur > self::UMUR_TERTUA ? 'Umurnya lebih dari '.self::UMUR_TERTUA.' tahun. Periksa tahun lahirnya.' : null;
+        }
+
+        [$minimal, $sebutan] = match ($kolom) {
+            'status_kawin' => [self::pernahKawin((string) $nilai) ? self::UMUR_MINIMAL_KAWIN : 0, 'berstatus kawin atau cerai'],
+            'id_pendidikan' => [self::UMUR_PENDIDIKAN[self::namaPendidikan()[$nilai] ?? ''] ?? 0, 'berpendidikan '.(self::namaPendidikan()[$nilai] ?? '')],
+            'id_pekerjaan' => [match (self::namaPekerjaan()[$nilai] ?? 'Tidak Bekerja') {
+                'Tidak Bekerja' => 0,
+                'PNS' => self::UMUR_PNS,
+                default => self::UMUR_MINIMAL_BEKERJA,
+            }, 'bekerja sebagai '.(self::namaPekerjaan()[$nilai] ?? '')],
+            'penghasilan_bulanan' => [(float) $nilai > 0 ? self::UMUR_MINIMAL_BEKERJA : 0, 'punya penghasilan'],
+            'id_hubungan' => [match ((int) $nilai) {
+                RefHubungan::KEPALA => self::UMUR_MINIMAL_KEPALA,
+                RefHubungan::ISTRI, RefHubungan::MENANTU, RefHubungan::ORANG_TUA => self::UMUR_MINIMAL_KAWIN,
+                default => 0,
+            }, 'menjadi '.([RefHubungan::KEPALA => 'Kepala Keluarga', RefHubungan::ISTRI => 'Istri', RefHubungan::MENANTU => 'Menantu', RefHubungan::ORANG_TUA => 'Orang Tua'][(int) $nilai] ?? '')],
+            'profil.status_sekolah' => [$nilai === 'bersekolah' ? self::UMUR_MINIMAL_SEKOLAH : 0, 'bersekolah'],
+            default => [0, ''],
+        };
+
+        return $umur < $minimal ? "Umur di bawah {$minimal} tahun belum bisa {$sebutan}. Periksa juga tanggal lahirnya." : null;
+    }
+
+    /**
+     * Pilihan yang masuk akal untuk umurnya. Nilai yang sedang terpilih tetap
+     * ditampilkan, supaya data lama bisa dibuka lalu dibetulkan.
+     *
+     * @param  array<array-key, string>  $pilihan
+     * @param  array<string, mixed>  $row
+     * @return array<array-key, string>
+     */
+    public static function pilihan(string $kolom, array $pilihan, array $row, mixed $terpilih): array
+    {
+        return array_filter(
+            $pilihan,
+            fn (string|int $nilai): bool => (string) $nilai === (string) $terpilih
+                || (self::mustahil($kolom, $nilai, $row) === null && ! self::bertentangan($kolom, $nilai, $row)),
+            ARRAY_FILTER_USE_KEY,
+        );
+    }
+
+    /**
+     * Pilihan yang bertentangan dengan isian di atasnya pada formulir.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    private static function bertentangan(string $kolom, string|int $nilai, array $row): bool
+    {
+        return match ($kolom) {
+            'id_hubungan' => (int) $nilai === RefHubungan::ISTRI && ($row['jenis_kelamin'] ?? null) === 'L',
+            'status_kawin' => $nilai === 'belum_kawin' && self::hubungan($row) === RefHubungan::ISTRI,
+            default => false,
+        };
+    }
+
+    /** @return array<int, string> */
+    public static function namaPendidikan(): array
+    {
+        return once(fn (): array => RefPendidikan::orderBy('id')->pluck('nama', 'id')->all());
+    }
+
+    /** @return array<int, string> */
+    public static function namaPekerjaan(): array
+    {
+        return once(fn (): array => RefPekerjaan::orderBy('id')->pluck('nama', 'id')->all());
+    }
+
+    /**
+     * Umur sekarang, atau umur saat meninggal.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    public static function umurOrang(array $row): ?int
+    {
+        $lahir = self::tanggal($row['tanggal_lahir'] ?? null);
+        $wafat = ($row['status_kependudukan'] ?? null) === 'meninggal' ? self::tanggal($row['profil']['tanggal_meninggal'] ?? null) : null;
+
+        return $lahir !== null && $wafat !== null && $wafat->greaterThanOrEqualTo($lahir) ? (int) $lahir->diffInYears($wafat) : self::umur($lahir);
     }
 
     public static function umur(mixed $tanggalLahir): ?int

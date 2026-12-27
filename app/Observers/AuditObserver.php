@@ -51,6 +51,60 @@ class AuditObserver
         return $ids;
     }
 
+    /** Perubahan pengguna ini baru berlaku setelah disahkan Desa. */
+    public static function perluPersetujuan(?Wilayah $rt): bool
+    {
+        $user = auth()->user();
+        if (! $user || (! $user->isAdminRt() && ! $user->isAdminRw())) {
+            return false;
+        }
+
+        return ($rt?->desaInduk() ?? $user->desaWilayah())?->pengaturanDesa('wajib_validasi_berjenjang', true) !== false;
+    }
+
+    /**
+     * Ganti kepala menyentuh dua orang. Keduanya digabung ke tiket kepala baru,
+     * supaya disahkan atau ditolak bersama.
+     */
+    public static function gabungkanTiketGantiKepala(int $idLama, int $idBaru): void
+    {
+        $tiket = ValidasiPerubahan::whereIn('id', self::$lastCreatedTicketIds)->where('nama_tabel', 'anggota')->whereIn('aksi', ['updated', 'pindah'])->get()->keyBy('id_record');
+        $lama = $tiket->get($idLama);
+        $baru = $tiket->get($idBaru);
+        if ($lama === null || $baru === null) {
+            return;
+        }
+
+        $isiLama = $lama->payloadData;
+        $isiBaru = $baru->payloadData;
+        $isiBaru['kepala_lama'] = ['id' => $idLama, 'id_hubungan' => (int) ($isiLama['raw_after']['id_hubungan'] ?? 0)];
+
+        $sisa = ['perubahan' => [], 'kalimat' => []];
+        foreach ($isiLama['perubahan'] ?? [] as $i => $p) {
+            if ($p['label'] === 'Hubungan Keluarga') {
+                $isiBaru['perubahan'][] = ['label' => 'Hubungan Keluarga ('.($isiLama['sesudah']['Nama Lengkap'] ?? 'Kepala lama').')'] + $p;
+                $isiBaru['kalimat'][] = $isiLama['kalimat'][$i] ?? '';
+            } elseif ($p['label'] !== 'Kartu Keluarga (Kepala)') {
+                $sisa['perubahan'][] = $p;
+                $sisa['kalimat'][] = $isiLama['kalimat'][$i] ?? '';
+            }
+        }
+        $baru->update(['payload' => $isiBaru]);
+
+        if ($sisa['perubahan'] === []) {
+            $lama->delete();
+            self::$lastCreatedTicketIds = array_values(array_diff(self::$lastCreatedTicketIds, [$lama->id]));
+
+            return;
+        }
+
+        $isiLama['sesudah'] = [...$isiLama['sesudah'], ...array_intersect_key($isiLama['sebelum'], ['Kartu Keluarga (Kepala)' => true, 'Hubungan Keluarga' => true])];
+        foreach (['id_hubungan', 'kepala_lock'] as $k) {
+            $isiLama['raw_after'][$k] = $isiLama['raw_before'][$k] ?? null;
+        }
+        $lama->update(['ringkasan' => $sisa['kalimat'][0], 'payload' => [...$isiLama, ...$sisa, 'ringkasan' => $sisa['kalimat'][0]]]);
+    }
+
     public function creating(Model $model): void
     {
         if ($model->isFillable('created_by') && auth()->hasUser()) {
@@ -80,6 +134,11 @@ class AuditObserver
 
     public function updated(Model $model): void
     {
+        // Memulihkan arsip juga menyimpan baris; cukup dicatat sebagai "dipulihkan".
+        if ($model->wasChanged('deleted_at') && method_exists($model, 'trashed') && ! $model->trashed()) {
+            return;
+        }
+
         $this->log($model, 'updated');
     }
 
@@ -239,7 +298,17 @@ class AuditObserver
         unset($rawBefore['id'], $rawBefore['created_at'], $rawBefore['updated_at']);
         unset($rawAfter['id'], $rawAfter['created_at'], $rawAfter['updated_at']);
 
-        $tiket = ValidasiPerubahan::create([
+        // Pengajuan yang persis sama dan masih menunggu tidak dikirim dua kali.
+        $tiket = $aksi === 'created' ? null : ValidasiPerubahan::menunggu()
+            ->where('nama_tabel', $model->getTable())
+            ->where('id_record', $model->getKey())
+            ->where('aksi', $aksiValidasi)
+            ->where('id_pengguna', $user->id)
+            ->get()
+            ->first(fn (ValidasiPerubahan $t): bool => ($t->payloadData['perubahan'] ?? null) === ($detail['perubahan'] ?? []));
+        $sudahAda = $tiket !== null;
+
+        $tiket ??= ValidasiPerubahan::create([
             'id_pengguna' => $user->id,
             'peran_pengaju' => $user->role?->value,
             'aksi' => $aksiValidasi,
@@ -273,6 +342,20 @@ class AuditObserver
             } elseif (in_array($model->getTable(), ['aset_keluarga', 'ekonomi_keluarga'], true) && $rawBeforeFull !== []) {
                 DB::table($model->getTable())->insert($rawBeforeFull);
             }
+        } elseif ($aksi === 'restored') {
+            DB::table($model->getTable())
+                ->where($model->getKeyName(), $model->getKey())
+                ->update(['deleted_at' => $rawBeforeFull['deleted_at'] ?? now()]);
+        }
+
+        if ($sudahAda) {
+            \Filament\Notifications\Notification::make()
+                ->title('Pengajuan yang sama sudah ada')
+                ->body("Tiket #{$tiket->id} masih menunggu persetujuan, jadi tidak dikirim lagi.")
+                ->warning()
+                ->send();
+
+            return;
         }
 
         try {

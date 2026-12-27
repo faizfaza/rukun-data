@@ -39,9 +39,13 @@ final class OperationalGuard
                 'profil' => 'nullable|array', 'profil.*' => 'nullable|string|max:200',
                 'profil.tanggal_perkawinan' => 'nullable|date|before_or_equal:today',
                 'profil.tanggal_perceraian' => 'nullable|date|before_or_equal:today',
+                'profil.tanggal_meninggal' => 'nullable|date|before_or_equal:today',
                 'profil.status_sekolah' => 'nullable|in:belum_sekolah,bersekolah,tidak_bersekolah',
                 'profil.pencatatan_perkawinan' => 'nullable|in:tercatat,belum_tercatat,tidak_diketahui',
             ])->validate();
+        }
+        if ($model instanceof Anggota && $model->status_kependudukan !== 'meninggal' && isset($model->profil['tanggal_meninggal'])) {
+            $model->profil = array_diff_key($model->profil, ['tanggal_meninggal' => true]);
         }
         if ($model instanceof Anggota && $model->status_kawin !== 'cerai_hidup' && $model->profil) {
             $profil = $model->profil;

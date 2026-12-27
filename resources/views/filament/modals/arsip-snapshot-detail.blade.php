@@ -3,8 +3,8 @@
     $user = auth()->user();
     $snap = $record->snapshotData;
     $stat = $record->ringkasan_statistik ?? [];
-    $keluargaList = $snap['keluarga_list'] ?? [];
-    $perDesaMap = $stat['per_desa'] ?? [];
+    $keluargaList = \App\Support\AuditFormatter::tanpaDash($snap['keluarga_list'] ?? []);
+    $perDesaMap = \App\Support\AuditFormatter::tanpaDash($stat['per_desa'] ?? []);
     $bolehLihatPenuh = (bool) $user?->bolehLihatDataPenuh();
 
     // Jika yang login adalah Kepala Desa, langsung arahkan ke desanya sendiri
@@ -20,7 +20,7 @@
             $daftarDesaBatch[] = [
                 'id_desa' => (int) $dId,
                 'nama_desa' => $dInfo['nama_desa'] ?? 'Desa #'.$dId,
-                'kecamatan_kab' => $dInfo['kecamatan_kab'] ?? '—',
+                'kecamatan_kab' => $dInfo['kecamatan_kab'] ?? 'Belum diisi',
                 'jumlah_keluarga' => (int) ($dInfo['jumlah_keluarga'] ?? 0),
                 'jumlah_warga' => (int) ($dInfo['jumlah_warga'] ?? 0),
                 'jumlah_menetap' => (int) ($dInfo['jumlah_menetap'] ?? 0),
@@ -32,7 +32,7 @@
         $daftarDesaBatch[] = [
             'id_desa' => $fallbackId,
             'nama_desa' => $record->wilayahDesa?->nama ?? ($snap['desa'] ?? 'Desa'),
-            'kecamatan_kab' => $record->wilayahDesa?->rantaiIndukNama() ?? '—',
+            'kecamatan_kab' => $record->wilayahDesa?->rantaiIndukNama() ?? 'Belum diisi',
             'jumlah_keluarga' => (int) $record->jumlah_keluarga,
             'jumlah_warga' => (int) $record->jumlah_warga,
             'jumlah_menetap' => (int) $record->jumlah_menetap,
@@ -59,9 +59,9 @@
             <button
                 type="button"
                 @click="selectedDesaId = {{ $hanyaDesaId !== null ? $hanyaDesaId : 'null' }}; selectedKk = null"
-                class="text-teal-700 hover:underline font-bold cursor-pointer"
+                class="text-primary-700 hover:underline font-bold cursor-pointer"
             >
-                {{ $record->kode_snapshot }} ({{ $record->created_at?->format('d M Y H:i') }})
+                {{ $record->kode_snapshot }} ({{ $record->created_at?->translatedFormat('d M Y H.i') }})
             </button>
 
             <template x-if="selectedDesaId !== null">
@@ -70,8 +70,8 @@
                     <button
                         type="button"
                         @click="selectedKk = null"
-                        class="text-teal-700 hover:underline font-bold cursor-pointer"
-                        x-text="'Desa ' + selectedDesaNama"
+                        class="text-primary-700 hover:underline font-bold cursor-pointer"
+                        x-text="(/^(desa|kelurahan) /i.test(selectedDesaNama) ? '' : 'Desa ') + selectedDesaNama"
                     ></button>
                 </span>
             </template>
@@ -85,7 +85,7 @@
         </div>
 
         <div class="text-gray-500">
-            Interval Batch: tiap <strong>{{ $record->interval_jam }} jam</strong>
+            Interval: tiap <strong>{{ $record->interval_jam }} jam</strong>
         </div>
     </div>
 
@@ -93,14 +93,14 @@
     <div x-show="selectedDesaId === null" class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs text-gray-600">
-                Pilih <strong>Desa / Kelurahan</strong> untuk melihat data keluarga dan perubahan yang terekam pada Batch ini:
+                Pilih <strong>Desa / Kelurahan</strong> untuk melihat data keluarga dan perubahan yang terekam pada arsip ini:
             </div>
             <div class="w-full sm:w-64">
                 <input
                     type="search"
                     x-model="cariDesa"
                     placeholder="Cari nama desa..."
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 focus:border-teal-600 focus:outline-none"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 focus:border-primary-600 focus:outline-none"
                 />
             </div>
         </div>
@@ -110,7 +110,7 @@
                 <thead>
                     <tr class="border-b border-gray-200 bg-gray-50 text-gray-600">
                         <th class="py-2.5 px-4 font-semibold">Desa / Kelurahan</th>
-                        <th class="py-2.5 px-4 font-semibold">Kecamatan & Kabupaten</th>
+                        <th class="py-2.5 px-4 font-semibold">Kecamatan dan Kabupaten</th>
                         <th class="py-2.5 px-4 font-semibold">Keluarga Terekam</th>
                         <th class="py-2.5 px-4 font-semibold">Warga Terekam</th>
                         <th class="py-2.5 px-4 text-right font-semibold">Aksi</th>
@@ -123,7 +123,7 @@
                             class="hover:bg-gray-50/80 transition"
                         >
                             <td class="py-3 px-4 font-bold text-gray-950">
-                                Desa {{ $dItem['nama_desa'] }}
+                                {{ preg_match('/^(desa|kelurahan) /i', $dItem['nama_desa']) ? '' : 'Desa ' }}{{ $dItem['nama_desa'] }}
                             </td>
                             <td class="py-3 px-4 text-gray-600">
                                 {{ $dItem['kecamatan_kab'] }}
@@ -139,9 +139,9 @@
                                 <button
                                     type="button"
                                     @click="selectedDesaId = {{ $dItem['id_desa'] }}; selectedDesaNama = '{{ addslashes($dItem['nama_desa']) }}'; selectedKk = null"
-                                    class="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-50 hover:border-teal-300 transition cursor-pointer"
+                                    class="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-primary-800 hover:bg-primary-50 hover:border-primary-300 transition cursor-pointer"
                                 >
-                                    Buka Data Desa →
+                                    Buka Data Desa
                                 </button>
                             </td>
                         </tr>
@@ -161,11 +161,11 @@
                         @click="selectedDesaId = null; selectedKk = null"
                         class="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
                     >
-                        ← Semua Desa di Batch Ini
+                        Semua desa di arsip ini
                     </button>
                 @endif
                 <span class="text-xs text-gray-600">
-                    Daftar Kartu Keluarga di <strong class="text-gray-900" x-text="'Desa ' + selectedDesaNama"></strong> pada saat Batch ini direkam:
+                    Daftar Kartu Keluarga di <strong class="text-gray-900" x-text="(/^(desa|kelurahan) /i.test(selectedDesaNama) ? '' : 'Desa ') + selectedDesaNama"></strong> saat arsip ini direkam:
                 </span>
             </div>
 
@@ -174,7 +174,7 @@
                     type="search"
                     x-model="cariKk"
                     placeholder="Cari Kepala KK, nama warga, RT..."
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 focus:border-teal-600 focus:outline-none"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 focus:border-primary-600 focus:outline-none"
                 />
             </div>
         </div>
@@ -187,7 +187,7 @@
                         <th class="py-2.5 px-4 font-semibold">Kepala Keluarga</th>
                         <th class="py-2.5 px-4 font-semibold">RT / RW</th>
                         <th class="py-2.5 px-4 font-semibold">Jumlah Anggota</th>
-                        <th class="py-2.5 px-4 font-semibold">Ekonomi & Aset Saat Itu</th>
+                        <th class="py-2.5 px-4 font-semibold">Ekonomi dan Aset Saat Itu</th>
                         <th class="py-2.5 px-4 text-right font-semibold">Aksi</th>
                     </tr>
                 </thead>
@@ -208,19 +208,19 @@
                             class="hover:bg-gray-50/80 transition"
                         >
                             <td class="py-3 px-4 font-mono text-gray-700">
-                                {{ $bolehLihatPenuh && !empty($kk['no_kk']) ? $kk['no_kk'] : ($kk['no_kk_masked'] ?? '—') }}
+                                {{ $bolehLihatPenuh && !empty($kk['no_kk']) ? $kk['no_kk'] : ($kk['no_kk_masked'] ?? 'Belum diisi') }}
                             </td>
                             <td class="py-3 px-4 font-bold text-gray-950">
-                                {{ $kk['kepala_keluarga'] ?? '—' }}
+                                {{ $kk['kepala_keluarga'] ?? 'Belum diisi' }}
                             </td>
                             <td class="py-3 px-4 text-gray-600">
-                                {{ $kk['rt'] ?? '—' }} / {{ $kk['rw'] ?? '—' }}
+                                {{ $kk['rt'] ?? 'Belum diisi' }} / {{ $kk['rw'] ?? 'Belum diisi' }}
                             </td>
                             <td class="py-3 px-4 text-gray-700">
                                 {{ count($kk['anggota'] ?? []) }} jiwa
                             </td>
                             <td class="py-3 px-4 text-gray-700">
-                                <span class="font-semibold text-teal-800">{{ $kk['kategori_ekonomi'] ?? '—' }}</span>
+                                <span class="font-semibold text-primary-800">{{ $kk['kategori_ekonomi'] ?? 'Belum diisi' }}</span>
                                 @if(!empty($kk['aset']))
                                     <span class="text-gray-400">·</span>
                                     <span class="text-gray-600">{{ implode(', ', $kk['aset']) }}</span>
@@ -230,9 +230,9 @@
                                 <button
                                     type="button"
                                     @click="selectedKk = {{ $idx }}"
-                                    class="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-50 hover:border-teal-300 transition cursor-pointer"
+                                    class="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-semibold text-primary-800 hover:bg-primary-50 hover:border-primary-300 transition cursor-pointer"
                                 >
-                                    Lihat Rincian KK →
+                                    Lihat Rincian KK
                                 </button>
                             </td>
                         </tr>
@@ -251,10 +251,10 @@
                     @click="selectedKk = null"
                     class="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer"
                 >
-                    ← Kembali ke Daftar KK Desa {{ $kk['desa'] ?? '' }}
+                    Kembali ke daftar KK
                 </button>
                 <div class="text-xs text-gray-500">
-                    Rekaman KK <strong>{{ $kk['kepala_keluarga'] ?? '—' }}</strong> pada <strong>{{ $record->created_at?->format('d M Y H:i') }}</strong>
+                    Rekaman KK <strong>{{ $kk['kepala_keluarga'] ?? 'Belum diisi' }}</strong> pada <strong>{{ $record->created_at?->translatedFormat('d M Y H.i') }}</strong>
                 </div>
             </div>
 
@@ -267,7 +267,7 @@
                     <div>
                         <span class="text-gray-500 block">No KK</span>
                         <span class="font-mono font-bold text-gray-950 text-sm">
-                            {{ $bolehLihatPenuh && !empty($kk['no_kk']) ? $kk['no_kk'] : ($kk['no_kk_masked'] ?? '—') }}
+                            {{ $bolehLihatPenuh && !empty($kk['no_kk']) ? $kk['no_kk'] : ($kk['no_kk_masked'] ?? 'Belum diisi') }}
                         </span>
                     </div>
                     <div>
@@ -276,15 +276,15 @@
                     </div>
                     <div>
                         <span class="text-gray-500 block">Kode Pos</span>
-                        <span class="font-semibold text-gray-900">{{ $kk['kode_pos'] ?? '—' }}</span>
+                        <span class="font-semibold text-gray-900">{{ $kk['kode_pos'] ?? 'Belum diisi' }}</span>
                     </div>
                     <div class="sm:col-span-3">
                         <span class="text-gray-500 block">Alamat Domisili</span>
-                        <span class="font-semibold text-gray-900">{{ $kk['alamat'] ?? '—' }}</span>
+                        <span class="font-semibold text-gray-900">{{ $kk['alamat'] ?? 'Belum diisi' }}</span>
                     </div>
                     <div class="sm:col-span-3">
                         <span class="text-gray-500 block">Alamat KTP</span>
-                        <span class="font-semibold text-gray-900">{{ $kk['alamat_ktp'] ?? ($kk['alamat'] ?? '—') }}</span>
+                        <span class="font-semibold text-gray-900">{{ $kk['alamat_ktp'] ?? ($kk['alamat'] ?? 'Belum diisi') }}</span>
                     </div>
                 </div>
             </div>
@@ -298,25 +298,25 @@
                     <div class="grid grid-cols-2 gap-2 text-xs">
                         <div>
                             <span class="text-gray-500 block">Tahun</span>
-                            <span class="font-semibold text-gray-900">{{ $kk['tahun_ekonomi'] ?? '—' }}</span>
+                            <span class="font-semibold text-gray-900">{{ $kk['tahun_ekonomi'] ?? 'Belum diisi' }}</span>
                         </div>
                         <div>
                             <span class="text-gray-500 block">Kategori</span>
-                            <span class="font-semibold text-gray-900">{{ $kk['kategori_ekonomi'] ?? '—' }}</span>
+                            <span class="font-semibold text-gray-900">{{ $kk['kategori_ekonomi'] ?? 'Belum diisi' }}</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="rounded-xl border border-gray-200 bg-white p-4">
                     <div class="text-sm font-bold text-gray-950 mb-2 pb-1.5 border-b border-gray-100">
-                        Aset & Fasilitas
+                        Aset dan Fasilitas
                     </div>
                     @if(!empty($kk['aset_lengkap']))
                         <div class="space-y-1.5 text-xs">
                             @foreach($kk['aset_lengkap'] as $asetItem)
                                 <div class="flex justify-between border-b border-gray-50 pb-1">
-                                    <span class="font-semibold text-gray-900">{{ $asetItem['jenis_aset'] ?? '—' }}</span>
-                                    <span class="text-gray-600">{{ $asetItem['keterangan'] ?? '—' }}</span>
+                                    <span class="font-semibold text-gray-900">{{ $asetItem['jenis_aset'] ?? 'Belum diisi' }}</span>
+                                    <span class="text-gray-600">{{ $asetItem['keterangan'] ?? 'Belum diisi' }}</span>
                                 </div>
                             @endforeach
                         </div>
@@ -340,22 +340,22 @@
                             <div>
                                 <span class="text-gray-500 block">NIK</span>
                                 <span class="font-mono font-bold text-gray-900">
-                                    {{ $bolehLihatPenuh && !empty($warga['nik']) ? $warga['nik'] : ($warga['nik_masked'] ?? '—') }}
+                                    {{ $bolehLihatPenuh && !empty($warga['nik']) ? $warga['nik'] : ($warga['nik_masked'] ?? 'Belum diisi') }}
                                 </span>
                             </div>
                             <div>
                                 <span class="text-gray-500 block">Nama Lengkap</span>
-                                <span class="font-bold text-gray-950">{{ $warga['nama_lengkap'] ?? '—' }}</span>
+                                <span class="font-bold text-gray-950">{{ $warga['nama_lengkap'] ?? 'Belum diisi' }}</span>
                             </div>
                             <div>
                                 <span class="text-gray-500 block">Status Kependudukan</span>
-                                <span class="inline-flex items-center rounded px-2 py-0.5 text-[11px] font-semibold {{ ($warga['status_kependudukan'] ?? 'menetap') === 'pindah' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800' }}">
+                                <span class="inline-flex items-center rounded px-2 py-0.5 text-xs font-semibold {{ ($warga['status_kependudukan'] ?? 'menetap') === 'pindah' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800' }}">
                                     {{ ucfirst($warga['status_kependudukan'] ?? 'Menetap') }}
                                 </span>
                             </div>
                             <div>
                                 <span class="text-gray-500 block">Hubungan</span>
-                                <span class="font-semibold text-gray-900">{{ $warga['hubungan'] ?? '—' }}</span>
+                                <span class="font-semibold text-gray-900">{{ $warga['hubungan'] ?? 'Belum diisi' }}</span>
                             </div>
                             <div>
                                 <span class="text-gray-500 block">Jenis Kelamin</span>
@@ -363,28 +363,28 @@
                             </div>
                             <div>
                                 <span class="text-gray-500 block">Tempat, Tanggal Lahir</span>
-                                <span class="font-semibold text-gray-900">{{ $warga['tempat_lahir'] ?? '—' }}, {{ $warga['tanggal_lahir'] ?? '—' }} ({{ $warga['umur'] ?? 0 }} thn)</span>
+                                <span class="font-semibold text-gray-900">{{ $warga['tempat_lahir'] ?? 'Belum diisi' }}, {{ $warga['tanggal_lahir'] ?? 'Belum diisi' }} ({{ $warga['umur'] ?? 0 }} thn)</span>
                             </div>
                             <div>
-                                <span class="text-gray-500 block">Agama & Status Kawin</span>
-                                <span class="font-semibold text-gray-900">{{ $warga['agama'] ?? '—' }} · {{ ucfirst(str_replace('_', ' ', (string) ($warga['status_kawin'] ?? '—'))) }}</span>
+                                <span class="text-gray-500 block">Agama dan Status Kawin</span>
+                                <span class="font-semibold text-gray-900">{{ $warga['agama'] ?? 'Belum diisi' }} · {{ ucfirst(str_replace('_', ' ', (string) ($warga['status_kawin'] ?? 'Belum diisi'))) }}</span>
                             </div>
                             <div>
-                                <span class="text-gray-500 block">Pendidikan & Pekerjaan</span>
-                                <span class="font-semibold text-gray-900">{{ $warga['pendidikan'] ?? '—' }} · {{ $warga['pekerjaan'] ?? '—' }}</span>
+                                <span class="text-gray-500 block">Pendidikan dan Pekerjaan</span>
+                                <span class="font-semibold text-gray-900">{{ $warga['pendidikan'] ?? 'Belum diisi' }} · {{ $warga['pekerjaan'] ?? 'Belum diisi' }}</span>
                             </div>
                             <div>
                                 <span class="text-gray-500 block">Nama Ayah</span>
-                                <span class="font-semibold text-gray-900">{{ $warga['nama_ayah'] ?? '—' }}</span>
+                                <span class="font-semibold text-gray-900">{{ $warga['nama_ayah'] ?? 'Belum diisi' }}</span>
                             </div>
                             <div>
                                 <span class="text-gray-500 block">Nama Ibu</span>
-                                <span class="font-semibold text-gray-900">{{ $warga['nama_ibu'] ?? '—' }}</span>
+                                <span class="font-semibold text-gray-900">{{ $warga['nama_ibu'] ?? 'Belum diisi' }}</span>
                             </div>
                             <div>
                                 <span class="text-gray-500 block">Penghasilan / Bulan</span>
                                 <span class="font-semibold text-gray-900">
-                                    {{ ($warga['penghasilan_bulanan'] ?? 0) > 0 ? 'Rp '.number_format((float) $warga['penghasilan_bulanan'], 0, ',', '.') : '—' }}
+                                    {{ ($warga['penghasilan_bulanan'] ?? 0) > 0 ? 'Rp '.number_format((float) $warga['penghasilan_bulanan'], 0, ',', '.') : 'Belum diisi' }}
                                 </span>
                             </div>
                         </div>

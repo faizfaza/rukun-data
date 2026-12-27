@@ -12,10 +12,10 @@
     $adaArsipSebelum = ! empty($sebelum) && ! empty($perubahanList);
 
     $labelAksi = match ($record->aksi) {
-        'login' => 'Login (Masuk)',
-        'created' => 'Tambah (Create)',
-        'updated' => 'Ubah (Update)',
-        'deleted' => 'Hapus / Arsip',
+        'login' => 'Masuk',
+        'created' => 'Tambah',
+        'updated' => 'Ubah',
+        'deleted' => 'Hapus',
         'restored' => 'Pulihkan',
         default => ucfirst((string) $record->aksi),
     };
@@ -25,7 +25,7 @@
         'updated' => 'bg-sky-600',
         'deleted' => 'bg-rose-600',
         'restored' => 'bg-amber-600',
-        default => 'bg-teal-600',
+        default => 'bg-primary-600',
     };
 @endphp
 
@@ -33,21 +33,21 @@
     {{-- Header Meta Ringkas & Bersih --}}
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-lg border border-gray-200 bg-gray-50/70 p-3.5 text-xs">
         <div>
-            <div class="font-medium text-gray-500">WAKTU KEJADIAN</div>
-            <div class="mt-0.5 text-sm font-semibold text-gray-900">{{ $record->waktu?->format('d M Y, H:i:s') ?? '—' }}</div>
+            <div class="font-medium text-gray-500">Waktu</div>
+            <div class="mt-0.5 text-sm font-semibold text-gray-900">{{ $record->waktu?->translatedFormat('d M Y H.i.s') ?? 'Belum diisi' }}</div>
         </div>
         <div>
-            <div class="font-medium text-gray-500">PENGGUNA</div>
+            <div class="font-medium text-gray-500">Pengguna</div>
             <div class="mt-0.5 text-sm font-semibold text-gray-900">
                 {{ $record->pengguna?->name ?? 'Sistem / Tamu' }}
                 @if ($record->pengguna?->role)
                     <span class="text-xs font-normal text-gray-500">({{ $record->pengguna->role->label() }})</span>
                 @endif
             </div>
-            <div class="text-[11px] text-gray-500">{{ $record->pengguna?->wilayah?->nama ? 'Wilayah: '.$record->pengguna->wilayah->nama : 'Seluruh Wilayah' }}</div>
+            <div class="text-xs text-gray-500">{{ $record->pengguna?->wilayah?->nama ? 'Wilayah: '.$record->pengguna->wilayah->nama : 'Seluruh Wilayah' }}</div>
         </div>
         <div>
-            <div class="font-medium text-gray-500">AKSI & STATUS</div>
+            <div class="font-medium text-gray-500">Aksi dan status</div>
             <div class="mt-1 flex items-center gap-2">
                 <span class="flex items-center gap-1.5 font-semibold text-gray-900">
                     <span class="h-2 w-2 rounded-full {{ $warnaAksiDot }}"></span>
@@ -60,21 +60,21 @@
     </div>
 
     {{-- Rincian Aktivitas (Clean Text Card) --}}
-    <div class="rounded-lg border border-gray-200 border-l-4 border-l-teal-600 bg-white p-4">
+    <div class="rounded-lg border border-gray-200 bg-white p-4">
         <div class="flex items-center justify-between gap-2 mb-2">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-teal-900">Rincian Aktivitas</h4>
+            <h4 class="text-xs font-bold text-primary-900">Rincian Aktivitas</h4>
             @if ($adaArsipSebelum)
                 <button
                     type="button"
                     @click="tabArsip = 'sebelum'; $nextTick(() => $refs.kotakArsip?.scrollIntoView({ behavior: 'smooth', block: 'start' }))"
-                    class="text-xs font-semibold text-teal-700 hover:text-teal-900 hover:underline"
+                    class="text-xs font-semibold text-primary-700 hover:text-primary-900 hover:underline"
                 >
-                    Lihat Arsip Versi Sebelum Diubah →
+                    Lihat Arsip Versi Sebelum Diubah
                 </button>
             @endif
         </div>
 
-        <div class="space-y-1.5 text-[14px] leading-relaxed text-gray-800">
+        <div class="space-y-1.5 text-sm leading-relaxed text-gray-800">
             @foreach ($kalimatList as $kalimat)
                 <p>{{ $kalimat }}</p>
             @endforeach
@@ -84,7 +84,7 @@
     {{-- Tabel Perbandingan Nilai (Hanya jika ada kolom yang berubah) --}}
     @if (! empty($perubahanList))
         <div class="overflow-hidden rounded-lg border border-gray-200 bg-white">
-            <div class="border-b border-gray-200 bg-gray-50 px-4 py-2 text-xs font-bold uppercase tracking-wider text-gray-600">
+            <div class="border-b border-gray-200 bg-gray-50 px-4 py-2 text-xs font-bold text-gray-600">
                 Perubahan Nilai ({{ count($perubahanList) }} Bagian)
             </div>
             <div class="overflow-x-auto">
@@ -101,7 +101,7 @@
                             <tr class="hover:bg-gray-50/50">
                                 <td class="py-2.5 px-4 font-medium text-gray-900">{{ $item['label'] }}</td>
                                 <td class="py-2.5 px-4 text-gray-500 font-mono text-xs">{{ $item['sebelum'] }}</td>
-                                <td class="py-2.5 px-4 font-semibold text-teal-800 font-mono text-xs">{{ $item['sesudah'] }}</td>
+                                <td class="py-2.5 px-4 font-semibold text-primary-800 font-mono text-xs">{{ $item['sesudah'] }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -114,7 +114,7 @@
     @if ($adaArsipSebelum || ! empty($sesudah))
         <div x-ref="kotakArsip" class="overflow-hidden rounded-lg border border-gray-200 bg-white">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 bg-gray-50 px-4 py-2.5">
-                <div class="text-xs font-bold uppercase tracking-wider text-gray-700">
+                <div class="text-xs font-bold text-gray-700">
                     Rekaman Data Lengkap
                 </div>
 
@@ -150,7 +150,7 @@
                                 <dt class="text-gray-500 font-medium">
                                     {{ $k }}
                                     @if ($berubah)
-                                        <span class="text-[10px] font-bold text-amber-700">(Diubah)</span>
+                                        <span class="text-xs font-bold text-amber-700">(Diubah)</span>
                                     @endif
                                 </dt>
                                 <dd class="font-semibold {{ $berubah ? 'text-amber-900' : 'text-gray-900' }} text-right">{{ $v }}</dd>
@@ -166,14 +166,14 @@
                     <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-xs">
                         @foreach ($sesudah as $k => $v)
                             @php $berubah = in_array($k, $labelBerubah, true); @endphp
-                            <div class="flex justify-between items-baseline py-1 border-b border-gray-100 {{ $berubah ? 'bg-teal-50/70 px-2 rounded -mx-2' : '' }}">
+                            <div class="flex justify-between items-baseline py-1 border-b border-gray-100 {{ $berubah ? 'bg-primary-50/70 px-2 rounded -mx-2' : '' }}">
                                 <dt class="text-gray-500 font-medium">
                                     {{ $k }}
                                     @if ($berubah)
-                                        <span class="text-[10px] font-bold text-teal-700">(Diubah)</span>
+                                        <span class="text-xs font-bold text-primary-700">(Diubah)</span>
                                     @endif
                                 </dt>
-                                <dd class="font-semibold {{ $berubah ? 'text-teal-900' : 'text-gray-900' }} text-right">{{ $v }}</dd>
+                                <dd class="font-semibold {{ $berubah ? 'text-primary-900' : 'text-gray-900' }} text-right">{{ $v }}</dd>
                             </div>
                         @endforeach
                     </dl>
@@ -193,7 +193,6 @@
                 >
                     <x-filament::icon :icon="$link['ikon']" class="h-3.5 w-3.5 text-gray-500" />
                     <span>{{ $link['label'] }}</span>
-                    <span class="text-gray-400">→</span>
                 </a>
             @endforeach
         </div>

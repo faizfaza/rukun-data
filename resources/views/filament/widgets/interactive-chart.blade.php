@@ -34,9 +34,9 @@
                 type="button"
                 x-data
                 @click="$dispatch('buka-detail-dashboard', { tipe: @js($detailType), kunci: 'semua' })"
-                class="text-xs font-semibold text-[#0b4a7d] hover:text-[#093c66] hover:underline transition cursor-pointer"
+                class="text-xs font-semibold text-primary-600 hover:text-primary-700 hover:underline transition cursor-pointer"
             >
-                Lihat rincian &rarr;
+                Lihat rincian
             </button>
         </x-slot>
 
@@ -78,7 +78,7 @@
                             }
                         }
                     "
-                    title="Klik pada grafik untuk melihat rincian anggota & Kartu Keluarga"
+                    title="Klik pada grafik untuk melihat rincian anggota dan Kartu Keluarga"
                     {{
                         (new FilamentComponentAttributeBag)
                             ->color(ChartWidgetComponent::class, $color)

@@ -11,11 +11,16 @@ class ListArsipSnapshotDesas extends ListRecords
 {
     protected static string $resource = ArsipSnapshotDesaResource::class;
 
+    public function getBreadcrumbs(): array
+    {
+        return [];
+    }
+
     protected function getHeaderActions(): array
     {
         return [
             Action::make('unduhSemuaCsv')
-                ->label('Unduh Seluruh Dataset (CSV)')
+                ->label('Unduh semua (CSV)')
                 ->icon('heroicon-m-arrow-down-tray')
                 ->color('primary')
                 ->tooltip('Mengunduh gabungan seluruh periode dataset (mengikuti filter wilayah yang sedang dipilih)')
@@ -24,7 +29,7 @@ class ListArsipSnapshotDesas extends ListRecords
                 )),
 
             Action::make('unduhSemuaJson')
-                ->label('Unduh Seluruh Dataset (JSON)')
+                ->label('Unduh semua (JSON)')
                 ->icon('heroicon-m-code-bracket')
                 ->color('gray')
                 ->tooltip('Mengunduh gabungan seluruh periode dalam format JSON')

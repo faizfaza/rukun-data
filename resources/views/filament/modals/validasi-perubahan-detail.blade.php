@@ -2,7 +2,7 @@
     /** @var \App\Models\ValidasiPerubahan $record */
     $payload = $record->payloadData;
     $kalimatList = $payload['kalimat'] ?? (filled($record->ringkasan) ? [$record->ringkasan] : []);
-    $perubahan = $payload['perubahan'] ?? [];
+    $perubahan = \App\Support\AuditFormatter::tanpaDash($payload['perubahan'] ?? []);
     $sebelum = $payload['sebelum'] ?? [];
     $sesudah = $payload['sesudah'] ?? [];
     $dataPindah = $payload['data_pindah'] ?? null;
@@ -16,8 +16,8 @@
 <div class="space-y-5 text-sm text-gray-800">
     {{-- Alur Verifikasi Berjenjang (Stepper 3 Tahap) --}}
     <div class="rounded-xl border border-gray-200 bg-gray-50/70 p-4">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-3">
-            Alur Validasi Berjenjang (RT → RW → Desa)
+        <div class="text-xs font-bold text-gray-500 mb-3">
+            Alur Validasi Berjenjang dari RT, RW, lalu desa
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             {{-- Tahap 1: Pengajuan --}}
@@ -27,7 +27,7 @@
                         <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
                         1. Diajukan
                     </span>
-                    <span class="text-[11px] text-gray-500">{{ $record->created_at?->format('d M Y H:i') }}</span>
+                    <span class="text-xs text-gray-500">{{ $record->created_at?->translatedFormat('d M Y H.i') }}</span>
                 </div>
                 <div class="mt-1 font-semibold text-gray-900">
                     {{ $record->pengaju?->name ?? 'Petugas' }}
@@ -52,8 +52,8 @@
                         <span class="h-2 w-2 rounded-full {{ $tahapRwSelesai ? 'bg-emerald-500' : ($isDitolak && $record->id_verifikator_rw ? 'bg-rose-500' : 'bg-amber-500') }}"></span>
                         2. Verifikasi RW
                     </span>
-                    <span class="text-[11px] text-gray-500">
-                        {{ $record->waktu_verifikasi_rw ? $record->waktu_verifikasi_rw->format('d M Y H:i') : 'Menunggu' }}
+                    <span class="text-xs text-gray-500">
+                        {{ $record->waktu_verifikasi_rw ? $record->waktu_verifikasi_rw->translatedFormat('d M Y H.i') : 'Menunggu' }}
                     </span>
                 </div>
                 <div class="mt-1 font-semibold text-gray-900">
@@ -88,8 +88,8 @@
                         <span class="h-2 w-2 rounded-full {{ $tahapDesaSelesai ? 'bg-emerald-500' : ($isDitolak && $record->id_verifikator_desa ? 'bg-rose-500' : 'bg-gray-400') }}"></span>
                         3. Pengesahan Desa
                     </span>
-                    <span class="text-[11px] text-gray-500">
-                        {{ $record->waktu_verifikasi_desa ? $record->waktu_verifikasi_desa->format('d M Y H:i') : 'Menunggu' }}
+                    <span class="text-xs text-gray-500">
+                        {{ $record->waktu_verifikasi_desa ? $record->waktu_verifikasi_desa->translatedFormat('d M Y H.i') : 'Menunggu' }}
                     </span>
                 </div>
                 <div class="mt-1 font-semibold text-gray-900">
@@ -103,7 +103,7 @@
                 </div>
                 <div class="text-xs text-gray-500">
                     @if($tahapDesaSelesai)
-                        Disetujui & Terverifikasi Desa
+                        Disetujui dan Terverifikasi Desa
                     @elseif($isDitolak && $record->id_verifikator_desa)
                         Ditolak oleh Desa
                     @else
@@ -121,7 +121,7 @@
 
     {{-- Ringkasan Kalimat Perubahan --}}
     <div class="rounded-xl border border-gray-200 bg-white p-4">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-2">
+        <div class="text-xs font-bold text-gray-500 mb-2">
             Rincian Pengajuan / Perubahan
         </div>
         <ul class="space-y-1.5 list-disc list-inside text-gray-900 font-medium">
@@ -151,8 +151,8 @@
     {{-- Tabel Perbandingan Sebelum vs Sesudah --}}
     @if(!empty($perubahan))
         <div class="rounded-xl border border-gray-200 bg-white overflow-hidden">
-            <div class="px-4 py-2.5 bg-gray-50 border-b border-gray-200 text-[11px] font-bold uppercase tracking-wider text-gray-500">
-                Perbandingan Nilai Sebelum & Sesudah
+            <div class="px-4 py-2.5 bg-gray-50 border-b border-gray-200 text-xs font-bold text-gray-500">
+                Perbandingan Nilai Sebelum dan Sesudah
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
@@ -166,9 +166,9 @@
                     <tbody class="divide-y divide-gray-100">
                         @foreach($perubahan as $diff)
                             <tr>
-                                <td class="py-2.5 px-4 font-medium text-gray-900">{{ $diff['label'] ?? '—' }}</td>
-                                <td class="py-2.5 px-4 text-gray-600">{{ $diff['sebelum'] ?? '—' }}</td>
-                                <td class="py-2.5 px-4 font-semibold text-teal-800">{{ $diff['sesudah'] ?? '—' }}</td>
+                                <td class="py-2.5 px-4 font-medium text-gray-900">{{ $diff['label'] ?? 'Belum diisi' }}</td>
+                                <td class="py-2.5 px-4 text-gray-600">{{ $diff['sebelum'] ?? 'Belum diisi' }}</td>
+                                <td class="py-2.5 px-4 font-semibold text-primary-800">{{ $diff['sesudah'] ?? 'Belum diisi' }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -177,7 +177,7 @@
         </div>
     @elseif(!empty($sesudah))
         <div class="rounded-xl border border-gray-200 bg-white p-4">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-3">
+            <div class="text-xs font-bold text-gray-500 mb-3">
                 Ringkasan Data yang Diajukan
             </div>
             <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-xs">
@@ -194,7 +194,7 @@
     {{-- Anggota yang ikut didaftarkan bersama KK baru --}}
     @if($anggotaDiajukan !== [])
         <div class="rounded-xl border border-gray-200 bg-white p-4">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-3">
+            <div class="text-xs font-bold text-gray-500 mb-3">
                 Anggota yang Diajukan ({{ count($anggotaDiajukan) }} orang)
             </div>
             <div class="space-y-6">
@@ -218,7 +218,7 @@
                             ] as $kolom => $judul)
                                 <div class="border-b border-gray-100 pb-1.5 flex justify-between gap-2">
                                     <dt class="text-gray-500">{{ $judul }}</dt>
-                                    <dd class="font-semibold text-gray-900 text-right">{{ $anggota[$kolom] ?? '—' }}</dd>
+                                    <dd class="font-semibold text-gray-900 text-right">{{ $anggota[$kolom] ?? 'Belum diisi' }}</dd>
                                 </div>
                             @endforeach
                         </dl>

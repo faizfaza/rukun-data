@@ -23,6 +23,11 @@ class ListWilayah extends ListRecords
 {
     protected static string $resource = WilayahResource::class;
 
+    public function getBreadcrumbs(): array
+    {
+        return [];
+    }
+
     protected string $view = 'filament.resources.wilayah-resource.pages.list-wilayah';
 
     #[Url(as: 'parent')]
@@ -193,6 +198,7 @@ class ListWilayah extends ListRecords
         if ($parent !== null && $parent->level === 'rt') {
             if ($parent->aktifEfektif() && ($user?->isSuperadmin() || $user?->isAdmin() || $user?->isAdminRw() || $user?->isAdminRt())) {
                 $actions[] = Action::make('tambahKeluarga')
+                    ->extraAttributes(['class' => 'rd-desktop-saja'])
                     ->label('Tambah KK')
                     ->icon('heroicon-o-plus')
                     ->color('primary')
@@ -202,6 +208,7 @@ class ListWilayah extends ListRecords
 
             if ($user?->can('update', $parent)) {
                 $actions[] = Action::make('ubahRt')
+                    ->extraAttributes(['class' => 'rd-desktop-saja'])
                     ->label('Ubah Data RT')
                     ->icon('heroicon-o-pencil-square')
                     ->color('gray')

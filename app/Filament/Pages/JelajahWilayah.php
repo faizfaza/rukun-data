@@ -165,6 +165,8 @@ class JelajahWilayah extends Page implements HasTable
                 TextColumn::make('kode_pos')
                     ->label('Kode pos'),
             ])
+            ->filtersTriggerAction(fn (Action $action): Action => $action->button()->label('Filter keluarga')->color('gray')
+                ->extraAttributes(['class' => $table->getActiveFiltersCount() ? '' : 'rd-tanpa-angka'], merge: true))
             ->filters([
                 \Filament\Tables\Filters\Filter::make('punya_arsip_anggota')
                     ->label('Memiliki Anggota di Arsip (Terhapus)')
@@ -181,7 +183,7 @@ class JelajahWilayah extends Page implements HasTable
                     ->icon('heroicon-o-printer')
                     ->iconButton()
                     ->tooltip('Cetak Kartu Keluarga')
-                    ->color('info')
+                    ->color('gray')
                     ->url(fn (Keluarga $record): string => route('keluarga.cetak', $record))
                     ->openUrlInNewTab(),
                 DeleteAction::make()
@@ -196,10 +198,12 @@ class JelajahWilayah extends Page implements HasTable
             ->paginated([25, 50, 100])
             ->defaultPaginationPageOption(25)
             ->striped()
+            ->stackedOnMobile()
             ->emptyStateHeading('Belum ada keluarga di RT ini')
             ->emptyStateDescription('Pilih Tambah keluarga untuk memulai.')
             ->emptyStateActions([
                 Action::make('tambahKeluargaEmpty')
+                    ->extraAttributes(['class' => 'rd-desktop-saja'])
                     ->label(fn (): string => 'Tambah keluarga di '.($this->nodeTerpilihRt()?->nama ?? 'RT ini'))
                     ->icon('heroicon-o-plus')
                     ->button()
@@ -219,7 +223,7 @@ class JelajahWilayah extends Page implements HasTable
     {
         return [
             Action::make('daftarArsipKk')
-                ->label('Daftar & Arsip KK')
+                ->label('Daftar KK')
                 ->icon('heroicon-o-archive-box')
                 ->color('gray')
                 ->outlined()
@@ -243,6 +247,7 @@ class JelajahWilayah extends Page implements HasTable
                 ->action(fn (array $data) => $this->cariPersis($data['nomor'])),
 
             Action::make('tambahKeluarga')
+                ->extraAttributes(['class' => 'rd-desktop-saja'])
                 ->label('Tambah keluarga')
                 ->icon('heroicon-o-plus')
                 ->color('primary')

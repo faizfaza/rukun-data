@@ -16,17 +16,14 @@
         <section class="rd-panel" x-data="{ openFilterModal: false, openJelajah: false }">
             <header class="flex flex-wrap items-start justify-between gap-3">
                 <div class="flex items-start gap-3">
-                    <span class="rd-panel-icon">
-                        <x-filament::icon icon="heroicon-o-funnel" class="h-4 w-4" />
-                    </span>
                     <div>
-                        <h2 class="text-[0.95rem] font-bold tracking-tight text-gray-950">Kelola & Filter Admin</h2>
+                        <h2 class="text-base font-bold tracking-tight text-gray-950">Cari admin</h2>
                         <p class="mt-0.5 text-xs text-gray-500">Cari akun, lalu batasi peran, status, atau wilayah penugasan.</p>
                     </div>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="rd-chip">{{ $scopeLabel }}</span>
+                    <span class="text-xs text-gray-500">{{ $scopeLabel }}</span>
 
                     <button
                         type="button"
@@ -67,12 +64,12 @@
                 <button
                     type="button"
                     @click="openFilterModal = true"
-                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border {{ $this->jumlahFilterAktif > 0 ? 'border-teal-300 bg-teal-50 text-teal-700' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50' }} text-xs font-semibold shadow-sm transition"
+                    class="rd-tombol-filter {{ $this->jumlahFilterAktif > 0 ? 'rd-aktif' : '' }}"
                 >
-                    <x-filament::icon icon="heroicon-m-funnel" class="h-4 w-4 {{ $this->jumlahFilterAktif > 0 ? 'text-teal-600' : 'text-gray-500' }}" />
+                    <x-filament::icon icon="heroicon-m-funnel" class="h-4 w-4 {{ $this->jumlahFilterAktif > 0 ? 'text-primary-600' : 'text-gray-500' }}" />
                     <span>Filter</span>
                     @if ($this->jumlahFilterAktif > 0)
-                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-teal-600 text-[10px] font-bold text-white shadow-sm">
+                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-primary-600 text-xs font-bold text-white shadow-sm">
                             {{ $this->jumlahFilterAktif }}
                         </span>
                     @endif
@@ -94,12 +91,12 @@
             <!-- Bubbles / Chips Filter yang Sedang Aktif -->
             @if ($this->jumlahFilterAktif > 0)
                 <div class="mt-3 flex flex-wrap items-center gap-1.5 pt-1">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 mr-1">Filter Aktif:</span>
+                    <span class="text-xs font-semibold text-gray-500 mr-1">Filter aktif:</span>
 
                     @if (filled($roleFilter))
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-200">
                             <span>Peran: <strong>{{ \App\Enums\Role::tryFrom($roleFilter)?->label() ?? $roleFilter }}</strong></span>
-                            <button type="button" wire:click="hapusFilterRole" class="text-teal-400 hover:text-teal-700">
+                            <button type="button" wire:click="hapusFilterRole" class="text-primary-400 hover:text-primary-700">
                                 <x-filament::icon icon="heroicon-m-x-mark" class="h-3.5 w-3.5" />
                             </button>
                         </span>
@@ -115,63 +112,63 @@
                     @endif
 
                     @if ($this->wilayah && $this->namaWilayahTerpilih && ! $this->hasGranularFilter())
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-200">
                             <span>Wilayah: <strong>{{ $this->namaWilayahTerpilih }}</strong></span>
-                            <button type="button" wire:click="hapusFilterWilayah" class="text-teal-400 hover:text-teal-700">
+                            <button type="button" wire:click="hapusFilterWilayah" class="text-primary-400 hover:text-primary-700">
                                 <x-filament::icon icon="heroicon-m-x-mark" class="h-3.5 w-3.5" />
                             </button>
                         </span>
                     @endif
 
                     @if ($filterProvinsi && $this->namaFilterProvinsi)
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-200">
                             <span>Provinsi: <strong>{{ $this->namaFilterProvinsi }}</strong></span>
-                            <button type="button" wire:click="hapusFilterProvinsi" class="text-teal-400 hover:text-teal-700">
+                            <button type="button" wire:click="hapusFilterProvinsi" class="text-primary-400 hover:text-primary-700">
                                 <x-filament::icon icon="heroicon-m-x-mark" class="h-3.5 w-3.5" />
                             </button>
                         </span>
                     @endif
 
                     @if ($filterKabkota && $this->namaKabkotaTerpilih)
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-200">
                             <span>Kab/Kota: <strong>{{ $this->namaKabkotaTerpilih }}</strong></span>
-                            <button type="button" wire:click="hapusFilterKabkota" class="text-teal-400 hover:text-teal-700">
+                            <button type="button" wire:click="hapusFilterKabkota" class="text-primary-400 hover:text-primary-700">
                                 <x-filament::icon icon="heroicon-m-x-mark" class="h-3.5 w-3.5" />
                             </button>
                         </span>
                     @endif
 
                     @if ($filterKecamatan && $this->namaKecamatanTerpilih)
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-200">
                             <span>Kecamatan: <strong>{{ $this->namaKecamatanTerpilih }}</strong></span>
-                            <button type="button" wire:click="hapusFilterKecamatan" class="text-teal-400 hover:text-teal-700">
+                            <button type="button" wire:click="hapusFilterKecamatan" class="text-primary-400 hover:text-primary-700">
                                 <x-filament::icon icon="heroicon-m-x-mark" class="h-3.5 w-3.5" />
                             </button>
                         </span>
                     @endif
 
                     @if ($filterDesa && $this->namaDesaTerpilih)
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-200">
                             <span>Desa: <strong>{{ $this->namaDesaTerpilih }}</strong></span>
-                            <button type="button" wire:click="hapusFilterDesa" class="text-teal-400 hover:text-teal-700">
+                            <button type="button" wire:click="hapusFilterDesa" class="text-primary-400 hover:text-primary-700">
                                 <x-filament::icon icon="heroicon-m-x-mark" class="h-3.5 w-3.5" />
                             </button>
                         </span>
                     @endif
 
                     @if ($filterRw && $this->namaRwTerpilih)
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-200">
                             <span>RW: <strong>{{ $this->namaRwTerpilih }}</strong></span>
-                            <button type="button" wire:click="hapusFilterRw" class="text-teal-400 hover:text-teal-700">
+                            <button type="button" wire:click="hapusFilterRw" class="text-primary-400 hover:text-primary-700">
                                 <x-filament::icon icon="heroicon-m-x-mark" class="h-3.5 w-3.5" />
                             </button>
                         </span>
                     @endif
 
                     @if ($filterRt && $this->namaRtTerpilih)
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-200">
                             <span>RT: <strong>{{ $this->namaRtTerpilih }}</strong></span>
-                            <button type="button" wire:click="hapusFilterRt" class="text-teal-400 hover:text-teal-700">
+                            <button type="button" wire:click="hapusFilterRt" class="text-primary-400 hover:text-primary-700">
                                 <x-filament::icon icon="heroicon-m-x-mark" class="h-3.5 w-3.5" />
                             </button>
                         </span>
@@ -233,7 +230,7 @@
                         x-transition:leave="ease-in duration-150"
                         x-transition:leave-start="opacity-100"
                         x-transition:leave-end="opacity-0"
-                        class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm transition-opacity"
+                        class="fixed inset-0 bg-gray-900/60 transition-opacity"
                         @click="openFilterModal = false"
                     ></div>
 
@@ -253,9 +250,6 @@
                             <!-- Modal Header -->
                             <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4 bg-white shrink-0">
                                 <div class="flex items-center gap-3">
-                                    <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
-                                        <x-filament::icon icon="heroicon-o-funnel" class="h-5 w-5" />
-                                    </div>
                                     <div>
                                         <h3 class="text-base font-bold text-gray-950" id="modal-filter-admin-title">Filter Admin</h3>
                                         <p class="text-xs text-gray-500">Tentukan kriteria peran, status, dan wilayah penugasan admin.</p>
@@ -309,20 +303,17 @@
                                 </div>
 
                                 <!-- Hierarki Wilayah Penugasan -->
-                                <div class="rounded-xl border border-teal-100 bg-teal-50/40 p-4">
+                                <div class="rounded-xl border border-primary-100 bg-primary-50/40 p-4">
                                     <div class="flex items-center justify-between gap-2 mb-2">
                                         <div class="flex items-center gap-2">
-                                            <span class="flex h-5 w-5 items-center justify-center rounded-full bg-teal-600 text-[10px] font-bold text-white">
-                                                <x-filament::icon icon="heroicon-m-map-pin" class="h-3 w-3" />
-                                            </span>
-                                            <span class="text-xs font-bold text-gray-900 uppercase tracking-wider">Wilayah Penugasan & RT / RW</span>
+                                            <span class="text-xs font-bold text-gray-900">Wilayah Penugasan dan RT / RW</span>
                                         </div>
 
                                         @if ($this->hasGranularFilter())
                                             <button
                                                 type="button"
                                                 wire:click="resetGranularFilters"
-                                                class="text-xs font-semibold text-teal-700 hover:text-teal-900 hover:underline"
+                                                class="text-xs font-semibold text-primary-700 hover:text-primary-900 hover:underline"
                                             >
                                                 Kosongkan Wilayah
                                             </button>
@@ -330,19 +321,19 @@
                                             <button
                                                 type="button"
                                                 wire:click="pilih(0)"
-                                                class="text-xs font-semibold text-teal-700 hover:text-teal-900 hover:underline"
+                                                class="text-xs font-semibold text-primary-700 hover:text-primary-900 hover:underline"
                                             >
                                                 Semua Wilayah
                                             </button>
                                         @endif
                                     </div>
-                                    <p class="text-[11px] text-gray-500 mb-3">
+                                    <p class="text-xs text-gray-500 mb-3">
                                         Ketik nama/nomor wilayah penugasan admin. Tidak wajib berurutan (misal: cukup ketik RW untuk melihat seluruh admin RW 01 di semua daerah).
                                     </p>
 
                                     <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                                         <label class="block space-y-1">
-                                            <span class="text-[11px] font-semibold text-gray-700">Provinsi</span>
+                                            <span class="text-xs font-semibold text-gray-700">Provinsi</span>
                                             <input
                                                 type="text"
                                                 list="list-opsi-admin-provinsi"
@@ -358,7 +349,7 @@
                                         </label>
 
                                         <label class="block space-y-1">
-                                            <span class="text-[11px] font-semibold text-gray-700">Kabupaten / Kota</span>
+                                            <span class="text-xs font-semibold text-gray-700">Kabupaten / Kota</span>
                                             <input
                                                 type="text"
                                                 list="list-opsi-admin-kabkota"
@@ -374,7 +365,7 @@
                                         </label>
 
                                         <label class="block space-y-1">
-                                            <span class="text-[11px] font-semibold text-gray-700">Kecamatan</span>
+                                            <span class="text-xs font-semibold text-gray-700">Kecamatan</span>
                                             <input
                                                 type="text"
                                                 list="list-opsi-admin-kecamatan"
@@ -390,7 +381,7 @@
                                         </label>
 
                                         <label class="block space-y-1">
-                                            <span class="text-[11px] font-semibold text-gray-700">Desa / Kelurahan / Dusun</span>
+                                            <span class="text-xs font-semibold text-gray-700">Desa / Kelurahan / Dusun</span>
                                             <input
                                                 type="text"
                                                 list="list-opsi-admin-desa"
@@ -406,7 +397,7 @@
                                         </label>
 
                                         <label class="block space-y-1">
-                                            <span class="text-[11px] font-semibold text-gray-700">RW</span>
+                                            <span class="text-xs font-semibold text-gray-700">RW</span>
                                             <input
                                                 type="text"
                                                 list="list-opsi-admin-rw"
@@ -422,7 +413,7 @@
                                         </label>
 
                                         <label class="block space-y-1">
-                                            <span class="text-[11px] font-semibold text-gray-700">RT</span>
+                                            <span class="text-xs font-semibold text-gray-700">RT</span>
                                             <input
                                                 type="text"
                                                 list="list-opsi-admin-rt"
@@ -453,7 +444,7 @@
                                 <button
                                     type="button"
                                     @click="openFilterModal = false"
-                                    class="fi-btn fi-btn-size-sm inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-teal-600 text-white hover:bg-teal-700 shadow-sm transition"
+                                    class="fi-btn fi-btn-size-sm inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-primary-600 text-white hover:bg-primary-700 shadow-sm transition"
                                 >
                                     <x-filament::icon icon="heroicon-m-check" class="h-4 w-4" />
                                     <span>Terapkan Filter</span>
@@ -483,7 +474,7 @@
                         type="button"
                         wire:click="pilih(0)"
                         wire:key="wilayah-akar"
-                        class="rd-chip {{ $node === null ? 'rd-chip-active' : '' }}"
+                        class="rd-remah {{ $node === null ? 'rd-remah-aktif' : '' }}"
                     >
                         <x-filament::icon icon="heroicon-m-globe-alt" class="h-3.5 w-3.5" />
                         <span>Semua wilayah</span>
@@ -497,7 +488,7 @@
                                 type="button"
                                 wire:click="pilih({{ $ancestor->id }})"
                                 wire:key="wilayah-{{ $ancestor->id }}"
-                                class="rd-chip {{ $ancestor->id === $node->id ? 'rd-chip-active' : '' }}"
+                                class="rd-remah {{ $ancestor->id === $node->id ? 'rd-remah-aktif' : '' }}"
                             >
                                 {{ $ancestor->nama }}
                             </button>
@@ -563,7 +554,7 @@
                                         'fi-color-gray' => $detail['status'] === 'inactive',
                                     ])>{{ $detail['status_label'] }}</span>
                                 </span>
-                                <span class="mt-0.5 block text-xs font-medium uppercase tracking-wider text-gray-500">{{ \App\Models\Wilayah::labelLevel($child->level) }}</span>
+                                <span class="mt-0.5 block text-xs font-medium text-gray-500">{{ \App\Models\Wilayah::labelLevel($child->level) }}</span>
                             </span>
                             <x-filament::icon icon="heroicon-m-chevron-right" class="h-4 w-4 shrink-0 text-gray-300 transition group-hover:translate-x-0.5 group-hover:text-gray-500" />
                         </button>
@@ -577,7 +568,7 @@
                 <footer class="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-3">
                     <span class="text-xs text-gray-500">
                         @if ($totalWilayah > 0)
-                            Menampilkan {{ $awal }}–{{ $akhir }} dari {{ number_format($totalWilayah, 0, ',', '.') }} wilayah · Halaman {{ $halamanWilayah }} / {{ $totalHalaman }}
+                            Menampilkan {{ $awal }} sampai {{ $akhir }} dari {{ number_format($totalWilayah, 0, ',', '.') }} wilayah · Halaman {{ $halamanWilayah }} / {{ $totalHalaman }}
                         @else
                             Tidak ada wilayah pada cakupan ini.
                         @endif

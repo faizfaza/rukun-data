@@ -45,11 +45,11 @@
             border: none;
         }
         .btn-primary {
-            background-color: #0f766e;
+            background-color: #0b4a7d;
             color: #fff;
         }
         .btn-primary:hover {
-            background-color: #115e59;
+            background-color: #093c66;
         }
         .btn-secondary {
             background-color: #e5e7eb;
@@ -107,7 +107,7 @@
             font-weight: bold;
             text-transform: uppercase;
             margin: 16px 0 8px 0;
-            border-left: 4px solid #0f766e;
+            border-left: 4px solid #0b4a7d;
             padding-left: 8px;
         }
         table {
@@ -173,7 +173,7 @@
 
     <div class="action-bar">
         <a href="javascript:history.back()" class="btn btn-secondary">← Kembali</a>
-        <button onclick="window.print()" class="btn btn-primary">🖨️ Cetak / Print Dokumen</button>
+        <button onclick="window.print()" class="btn btn-primary">Cetak / Print Dokumen</button>
     </div>
 
     <div class="container">
@@ -188,7 +188,7 @@
                 <div class="meta-row">
                     <span class="meta-label">Nama Kepala Keluarga</span>
                     <span class="meta-colon">:</span>
-                    <span class="meta-value">{{ $keluarga->kepala?->nama_lengkap ?? '—' }}</span>
+                    <span class="meta-value">{{ $keluarga->kepala?->nama_lengkap ?? '' }}</span>
                 </div>
                 <div class="meta-row">
                     <span class="meta-label">Alamat Domisili</span>
@@ -203,7 +203,7 @@
                 <div class="meta-row">
                     <span class="meta-label">RT / Wilayah</span>
                     <span class="meta-colon">:</span>
-                    <span class="meta-value">{{ $keluarga->wilayah?->nama ?? '—' }}</span>
+                    <span class="meta-value">{{ $keluarga->wilayah?->nama ?? '' }}</span>
                 </div>
             </div>
             <div>
@@ -261,10 +261,10 @@
                         <td class="text-center">{{ $a->nik }}</td>
                         <td class="text-center">{{ $a->jenis_kelamin }}</td>
                         <td>{{ $a->tempat_lahir }}, {{ $a->tanggal_lahir?->translatedFormat('d-m-Y') }}</td>
-                        <td>{{ $a->agama?->nama ?? '—' }}</td>
-                        <td>{{ $a->pendidikan?->nama ?? '—' }}</td>
-                        <td>{{ $a->pekerjaan?->nama ?? '—' }}</td>
-                        <td>{{ $a->hubungan?->nama ?? '—' }}</td>
+                        <td>{{ $a->agama?->nama ?? '' }}</td>
+                        <td>{{ $a->pendidikan?->nama ?? '' }}</td>
+                        <td>{{ $a->pekerjaan?->nama ?? '' }}</td>
+                        <td>{{ $a->hubungan?->nama ?? '' }}</td>
                         <td>{{ ucwords(str_replace('_', ' ', $a->status_kawin)) }}</td>
                         <td class="text-center">
                             @if($a->status_kependudukan === 'pindah')
@@ -299,7 +299,7 @@
                         <tr>
                             <td class="text-center">{{ $idx + 1 }}</td>
                             <td><strong>{{ $ast->jenis_aset }}</strong></td>
-                            <td>{{ $ast->keterangan ?? '—' }}</td>
+                            <td>{{ $ast->keterangan ?? '' }}</td>
                         </tr>
                     @endforeach
                 </tbody>

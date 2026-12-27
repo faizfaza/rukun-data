@@ -306,6 +306,11 @@ class ValidasiDanDesaTest extends TestCase
         $desaSegar = $w['desa']->fresh();
         $this->assertSame('Desa Maju Jaya', $desaSegar->pengaturanDesa('nama_tampilan'));
         $this->assertSame('emerald', $desaSegar->pengaturanDesa('warna_tema'));
+        $this->assertSame('navy', Wilayah::DEFAULT_PENGATURAN_DESA['warna_tema']);
+        $this->assertSame('#0b4a7d', Wilayah::ronaTema('tidak-dikenal')[600]);
+        foreach (Wilayah::PALET_WARNA_DESA as $kunci => $palet) {
+            $this->assertSame($palet['hex'], Wilayah::ronaTema($kunci)[600]);
+        }
         $this->assertSame('Bpk. Sutiyo Wibowo', $desaSegar->pengaturanDesa('nama_kepala_desa'));
         $this->assertTrue((bool) $desaSegar->pengaturanDesa('rw_lihat_penuh'));
 

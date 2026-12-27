@@ -27,10 +27,10 @@ class EditWilayah extends EditRecord
                     if ($this->record->is_active) {
                         $turunan = $this->record->descendants()->count();
                         if ($turunan > 0) {
-                            return "Menonaktifkan {$this->record->nama} ({$levelLabel}) akan menyebabkan wilayah ini beserta seluruh {$turunan} sub-wilayah di bawahnya (termasuk RT dan RW di dalamnya) menjadi DOWN / tidak operasional.";
+                            return "Menonaktifkan {$this->record->nama} ({$levelLabel}) akan menyebabkan wilayah ini beserta seluruh {$turunan} sub-wilayah di bawahnya (termasuk RT dan RW di dalamnya) menjadi nonaktif.";
                         }
 
-                        return "Menonaktifkan {$this->record->nama} ({$levelLabel}) hanya akan menyebabkan {$levelLabel} ini saja yang DOWN / tidak operasional.";
+                        return "Menonaktifkan {$this->record->nama} ({$levelLabel}) hanya akan menyebabkan {$levelLabel} ini saja yang nonaktif.";
                     }
 
                     return "Mengaktifkan {$this->record->nama} ({$levelLabel}). Seluruh sub-wilayah di bawahnya yang aktif akan kembali operasional.";

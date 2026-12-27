@@ -48,10 +48,10 @@ final class Profil
                 }
                 $fields[] = $field->label(self::FIELDS[$key])->nullable();
             }
-            $sections[] = Section::make($title)
-                ->description(fn (Get $get): string => $title === 'Pencatatan perkawinan' && ! AturanKeluarga::pernahKawin($get('status_kawin'))
+            $sections[] = Section::make($title.' (opsional)')
+                ->description(fn (Get $get): ?string => $title === 'Pencatatan perkawinan' && ! AturanKeluarga::pernahKawin($get('status_kawin'))
                     ? 'Terkunci. Bisa diisi setelah Status kawin dipilih selain Belum kawin.'
-                    : 'Data tambahan (opsional) — klik untuk membuka atau menutup.')
+                    : null)
                 ->schema($fields)
                 ->columns(2)
                 ->collapsible()
@@ -69,7 +69,7 @@ final class Profil
         return [
             Section::make('Profil tambahan')
                 ->schema(array_map(
-                    fn ($key) => TextEntry::make('profil.'.$key)->label(self::FIELDS[$key])->placeholder('—'),
+                    fn ($key) => TextEntry::make('profil.'.$key)->label(self::FIELDS[$key])->placeholder('Belum diisi'),
                     array_keys(self::FIELDS),
                 ))
                 ->columns(3)

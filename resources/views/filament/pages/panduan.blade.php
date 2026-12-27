@@ -21,7 +21,7 @@
                 </div>
 
                 @if ($langkah === 1 || $langkah === 2)
-                    <div class="space-y-4 rounded-xl border border-[#cbe1fa] bg-[#f0f7ff] p-4 text-sm">
+                    <div class="space-y-4 rounded-xl border border-primary-200 bg-[#f0f7ff] p-4 text-sm">
                         <p class="font-semibold text-[#0f2643]">Latihan dengan data fiktif</p>
                         @if ($langkah === 1)
                             <div x-show="!contoh">
@@ -69,7 +69,7 @@
                                 </x-filament::button>
                             </form>
                         @endif
-                        <p class="font-medium text-[#0b4a7d]" role="status"
+                        <p class="font-medium text-primary-600" role="status"
                             x-text="hasil ? @js($langkah === 1 ? 'Keluarga Ari Contoh ditemukan di RT 01.' : 'Latihan selesai. Data contoh tidak disimpan.') : ''"></p>
                     </div>
                 @endif
@@ -82,7 +82,7 @@
                             </x-filament::button>
                         @endif
                         @if ($sudahSelesai)
-                            <x-filament::link :href="\Filament\Pages\Dashboard::getUrl()" class="!text-[#0b4a7d] hover:!text-[#093c66] font-semibold">Keluar dari panduan</x-filament::link>
+                            <x-filament::link :href="\Filament\Pages\Dashboard::getUrl()" class="!text-primary-600 hover:!text-primary-700 font-semibold">Keluar dari panduan</x-filament::link>
                         @endif
                     </div>
                     <x-filament::button type="button" wire:click="lanjut" wire:loading.attr="disabled">

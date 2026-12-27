@@ -59,7 +59,7 @@
             <button
                 type="button"
                 @click="selectedDesaId = {{ $hanyaDesaId !== null ? $hanyaDesaId : 'null' }}; selectedKk = null"
-                class="text-teal-700 hover:underline font-bold cursor-pointer"
+                class="text-primary-700 hover:underline font-bold cursor-pointer"
             >
                 {{ $record->kode_snapshot }} ({{ $record->created_at?->format('d M Y H:i') }})
             </button>
@@ -70,7 +70,7 @@
                     <button
                         type="button"
                         @click="selectedKk = null"
-                        class="text-teal-700 hover:underline font-bold cursor-pointer"
+                        class="text-primary-700 hover:underline font-bold cursor-pointer"
                         x-text="'Desa ' + selectedDesaNama"
                     ></button>
                 </span>
@@ -100,7 +100,7 @@
                     type="search"
                     x-model="cariDesa"
                     placeholder="Cari nama desa..."
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 focus:border-teal-600 focus:outline-none"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 focus:border-primary-600 focus:outline-none"
                 />
             </div>
         </div>
@@ -139,7 +139,7 @@
                                 <button
                                     type="button"
                                     @click="selectedDesaId = {{ $dItem['id_desa'] }}; selectedDesaNama = '{{ addslashes($dItem['nama_desa']) }}'; selectedKk = null"
-                                    class="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-50 hover:border-teal-300 transition cursor-pointer"
+                                    class="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-primary-800 hover:bg-primary-50 hover:border-primary-300 transition cursor-pointer"
                                 >
                                     Buka Data Desa →
                                 </button>
@@ -174,7 +174,7 @@
                     type="search"
                     x-model="cariKk"
                     placeholder="Cari Kepala KK, nama warga, RT..."
-                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 focus:border-teal-600 focus:outline-none"
+                    class="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 focus:border-primary-600 focus:outline-none"
                 />
             </div>
         </div>
@@ -220,7 +220,7 @@
                                 {{ count($kk['anggota'] ?? []) }} jiwa
                             </td>
                             <td class="py-3 px-4 text-gray-700">
-                                <span class="font-semibold text-teal-800">{{ $kk['kategori_ekonomi'] ?? '—' }}</span>
+                                <span class="font-semibold text-primary-800">{{ $kk['kategori_ekonomi'] ?? '—' }}</span>
                                 @if(!empty($kk['aset']))
                                     <span class="text-gray-400">·</span>
                                     <span class="text-gray-600">{{ implode(', ', $kk['aset']) }}</span>
@@ -230,7 +230,7 @@
                                 <button
                                     type="button"
                                     @click="selectedKk = {{ $idx }}"
-                                    class="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-50 hover:border-teal-300 transition cursor-pointer"
+                                    class="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-semibold text-primary-800 hover:bg-primary-50 hover:border-primary-300 transition cursor-pointer"
                                 >
                                     Lihat Rincian KK →
                                 </button>

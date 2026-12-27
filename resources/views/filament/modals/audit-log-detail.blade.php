@@ -25,7 +25,7 @@
         'updated' => 'bg-sky-600',
         'deleted' => 'bg-rose-600',
         'restored' => 'bg-amber-600',
-        default => 'bg-teal-600',
+        default => 'bg-primary-600',
     };
 @endphp
 
@@ -60,14 +60,14 @@
     </div>
 
     {{-- Rincian Aktivitas (Clean Text Card) --}}
-    <div class="rounded-lg border border-gray-200 border-l-4 border-l-teal-600 bg-white p-4">
+    <div class="rounded-lg border border-gray-200 border-l-4 border-l-primary-600 bg-white p-4">
         <div class="flex items-center justify-between gap-2 mb-2">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-teal-900">Rincian Aktivitas</h4>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-primary-900">Rincian Aktivitas</h4>
             @if ($adaArsipSebelum)
                 <button
                     type="button"
                     @click="tabArsip = 'sebelum'; $nextTick(() => $refs.kotakArsip?.scrollIntoView({ behavior: 'smooth', block: 'start' }))"
-                    class="text-xs font-semibold text-teal-700 hover:text-teal-900 hover:underline"
+                    class="text-xs font-semibold text-primary-700 hover:text-primary-900 hover:underline"
                 >
                     Lihat Arsip Versi Sebelum Diubah →
                 </button>
@@ -101,7 +101,7 @@
                             <tr class="hover:bg-gray-50/50">
                                 <td class="py-2.5 px-4 font-medium text-gray-900">{{ $item['label'] }}</td>
                                 <td class="py-2.5 px-4 text-gray-500 font-mono text-xs">{{ $item['sebelum'] }}</td>
-                                <td class="py-2.5 px-4 font-semibold text-teal-800 font-mono text-xs">{{ $item['sesudah'] }}</td>
+                                <td class="py-2.5 px-4 font-semibold text-primary-800 font-mono text-xs">{{ $item['sesudah'] }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -166,14 +166,14 @@
                     <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2 text-xs">
                         @foreach ($sesudah as $k => $v)
                             @php $berubah = in_array($k, $labelBerubah, true); @endphp
-                            <div class="flex justify-between items-baseline py-1 border-b border-gray-100 {{ $berubah ? 'bg-teal-50/70 px-2 rounded -mx-2' : '' }}">
+                            <div class="flex justify-between items-baseline py-1 border-b border-gray-100 {{ $berubah ? 'bg-primary-50/70 px-2 rounded -mx-2' : '' }}">
                                 <dt class="text-gray-500 font-medium">
                                     {{ $k }}
                                     @if ($berubah)
-                                        <span class="text-[10px] font-bold text-teal-700">(Diubah)</span>
+                                        <span class="text-[10px] font-bold text-primary-700">(Diubah)</span>
                                     @endif
                                 </dt>
-                                <dd class="font-semibold {{ $berubah ? 'text-teal-900' : 'text-gray-900' }} text-right">{{ $v }}</dd>
+                                <dd class="font-semibold {{ $berubah ? 'text-primary-900' : 'text-gray-900' }} text-right">{{ $v }}</dd>
                             </div>
                         @endforeach
                     </dl>

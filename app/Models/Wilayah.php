@@ -23,14 +23,25 @@ class Wilayah extends Model
 
     protected $fillable = ['kode', 'nama', 'level', 'tipe', 'parent_id', 'is_active', 'sumber', 'kode_sumber', 'versi_sumber', 'pengaturan'];
 
+    public const WARNA_TEMA_BAWAAN = 'navy';
+
     /**
      * Pilihan palet warna tema kustomisasi per Desa.
      *
      * @var array<string, array{label: string, desc: string, hex: string, shades: array<int, string>}>
      */
     public const PALET_WARNA_DESA = [
+        'navy' => [
+            'label' => 'Navy RUKUNDATA (Bawaan)',
+            'desc' => 'Biru tua resmi RUKUNDATA, tegas & mudah dibaca',
+            'hex' => '#0b4a7d',
+            'shades' => [
+                50 => '#ebf4ff', 100 => '#dbeafe', 200 => '#cbe1fa', 300 => '#93c5fd', 400 => '#3b82f6',
+                500 => '#135c99', 600 => '#0b4a7d', 700 => '#093c66', 800 => '#073257', 900 => '#0c2742', 950 => '#071a2e',
+            ],
+        ],
         'teal' => [
-            'label' => 'Civic Teal (Bawaan)',
+            'label' => 'Civic Teal',
             'desc' => 'Hijau kebiruan tenang & modern khas Rukun Data',
             'hex' => '#0f766e',
             'shades' => [
@@ -93,7 +104,7 @@ class Wilayah extends Model
     public const DEFAULT_PENGATURAN_DESA = [
         'nama_tampilan' => '',
         'slogan' => 'Sistem Informasi Kependudukan Desa',
-        'warna_tema' => 'teal',
+        'warna_tema' => self::WARNA_TEMA_BAWAAN,
         'nama_kepala_desa' => '',
         'nip_kepala_desa' => '',
         'alamat_kantor' => '',
@@ -103,6 +114,25 @@ class Wilayah extends Model
         'arsip_otomatis_aktif' => true,
         'interval_arsip_jam' => 36,
     ];
+
+    /**
+     * Rona untuk token primary. Rona 600 disamakan dengan `hex` (warna yang
+     * dilihat admin saat memilih) agar teks putih di atasnya tetap terbaca.
+     *
+     * @return array<int, string>
+     */
+    public static function ronaTema(string $warna): array
+    {
+        $palet = self::PALET_WARNA_DESA[$warna] ?? self::PALET_WARNA_DESA[self::WARNA_TEMA_BAWAAN];
+        $rona = $palet['shades'];
+
+        if ($rona[600] !== $palet['hex']) {
+            $rona[600] = $palet['hex'];
+            $rona[700] = $rona[800];
+        }
+
+        return $rona;
+    }
 
     protected function casts(): array
     {

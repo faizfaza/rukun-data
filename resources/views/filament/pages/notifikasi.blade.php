@@ -18,13 +18,13 @@
         {{-- Banner Biru Tua RUKUNDATA & Aksi Cepat --}}
         <div
             class="rounded-2xl px-6 py-5 text-white shadow-[0_8px_24px_-10px_rgba(11,74,125,0.45)] flex flex-col md:flex-row md:items-center md:justify-between gap-4"
-            style="background: linear-gradient(135deg, #0b4a7d 0%, #073257 100%);"
+            style="background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-800) 100%);"
         >
             <div class="min-w-0">
                 <div class="text-base font-bold text-white">
                     Pantau Hasil Verifikasi, Antrean Persetujuan, &amp; Perubahan Data KK
                 </div>
-                <div class="text-xs sm:text-sm text-[#dbeafe] mt-1">
+                <div class="text-xs sm:text-sm text-primary-100 mt-1">
                     @if($unreadHasilCount > 0)
                         <span class="font-semibold text-white">{{ $unreadHasilCount }} notifikasi hasil verifikasi belum dibaca</span> ·
                     @endif
@@ -46,7 +46,7 @@
                 <a
                     href="{{ $urlValidasi }}"
                     wire:navigate
-                    class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-white px-4 text-xs font-semibold text-[#0b4a7d] shadow-md hover:bg-[#ebf4ff] transition whitespace-nowrap"
+                    class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-white px-4 text-xs font-semibold text-primary-600 shadow-md hover:bg-primary-50 transition whitespace-nowrap"
                 >
                     <span>Halaman Validasi &amp; Persetujuan</span>
                     <span>&rarr;</span>
@@ -60,11 +60,11 @@
                 <button
                     type="button"
                     wire:click="setTab('hasil')"
-                    class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition cursor-pointer {{ $this->tab === 'hasil' ? 'bg-[#0b4a7d] text-white shadow-md' : 'bg-white text-[#0f2643] border border-[#b4c7dc] shadow-sm hover:bg-[#f0f7ff] hover:text-[#0b4a7d]' }}"
+                    class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition cursor-pointer {{ $this->tab === 'hasil' ? 'bg-primary-600 text-white shadow-md' : 'bg-white text-[#0f2643] border border-[#b4c7dc] shadow-sm hover:bg-[#f0f7ff] hover:text-primary-600' }}"
                 >
                     <span>Hasil &amp; Status Verifikasi</span>
                     @if($unreadHasilCount > 0)
-                        <span class="inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold {{ $this->tab === 'hasil' ? 'bg-white/20 text-white' : 'bg-[#0b4a7d] text-white' }}">
+                        <span class="inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold {{ $this->tab === 'hasil' ? 'bg-white/20 text-white' : 'bg-primary-600 text-white' }}">
                             {{ $unreadHasilCount }} baru
                         </span>
                     @endif
@@ -73,10 +73,10 @@
                 <button
                     type="button"
                     wire:click="setTab('antrean')"
-                    class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition cursor-pointer {{ $this->tab === 'antrean' ? 'bg-[#0b4a7d] text-white shadow-md' : 'bg-white text-[#0f2643] border border-[#b4c7dc] shadow-sm hover:bg-[#f0f7ff] hover:text-[#0b4a7d]' }}"
+                    class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition cursor-pointer {{ $this->tab === 'antrean' ? 'bg-primary-600 text-white shadow-md' : 'bg-white text-[#0f2643] border border-[#b4c7dc] shadow-sm hover:bg-[#f0f7ff] hover:text-primary-600' }}"
                 >
                     <span>Antrean Approval</span>
-                    <span class="inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold {{ $this->tab === 'antrean' ? 'bg-white/20 text-white' : 'bg-[#ebf4ff] text-[#0b4a7d]' }}">
+                    <span class="inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold {{ $this->tab === 'antrean' ? 'bg-white/20 text-white' : 'bg-primary-50 text-primary-600' }}">
                         {{ $pendingAntreanCount }}
                     </span>
                 </button>
@@ -84,10 +84,10 @@
                 <button
                     type="button"
                     wire:click="setTab('log_kk')"
-                    class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition cursor-pointer {{ $this->tab === 'log_kk' ? 'bg-[#0b4a7d] text-white shadow-md' : 'bg-white text-[#0f2643] border border-[#b4c7dc] shadow-sm hover:bg-[#f0f7ff] hover:text-[#0b4a7d]' }}"
+                    class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition cursor-pointer {{ $this->tab === 'log_kk' ? 'bg-primary-600 text-white shadow-md' : 'bg-white text-[#0f2643] border border-[#b4c7dc] shadow-sm hover:bg-[#f0f7ff] hover:text-primary-600' }}"
                 >
                     <span>Perubahan Data KK</span>
-                    <span class="inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold {{ $this->tab === 'log_kk' ? 'bg-white/20 text-white' : 'bg-[#ebf4ff] text-[#0b4a7d]' }}">
+                    <span class="inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold {{ $this->tab === 'log_kk' ? 'bg-white/20 text-white' : 'bg-primary-50 text-primary-600' }}">
                         {{ $logPerubahanKkCount }}
                     </span>
                 </button>
@@ -100,9 +100,9 @@
                         @php
                             $isUnread = ! $notif->sudahDibaca();
                             $badgeClass = match ($notif->jenis) {
-                                \App\Models\NotifikasiValidasi::JENIS_DISETUJUI_DESA => 'bg-[#ebf4ff] text-[#0b4a7d] border-[#cbe1fa]',
+                                \App\Models\NotifikasiValidasi::JENIS_DISETUJUI_DESA => 'bg-primary-50 text-primary-600 border-primary-200',
                                 \App\Models\NotifikasiValidasi::JENIS_DISETUJUI_RW => 'bg-sky-50 text-sky-800 border-sky-200',
-                                \App\Models\NotifikasiValidasi::JENIS_SIAP_DISAHKAN_DESA => 'bg-[#f0f7ff] text-[#0b4a7d] border-[#93c5fd]',
+                                \App\Models\NotifikasiValidasi::JENIS_SIAP_DISAHKAN_DESA => 'bg-[#f0f7ff] text-primary-600 border-primary-300',
                                 \App\Models\NotifikasiValidasi::JENIS_DITOLAK_RW,
                                 \App\Models\NotifikasiValidasi::JENIS_DITOLAK_DESA => 'bg-rose-50 text-rose-800 border-rose-200',
                                 default => 'bg-slate-100 text-slate-700 border-slate-200',
@@ -115,13 +115,13 @@
                             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                                 <div class="flex flex-wrap items-center gap-2">
                                     @if($isUnread)
-                                        <span class="h-2.5 w-2.5 rounded-full bg-[#0b4a7d] shrink-0" title="Belum dibaca"></span>
+                                        <span class="h-2.5 w-2.5 rounded-full bg-primary-600 shrink-0" title="Belum dibaca"></span>
                                     @endif
                                     <span class="inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold {{ $badgeClass }}">
                                         {{ $notif->judul }}
                                     </span>
                                     @if($isUnread)
-                                        <span class="text-[11px] font-semibold text-[#0b4a7d]">· Baru</span>
+                                        <span class="text-[11px] font-semibold text-primary-600">· Baru</span>
                                     @endif
                                 </div>
                                 <span class="text-xs text-[#64748b] shrink-0">
@@ -134,7 +134,7 @@
                             </p>
 
                             <div class="mt-2.5 flex items-center justify-end">
-                                <span class="text-xs font-semibold text-[#0b4a7d]">Lihat Rincian &amp; Status →</span>
+                                <span class="text-xs font-semibold text-primary-600">Lihat Rincian &amp; Status →</span>
                             </div>
                         </a>
                     @empty
@@ -202,7 +202,7 @@
                                 <a
                                     href="{{ $urlValidasi }}"
                                     wire:navigate
-                                    class="text-xs font-semibold text-[#0b4a7d] hover:text-[#093c66]"
+                                    class="text-xs font-semibold text-primary-600 hover:text-primary-700"
                                 >
                                     Proses di Halaman Validasi →
                                 </a>

@@ -23,11 +23,11 @@
 @endphp
 
 @if($user)
-    <div class="mx-3 mt-1 mb-3 rounded-xl border border-[#cbe1fa] bg-gradient-to-br from-[#f4f9ff] to-[#ffffff] p-3.5 shadow-[0_2px_8px_rgba(11,74,125,0.06)]">
+    <div class="mx-3 mt-1 mb-3 rounded-xl border border-primary-200 bg-gradient-to-br from-[#f4f9ff] to-[#ffffff] p-3.5 shadow-[0_2px_8px_rgba(11,74,125,0.06)]">
         <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
-                <span class="inline-block h-2 w-2 shrink-0 rounded-full bg-[#0b4a7d]"></span>
-                <span class="text-[10px] font-bold uppercase tracking-wider text-[#0b4a7d]">
+                <span class="inline-block h-2 w-2 shrink-0 rounded-full bg-primary-600"></span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-primary-600">
                     {{ $user->isSuperadmin() || $user->isAdmin() ? 'Desa Aktif' : 'Wilayah Desa' }}
                 </span>
             </div>
@@ -37,7 +37,7 @@
                     href="{{ $urlPengaturan }}"
                     wire:navigate
                     title="Pengaturan & Kustomisasi Desa"
-                    class="shrink-0 inline-flex items-center gap-1 rounded-md border border-[#cbe1fa] bg-[#ebf4ff] px-2 py-0.5 text-[10px] font-semibold text-[#0b4a7d] hover:bg-[#0b4a7d] hover:text-white transition"
+                    class="shrink-0 inline-flex items-center gap-1 rounded-md border border-primary-200 bg-primary-50 px-2 py-0.5 text-[10px] font-semibold text-primary-600 hover:bg-primary-600 hover:text-white transition"
                 >
                     <span>Atur</span>
                 </a>

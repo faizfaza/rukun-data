@@ -82,7 +82,7 @@ class PengaturanDesa extends Page implements HasForms
             'desa_id' => $desa?->id,
             'nama_tampilan' => $pengaturan['nama_tampilan'] ?: ($desa?->nama ?? ''),
             'slogan' => $pengaturan['slogan'] ?? 'Sistem Informasi Kependudukan Desa',
-            'warna_tema' => $pengaturan['warna_tema'] ?? 'teal',
+            'warna_tema' => $pengaturan['warna_tema'] ?? Wilayah::WARNA_TEMA_BAWAAN,
             'nama_kepala_desa' => $pengaturan['nama_kepala_desa'] ?? '',
             'nip_kepala_desa' => $pengaturan['nip_kepala_desa'] ?? '',
             'alamat_kantor' => $pengaturan['alamat_kantor'] ?? '',
@@ -221,7 +221,7 @@ class PengaturanDesa extends Page implements HasForms
                             ->label('Palet Warna Tema Desa')
                             ->options($warnaOptions)
                             ->descriptions($warnaDescriptions)
-                            ->default('teal')
+                            ->default(Wilayah::WARNA_TEMA_BAWAAN)
                             ->required()
                             ->columns(2),
                     ]),
@@ -282,9 +282,9 @@ class PengaturanDesa extends Page implements HasForms
         }
 
         $formState = $this->form->getState();
-        $warna = (string) ($formState['warna_tema'] ?? 'teal');
+        $warna = (string) ($formState['warna_tema'] ?? Wilayah::WARNA_TEMA_BAWAAN);
         if (! array_key_exists($warna, Wilayah::PALET_WARNA_DESA)) {
-            $warna = 'teal';
+            $warna = Wilayah::WARNA_TEMA_BAWAAN;
         }
 
         $pengaturanBaru = array_merge($desa->pengaturanDesa(), [

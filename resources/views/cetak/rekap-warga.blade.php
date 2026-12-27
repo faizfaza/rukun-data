@@ -44,8 +44,8 @@
             cursor: pointer;
             border: none;
         }
-        .btn-primary { background-color: #0f766e; color: #fff; }
-        .btn-primary:hover { background-color: #115e59; }
+        .btn-primary { background-color: #0b4a7d; color: #fff; }
+        .btn-primary:hover { background-color: #093c66; }
         .btn-secondary { background-color: #e5e7eb; color: #374151; }
         .btn-secondary:hover { background-color: #d1d5db; }
         .header {
@@ -84,7 +84,7 @@
         .stat-card .num {
             font-size: 20px;
             font-weight: bold;
-            color: #0f766e;
+            color: #0b4a7d;
         }
         .stat-card .lbl {
             font-size: 11px;

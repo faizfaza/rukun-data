@@ -196,10 +196,12 @@ class JelajahWilayah extends Page implements HasTable
             ->paginated([25, 50, 100])
             ->defaultPaginationPageOption(25)
             ->striped()
+            ->stackedOnMobile()
             ->emptyStateHeading('Belum ada keluarga di RT ini')
             ->emptyStateDescription('Pilih Tambah keluarga untuk memulai.')
             ->emptyStateActions([
                 Action::make('tambahKeluargaEmpty')
+                    ->extraAttributes(['class' => 'rd-desktop-saja'])
                     ->label(fn (): string => 'Tambah keluarga di '.($this->nodeTerpilihRt()?->nama ?? 'RT ini'))
                     ->icon('heroicon-o-plus')
                     ->button()
@@ -243,6 +245,7 @@ class JelajahWilayah extends Page implements HasTable
                 ->action(fn (array $data) => $this->cariPersis($data['nomor'])),
 
             Action::make('tambahKeluarga')
+                ->extraAttributes(['class' => 'rd-desktop-saja'])
                 ->label('Tambah keluarga')
                 ->icon('heroicon-o-plus')
                 ->color('primary')

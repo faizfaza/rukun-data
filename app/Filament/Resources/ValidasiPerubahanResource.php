@@ -212,6 +212,7 @@ class ValidasiPerubahanResource extends Resource
             ])
             ->defaultSort('created_at', 'desc')
             ->striped()
+            ->stackedOnMobile()
             ->filters([
                 SelectFilter::make('status')
                     ->label('Status Validasi')

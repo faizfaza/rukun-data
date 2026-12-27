@@ -45,11 +45,11 @@
             border: none;
         }
         .btn-primary {
-            background-color: #0f766e;
+            background-color: #0b4a7d;
             color: #fff;
         }
         .btn-primary:hover {
-            background-color: #115e59;
+            background-color: #093c66;
         }
         .btn-secondary {
             background-color: #e5e7eb;
@@ -107,7 +107,7 @@
             font-weight: bold;
             text-transform: uppercase;
             margin: 16px 0 8px 0;
-            border-left: 4px solid #0f766e;
+            border-left: 4px solid #0b4a7d;
             padding-left: 8px;
         }
         table {

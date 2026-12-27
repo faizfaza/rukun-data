@@ -12,6 +12,12 @@ use App\Models\Wilayah;
 use App\Observers\AuditObserver;
 use App\Observers\WilayahObserver;
 use App\Support\OperationalGuard;
+use Filament\Actions\Action;
+use Filament\Actions\CreateAction;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\RestoreAction;
 use Filament\Events\ServingFilament;
 use Filament\Support\Facades\FilamentColor;
 use Illuminate\Auth\Events\Login;
@@ -49,6 +55,12 @@ class AppServiceProvider extends ServiceProvider
         Wilayah::observe(AuditObserver::class);
         User::observe(AuditObserver::class);
 
+        // Notulensi: di HP aplikasi hanya untuk melihat. Tombol pengubah data
+        // diberi penanda, lalu disembunyikan lewat theme.css.
+        foreach ([CreateAction::class, EditAction::class, DeleteAction::class, RestoreAction::class, DeleteBulkAction::class] as $aksi) {
+            $aksi::configureUsing(fn (Action $action) => $action->extraAttributes(['class' => 'rd-desktop-saja'], merge: true));
+        }
+
         Event::listen(ServingFilament::class, function (): void {
             $user = auth()->user();
             $desa = $user?->desaWilayah();
@@ -60,10 +72,9 @@ class AppServiceProvider extends ServiceProvider
                 }
             }
             if ($desa) {
-                $warna = (string) $desa->pengaturanDesa('warna_tema', 'teal');
-                $palet = Wilayah::PALET_WARNA_DESA[$warna] ?? Wilayah::PALET_WARNA_DESA['teal'];
+                $warna = (string) $desa->pengaturanDesa('warna_tema', Wilayah::WARNA_TEMA_BAWAAN);
                 FilamentColor::register([
-                    'primary' => $palet['shades'],
+                    'primary' => Wilayah::ronaTema($warna),
                 ]);
             }
         });

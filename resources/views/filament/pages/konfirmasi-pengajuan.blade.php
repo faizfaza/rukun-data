@@ -15,10 +15,10 @@
 
     <div class="space-y-6" x-data="{ tampilRincian: true }">
         {{-- Kartu Konfirmasi Utama --}}
-        <div class="rounded-2xl border {{ $sudahDitolak ? 'border-rose-200' : 'border-[#cbe1fa]' }} bg-white shadow-sm overflow-hidden">
-            <div class="bg-gradient-to-r {{ $sudahDitolak ? 'from-rose-50 via-red-50/70 to-white border-rose-100' : 'from-[#ebf4ff] via-[#f4f9ff] to-white border-[#dce8f6]' }} px-6 py-6 border-b">
+        <div class="rounded-2xl border {{ $sudahDitolak ? 'border-rose-200' : 'border-primary-200' }} bg-white shadow-sm overflow-hidden">
+            <div class="bg-gradient-to-r {{ $sudahDitolak ? 'from-rose-50 via-red-50/70 to-white border-rose-100' : 'from-primary-50 via-[#f4f9ff] to-white border-[#dce8f6]' }} px-6 py-6 border-b">
                 <div class="flex flex-col sm:flex-row sm:items-start gap-4">
-                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl {{ $sudahDitolak ? 'bg-rose-600' : 'bg-[#0b4a7d]' }} text-white shadow-sm">
+                    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl {{ $sudahDitolak ? 'bg-rose-600' : 'bg-primary-600' }} text-white shadow-sm">
                         @if($sudahDitolak)
                             <svg class="h-7 w-7" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
@@ -89,7 +89,7 @@
                     <a
                         href="{{ $urlValidasi }}"
                         wire:navigate
-                        class="inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-teal-800 transition"
+                        class="inline-flex items-center gap-2 rounded-lg bg-primary-700 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-primary-800 transition"
                     >
                         <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
@@ -125,7 +125,7 @@
                     <button
                         type="button"
                         @click="tampilRincian = !tampilRincian"
-                        class="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-teal-50 px-3.5 py-2 text-xs font-semibold text-teal-800 hover:bg-teal-100 transition cursor-pointer"
+                        class="inline-flex items-center gap-1.5 rounded-lg border border-primary-200 bg-primary-50 px-3.5 py-2 text-xs font-semibold text-primary-800 hover:bg-primary-100 transition cursor-pointer"
                     >
                         <span x-text="tampilRincian ? 'Sembunyikan Rincian' : 'Lihat Rincian Pengajuan'"></span>
                         <svg class="h-4 w-4 transition-transform" :class="tampilRincian ? 'rotate-180' : ''" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -146,7 +146,7 @@
                                 <span class="text-xs font-bold uppercase tracking-wider text-gray-500">
                                     Rincian Pengajuan {{ $jumlahTiket > 1 ? '#'.($index + 1) : '' }}
                                 </span>
-                                <span class="inline-flex items-center rounded-md bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-800 border border-teal-200">
+                                <span class="inline-flex items-center rounded-md bg-primary-50 px-2 py-0.5 text-xs font-semibold text-primary-800 border border-primary-200">
                                     {{ \App\Models\ValidasiPerubahan::labelAksi($tiket->aksi) }}
                                 </span>
                                 <span class="text-xs font-semibold text-gray-800">
@@ -167,7 +167,7 @@
         @else
             <div class="rounded-xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-600">
                 Tidak ada rincian tiket spesifik yang dipilih. Silakan buka halaman
-                <a href="{{ $urlValidasi }}" wire:navigate class="font-semibold text-teal-700 hover:underline">Validasi &amp; Persetujuan</a>
+                <a href="{{ $urlValidasi }}" wire:navigate class="font-semibold text-primary-700 hover:underline">Validasi &amp; Persetujuan</a>
                 untuk memantau seluruh riwayat pengajuan Anda.
             </div>
         @endif

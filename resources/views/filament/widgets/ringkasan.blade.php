@@ -10,17 +10,17 @@
         {{-- Banner Biru Navy RUKUNDATA (selaras dengan tombol Demo RUKUNDATA) --}}
         <div
             class="rounded-2xl px-6 py-5 text-white shadow-[0_8px_24px_-10px_rgba(11,74,125,0.45)] flex flex-col md:flex-row md:items-center md:justify-between gap-4"
-            style="background: linear-gradient(135deg, #0b4a7d 0%, #073257 100%);"
+            style="background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-800) 100%);"
         >
             <div class="min-w-0">
-                <div class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#dbeafe] mb-2">
+                <div class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-primary-100 mb-2">
                     <span class="h-1.5 w-1.5 rounded-full bg-[#38bdf8]"></span>
                     <span>RUKUNDATA · {{ $userBanner?->role?->label() ?? 'Panel Kependudukan' }}</span>
                 </div>
                 <h2 class="text-lg sm:text-xl font-bold tracking-tight text-white">
                     Ringkasan Data Kependudukan
                 </h2>
-                <p class="mt-1 text-xs sm:text-sm text-[#dbeafe]/90 leading-relaxed">
+                <p class="mt-1 text-xs sm:text-sm text-primary-100/90 leading-relaxed">
                     {{ $cakupanBanner }}
                 </p>
             </div>
@@ -29,7 +29,7 @@
                 <a
                     href="{{ $urlKelolaWarga }}"
                     wire:navigate
-                    class="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-[#0b4a7d] shadow-xs hover:bg-[#ebf4ff] active:bg-[#dbeafe] transition"
+                    class="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-primary-600 shadow-xs hover:bg-primary-50 active:bg-primary-100 transition"
                 >
                     <span>Kelola Warga</span>
                     <span>&rarr;</span>
@@ -57,21 +57,21 @@
                 <button
                     type="button"
                     wire:click="bukaDetail('ringkasan', '{{ $stat['key'] }}')"
-                    class="rd-stat-card group text-left w-full block p-4 rounded-2xl bg-white border border-[#e5ecf4] border-t-2 border-t-[#0b4a7d]/80 shadow-sm hover:shadow-md hover:border-[#0b4a7d] transition-all duration-200 cursor-pointer"
+                    class="rd-stat-card group text-left w-full block p-4 rounded-2xl bg-white border border-[#e5ecf4] border-t-2 border-t-primary-600/80 shadow-sm hover:shadow-md hover:border-primary-600 transition-all duration-200 cursor-pointer"
                     wire:key="stat-{{ $stat['key'] }}"
                 >
                     <div class="flex items-center justify-between gap-2 mb-2">
-                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#ebf4ff] text-[#0b4a7d] group-hover:bg-[#0b4a7d] group-hover:text-white transition">
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary-50 text-primary-600 group-hover:bg-primary-600 group-hover:text-white transition">
                             {{ $stat['category'] ?? 'Ringkasan' }}
                         </span>
-                        <div class="rd-stat-icon text-[#0b4a7d] bg-[#ebf4ff] group-hover:bg-[#0b4a7d] group-hover:text-white transition">
+                        <div class="rd-stat-icon text-primary-600 bg-primary-50 group-hover:bg-primary-600 group-hover:text-white transition">
                             {{ \Filament\Support\generate_icon_html($stat['icon']) }}
                         </div>
                     </div>
 
                     <div>
                         <span
-                            class="rd-stat-value text-2xl font-bold text-[#0f2643] group-hover:text-[#0b4a7d] transition"
+                            class="rd-stat-value text-2xl font-bold text-[#0f2643] group-hover:text-primary-600 transition"
                             x-data="{
                                 value: 0,
                                 target: {{ (int) $stat['value'] }},
@@ -102,7 +102,7 @@
 
                         <div class="rd-stat-label text-xs font-semibold text-[#0f2643] mt-1">{{ $stat['label'] }}</div>
                         <div class="rd-stat-desc text-[11px] text-[#64748b] mt-0.5 line-clamp-1">{{ $stat['description'] }}</div>
-                        <div class="mt-2.5 flex items-center gap-1 text-[11px] font-semibold text-[#0b4a7d] opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div class="mt-2.5 flex items-center gap-1 text-[11px] font-semibold text-primary-600 opacity-0 group-hover:opacity-100 transition-opacity">
                             <span>Lihat rincian</span>
                             <span>&rarr;</span>
                         </div>
@@ -172,12 +172,12 @@
                                 <button
                                     type="button"
                                     @click="openFilterDetail = true"
-                                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border {{ $this->jumlahFilterDetailAktif > 0 ? 'border-teal-300 bg-teal-50 text-teal-700' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50' }} text-xs font-semibold shadow-sm transition cursor-pointer"
+                                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border {{ $this->jumlahFilterDetailAktif > 0 ? 'border-primary-300 bg-primary-50 text-primary-700' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50' }} text-xs font-semibold shadow-sm transition cursor-pointer"
                                 >
-                                    <x-filament::icon icon="heroicon-m-funnel" class="h-4 w-4 {{ $this->jumlahFilterDetailAktif > 0 ? 'text-teal-600' : 'text-gray-500' }}" />
+                                    <x-filament::icon icon="heroicon-m-funnel" class="h-4 w-4 {{ $this->jumlahFilterDetailAktif > 0 ? 'text-primary-600' : 'text-gray-500' }}" />
                                     <span>Filter</span>
                                     @if ($this->jumlahFilterDetailAktif > 0)
-                                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-teal-600 text-[10px] font-bold text-white shadow-sm">
+                                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-primary-600 text-[10px] font-bold text-white shadow-sm">
                                             {{ $this->jumlahFilterDetailAktif }}
                                         </span>
                                     @endif
@@ -202,81 +202,81 @@
                                     <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 mr-1">Filter Aktif:</span>
 
                                     @if (filled($filterProvinsi))
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-200">
                                             <span>Provinsi: <strong>{{ $filterProvinsi }}</strong></span>
-                                            <button type="button" wire:click="$set('filterProvinsi', null)" class="text-teal-400 hover:text-teal-700 cursor-pointer">&times;</button>
+                                            <button type="button" wire:click="$set('filterProvinsi', null)" class="text-primary-400 hover:text-primary-700 cursor-pointer">&times;</button>
                                         </span>
                                     @endif
                                     @if (filled($filterKabkota))
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-200">
                                             <span>Kab/Kota: <strong>{{ $filterKabkota }}</strong></span>
-                                            <button type="button" wire:click="$set('filterKabkota', null)" class="text-teal-400 hover:text-teal-700 cursor-pointer">&times;</button>
+                                            <button type="button" wire:click="$set('filterKabkota', null)" class="text-primary-400 hover:text-primary-700 cursor-pointer">&times;</button>
                                         </span>
                                     @endif
                                     @if (filled($filterKecamatan))
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-200">
                                             <span>Kecamatan: <strong>{{ $filterKecamatan }}</strong></span>
-                                            <button type="button" wire:click="$set('filterKecamatan', null)" class="text-teal-400 hover:text-teal-700 cursor-pointer">&times;</button>
+                                            <button type="button" wire:click="$set('filterKecamatan', null)" class="text-primary-400 hover:text-primary-700 cursor-pointer">&times;</button>
                                         </span>
                                     @endif
                                     @if (filled($filterDesa))
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-200">
                                             <span>Desa/Dusun: <strong>{{ $filterDesa }}</strong></span>
-                                            <button type="button" wire:click="$set('filterDesa', null)" class="text-teal-400 hover:text-teal-700 cursor-pointer">&times;</button>
+                                            <button type="button" wire:click="$set('filterDesa', null)" class="text-primary-400 hover:text-primary-700 cursor-pointer">&times;</button>
                                         </span>
                                     @endif
                                     @if (filled($filterRw))
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-200">
                                             <span>RW: <strong>{{ $filterRw }}</strong></span>
-                                            <button type="button" wire:click="$set('filterRw', null)" class="text-teal-400 hover:text-teal-700 cursor-pointer">&times;</button>
+                                            <button type="button" wire:click="$set('filterRw', null)" class="text-primary-400 hover:text-primary-700 cursor-pointer">&times;</button>
                                         </span>
                                     @endif
                                     @if (filled($filterRt))
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-200">
                                             <span>RT: <strong>{{ $filterRt }}</strong></span>
-                                            <button type="button" wire:click="$set('filterRt', null)" class="text-teal-400 hover:text-teal-700 cursor-pointer">&times;</button>
+                                            <button type="button" wire:click="$set('filterRt', null)" class="text-primary-400 hover:text-primary-700 cursor-pointer">&times;</button>
                                         </span>
                                     @endif
                                     @if ($filterJk !== '')
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-200">
                                             <span>JK: <strong>{{ $filterJk === 'L' ? 'Laki-laki' : 'Perempuan' }}</strong></span>
-                                            <button type="button" wire:click="$set('filterJk', '')" class="text-teal-400 hover:text-teal-700 cursor-pointer">&times;</button>
+                                            <button type="button" wire:click="$set('filterJk', '')" class="text-primary-400 hover:text-primary-700 cursor-pointer">&times;</button>
                                         </span>
                                     @endif
                                     @if ($filterUmurKategori !== '')
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-200">
                                             <span>Kelompok Umur: <strong>{{ \App\Filament\Widgets\RingkasanWidget::umurBuckets()[$filterUmurKategori]['label'] ?? $filterUmurKategori }}</strong></span>
-                                            <button type="button" wire:click="$set('filterUmurKategori', '')" class="text-teal-400 hover:text-teal-700 cursor-pointer">&times;</button>
+                                            <button type="button" wire:click="$set('filterUmurKategori', '')" class="text-primary-400 hover:text-primary-700 cursor-pointer">&times;</button>
                                         </span>
                                     @endif
                                     @if (filled($filterUmurMin) || filled($filterUmurMax))
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-200">
                                             <span>Rentang Umur: <strong>{{ $filterUmurMin ?: '0' }}–{{ $filterUmurMax ?: '∞' }} thn</strong></span>
-                                            <button type="button" wire:click="$set('filterUmurMin', null); $set('filterUmurMax', null)" class="text-teal-400 hover:text-teal-700 cursor-pointer">&times;</button>
+                                            <button type="button" wire:click="$set('filterUmurMin', null); $set('filterUmurMax', null)" class="text-primary-400 hover:text-primary-700 cursor-pointer">&times;</button>
                                         </span>
                                     @endif
                                     @if ($filterPendidikan !== '' && isset($opsiPendidikan[(int) $filterPendidikan]))
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-200">
                                             <span>Pendidikan: <strong>{{ $opsiPendidikan[(int) $filterPendidikan] }}</strong></span>
-                                            <button type="button" wire:click="$set('filterPendidikan', '')" class="text-teal-400 hover:text-teal-700 cursor-pointer">&times;</button>
+                                            <button type="button" wire:click="$set('filterPendidikan', '')" class="text-primary-400 hover:text-primary-700 cursor-pointer">&times;</button>
                                         </span>
                                     @endif
                                     @if ($filterPekerjaan !== '' && isset($opsiPekerjaan[(int) $filterPekerjaan]))
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-200">
                                             <span>Pekerjaan: <strong>{{ $opsiPekerjaan[(int) $filterPekerjaan] }}</strong></span>
-                                            <button type="button" wire:click="$set('filterPekerjaan', '')" class="text-teal-400 hover:text-teal-700 cursor-pointer">&times;</button>
+                                            <button type="button" wire:click="$set('filterPekerjaan', '')" class="text-primary-400 hover:text-primary-700 cursor-pointer">&times;</button>
                                         </span>
                                     @endif
                                     @if ($filterHubungan !== '' && isset($opsiHubungan[(int) $filterHubungan]))
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-200">
                                             <span>Hubungan: <strong>{{ $opsiHubungan[(int) $filterHubungan] }}</strong></span>
-                                            <button type="button" wire:click="$set('filterHubungan', '')" class="text-teal-400 hover:text-teal-700 cursor-pointer">&times;</button>
+                                            <button type="button" wire:click="$set('filterHubungan', '')" class="text-primary-400 hover:text-primary-700 cursor-pointer">&times;</button>
                                         </span>
                                     @endif
                                     @if ($filterStatusWarga !== '')
-                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-200">
                                             <span>Status: <strong>{{ ucfirst($filterStatusWarga) }}</strong></span>
-                                            <button type="button" wire:click="$set('filterStatusWarga', '')" class="text-teal-400 hover:text-teal-700 cursor-pointer">&times;</button>
+                                            <button type="button" wire:click="$set('filterStatusWarga', '')" class="text-primary-400 hover:text-primary-700 cursor-pointer">&times;</button>
                                         </span>
                                     @endif
                                 </div>
@@ -319,7 +319,7 @@
                                                 <td class="py-4 px-6 text-right whitespace-nowrap">
                                                     <a
                                                         href="{{ $keluarga['url_kk'] }}"
-                                                        class="inline-flex items-center gap-1 text-sm font-semibold text-teal-600 hover:text-teal-700 hover:underline"
+                                                        class="inline-flex items-center gap-1 text-sm font-semibold text-primary-600 hover:text-primary-700 hover:underline"
                                                     >
                                                         <span>Lihat KK</span>
                                                         <span>&rarr;</span>
@@ -371,7 +371,7 @@
                                                 <td class="py-4 px-6 text-right whitespace-nowrap">
                                                     <a
                                                         href="{{ $warga['url_kk'] }}"
-                                                        class="inline-flex items-center gap-1 text-sm font-semibold text-teal-600 hover:text-teal-700 hover:underline"
+                                                        class="inline-flex items-center gap-1 text-sm font-semibold text-primary-600 hover:text-primary-700 hover:underline"
                                                     >
                                                         <span>Lihat KK</span>
                                                         <span>&rarr;</span>
@@ -421,7 +421,7 @@
                             {{-- Modal Header --}}
                             <div class="flex items-center justify-between border-b border-gray-100 px-6 py-4 bg-white shrink-0">
                                 <div class="flex items-center gap-3">
-                                    <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-teal-600">
+                                    <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-50 text-primary-600">
                                         <x-filament::icon icon="heroicon-o-funnel" class="h-5 w-5" />
                                     </div>
                                     <div>
@@ -457,7 +457,7 @@
                                 {{-- Box 1: Filter Umur & Rincian Data Warga --}}
                                 <div class="rounded-xl border border-gray-200 bg-gray-50/60 p-4">
                                     <div class="flex items-center gap-2 mb-3">
-                                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-teal-600 text-[10px] font-bold text-white">
+                                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-primary-600 text-[10px] font-bold text-white">
                                             <x-filament::icon icon="heroicon-m-user" class="h-3 w-3" />
                                         </span>
                                         <span class="text-xs font-bold text-gray-900 uppercase tracking-wider">Filter Umur & Rincian Warga</span>
@@ -550,10 +550,10 @@
                                 </div>
 
                                 {{-- Box 2: Filter Wilayah & RT / RW (Sama persis dengan Filter Kelola Warga) --}}
-                                <div class="rounded-xl border border-teal-100 bg-teal-50/40 p-4">
+                                <div class="rounded-xl border border-primary-100 bg-primary-50/40 p-4">
                                     <div class="flex items-center justify-between gap-2 mb-2">
                                         <div class="flex items-center gap-2">
-                                            <span class="flex h-5 w-5 items-center justify-center rounded-full bg-teal-600 text-[10px] font-bold text-white">
+                                            <span class="flex h-5 w-5 items-center justify-center rounded-full bg-primary-600 text-[10px] font-bold text-white">
                                                 <x-filament::icon icon="heroicon-m-map-pin" class="h-3 w-3" />
                                             </span>
                                             <span class="text-xs font-bold text-gray-900 uppercase tracking-wider">Filter Wilayah & RT / RW</span>
@@ -563,7 +563,7 @@
                                             <button
                                                 type="button"
                                                 wire:click="resetFilterWilayah"
-                                                class="text-xs font-semibold text-teal-700 hover:text-teal-900 hover:underline cursor-pointer"
+                                                class="text-xs font-semibold text-primary-700 hover:text-primary-900 hover:underline cursor-pointer"
                                             >
                                                 Kosongkan Wilayah
                                             </button>
@@ -686,7 +686,7 @@
                                 <button
                                     type="button"
                                     @click="openFilterDetail = false"
-                                    class="fi-btn fi-btn-size-sm inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-teal-600 text-white hover:bg-teal-700 shadow-sm transition cursor-pointer"
+                                    class="fi-btn fi-btn-size-sm inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-primary-600 text-white hover:bg-primary-700 shadow-sm transition cursor-pointer"
                                 >
                                     <x-filament::icon icon="heroicon-m-check" class="h-4 w-4" />
                                     <span>Terapkan Filter</span>

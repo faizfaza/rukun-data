@@ -199,8 +199,7 @@ class AuditLogResource extends Resource
                 TextColumn::make('ringkasan_aktivitas')
                     ->label('Rincian Aktivitas (Klik baris untuk detail)')
                     ->wrap()
-                    ->getStateUsing(fn (AuditLog $record): string => AuditFormatter::describe($record)['ringkasan'])
-                    ->description('Klik untuk melihat rincian perubahan & arsip versi sebelum diubah →'),
+                    ->getStateUsing(fn (AuditLog $record): string => AuditFormatter::describe($record)['ringkasan']),
                 TextColumn::make('id_record')
                     ->label('ID Data')
                     ->sortable()
@@ -208,6 +207,7 @@ class AuditLogResource extends Resource
             ])
             ->defaultSort('waktu', 'desc')
             ->striped()
+            ->stackedOnMobile()
             ->filters([
                 SelectFilter::make('aksi')
                     ->label('Filter Aksi')
@@ -233,6 +233,8 @@ class AuditLogResource extends Resource
                 Action::make('lihatRincian')
                     ->label('Rincian & Arsip')
                     ->icon('heroicon-o-eye')
+                    ->iconButton()
+                    ->tooltip('Rincian & Arsip')
                     ->color('primary')
                     ->modalHeading(fn (AuditLog $record): string => 'Rincian Log Aktivitas · '.AuditFormatter::labelTabel((string) $record->nama_tabel))
                     ->modalDescription(fn (AuditLog $record): string => 'Dicatat pada '.($record->waktu?->format('d M Y H:i:s') ?? '—').' oleh '.($record->pengguna?->name ?? 'Sistem / Tamu'))

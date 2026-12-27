@@ -167,7 +167,7 @@
                             <tr>
                                 <td class="py-2.5 px-4 font-medium text-gray-900">{{ $diff['label'] ?? '—' }}</td>
                                 <td class="py-2.5 px-4 text-gray-600">{{ $diff['sebelum'] ?? '—' }}</td>
-                                <td class="py-2.5 px-4 font-semibold text-teal-800">{{ $diff['sesudah'] ?? '—' }}</td>
+                                <td class="py-2.5 px-4 font-semibold text-primary-800">{{ $diff['sesudah'] ?? '—' }}</td>
                             </tr>
                         @endforeach
                     </tbody>

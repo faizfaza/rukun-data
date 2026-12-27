@@ -24,7 +24,7 @@
             class="h-8 w-auto shrink-0 object-contain"
         >
         @if($namaDesa)
-            <span class="hidden sm:inline-flex items-center rounded-full bg-[#ebf4ff] px-2.5 py-0.5 text-[11px] font-semibold text-[#0b4a7d] border border-[#cbe1fa] truncate max-w-[11rem]">
+            <span class="hidden sm:inline-flex items-center rounded-full bg-primary-50 px-2.5 py-0.5 text-[11px] font-semibold text-primary-600 border border-primary-200 truncate max-w-[11rem]">
                 {{ $namaDesa }}
             </span>
         @endif

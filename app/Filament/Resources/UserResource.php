@@ -10,6 +10,7 @@ use App\Models\Wilayah;
 use App\Support\WilayahAccess;
 use App\Support\WilayahPicker;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Placeholder;
@@ -386,7 +387,6 @@ class UserResource extends Resource
 
                 TextColumn::make('role')
                     ->label('Level Admin')
-                    ->badge()
                     ->formatStateUsing(fn ($state): string => match ($state instanceof Role ? $state : Role::tryFrom((string) $state)) {
                         Role::Superadmin => 'Superadmin',
                         Role::Admin => 'Admin',
@@ -394,14 +394,6 @@ class UserResource extends Resource
                         Role::AdminRw => 'Admin RW',
                         Role::AdminRt => 'Admin RT',
                         default => (string) $state,
-                    })
-                    ->color(fn ($state): string => match ($state instanceof Role ? $state : Role::tryFrom((string) $state)) {
-                        Role::Superadmin => 'danger',
-                        Role::Admin => 'warning',
-                        Role::AdminDesa => 'success',
-                        Role::AdminRw => 'info',
-                        Role::AdminRt => 'gray',
-                        default => 'gray',
                     })
                     ->sortable(),
 
@@ -420,6 +412,7 @@ class UserResource extends Resource
             ->persistSearchInSession()
             ->searchable(false)
             ->striped()
+            ->stackedOnMobile()
             ->emptyStateHeading('Belum ada akun')
             ->emptyStateDescription('Tambahkan akun admin RT untuk wilayah Anda.')
             ->actions([
@@ -427,27 +420,31 @@ class UserResource extends Resource
                     ->iconButton()
                     ->tooltip('Ubah')
                     ->url(fn (User $record, $livewire) => static::getUrl('edit', ['record' => $record, 'context' => $livewire->wilayah ?? null])),
-                Action::make('toggleAktif')
-                    ->label(fn (User $record): string => $record->is_active ? 'Nonaktifkan' : 'Aktifkan')
-                    ->icon(fn (User $record): string => $record->is_active ? 'heroicon-m-no-symbol' : 'heroicon-m-check-circle')
-                    ->color(fn (User $record): string => $record->is_active ? 'danger' : 'success')
-                    ->iconButton()
-                    ->tooltip(fn (User $record): string => $record->is_active ? 'Nonaktifkan' : 'Aktifkan')
-                    ->requiresConfirmation()
-                    // Admin tidak boleh menonaktifkan dirinya sendiri,
-                    // dan admin tidak boleh menonaktifkan admin lain atau superadmin.
-                    ->visible(fn (User $record): bool => auth()->user()?->can('deactivate', $record) ?? false)
-                    ->action(function (User $record): void {
-                        abort_unless(auth()->user()?->can('deactivate', $record), 403);
+                ActionGroup::make([
+                    Action::make('toggleAktif')
+                        ->label(fn (User $record): string => $record->is_active ? 'Nonaktifkan' : 'Aktifkan')
+                        ->icon(fn (User $record): string => $record->is_active ? 'heroicon-m-no-symbol' : 'heroicon-m-check-circle')
+                        ->color('gray')
+                        ->modalSubmitAction(fn (Action $action): Action => $action->color('primary'))
+                        ->requiresConfirmation()
+                        // Admin tidak boleh menonaktifkan dirinya sendiri,
+                        // dan admin tidak boleh menonaktifkan admin lain atau superadmin.
+                        ->visible(fn (User $record): bool => auth()->user()?->can('deactivate', $record) ?? false)
+                        ->action(function (User $record): void {
+                            abort_unless(auth()->user()?->can('deactivate', $record), 403);
 
-                        $record->update(['is_active' => ! $record->is_active]);
+                            $record->update(['is_active' => ! $record->is_active]);
 
-                        Notification::make()
-                            ->title('Akun diperbarui')
-                            ->body($record->is_active ? 'Akun diaktifkan.' : 'Akun dinonaktifkan.')
-                            ->success()
-                            ->send();
-                    }),
+                            Notification::make()
+                                ->title('Akun diperbarui')
+                                ->body($record->is_active ? 'Akun diaktifkan.' : 'Akun dinonaktifkan.')
+                                ->success()
+                                ->send();
+                        }),
+                ])
+                    ->tooltip('Lainnya')
+                    ->color('gray')
+                    ->extraAttributes(['class' => 'rd-desktop-saja']),
             ]);
     }
 

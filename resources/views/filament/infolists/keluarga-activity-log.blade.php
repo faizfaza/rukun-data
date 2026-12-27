@@ -87,7 +87,7 @@
                                         <button
                                             type="button"
                                             @click="expandedLog = (expandedLog === {{ $log->id }} ? null : {{ $log->id }})"
-                                            class="inline-flex items-center gap-1 rounded border border-gray-300 bg-white px-2 py-0.5 text-[11px] font-medium text-teal-700 hover:bg-teal-50 hover:border-teal-300 transition"
+                                            class="inline-flex items-center gap-1 rounded border border-gray-300 bg-white px-2 py-0.5 text-[11px] font-medium text-primary-700 hover:bg-primary-50 hover:border-primary-300 transition"
                                         >
                                             <span x-text="expandedLog === {{ $log->id }} ? 'Tutup' : 'Lihat'"></span>
                                             <x-filament::icon icon="heroicon-m-chevron-down" class="h-3 w-3 transition" ::class="expandedLog === {{ $log->id }} ? 'rotate-180' : ''" />
@@ -100,11 +100,11 @@
 
                             {{-- Row Inline Diff (Expandable) --}}
                             @if ($hasDiff)
-                                <tr x-show="expandedLog === {{ $log->id }}" x-cloak class="bg-teal-50/30">
-                                    <td colspan="6" class="p-3 border-t border-teal-100">
-                                        <div class="rounded-lg border border-teal-200/80 bg-white p-3">
+                                <tr x-show="expandedLog === {{ $log->id }}" x-cloak class="bg-primary-50/30">
+                                    <td colspan="6" class="p-3 border-t border-primary-100">
+                                        <div class="rounded-lg border border-primary-200/80 bg-white p-3">
                                             <div class="mb-2 flex items-center justify-between">
-                                                <span class="text-xs font-bold uppercase tracking-wider text-teal-950">
+                                                <span class="text-xs font-bold uppercase tracking-wider text-primary-950">
                                                     Perubahan Nilai pada Aksi Ini ({{ count($perubahanList) }} Bagian)
                                                 </span>
                                                 <button
@@ -130,7 +130,7 @@
                                                             <tr class="hover:bg-gray-50/50">
                                                                 <td class="py-1.5 px-3 font-medium text-gray-900">{{ $item['label'] }}</td>
                                                                 <td class="py-1.5 px-3 text-gray-500 font-mono">{{ $item['sebelum'] }}</td>
-                                                                <td class="py-1.5 px-3 font-semibold text-teal-800 font-mono">{{ $item['sesudah'] }}</td>
+                                                                <td class="py-1.5 px-3 font-semibold text-primary-800 font-mono">{{ $item['sesudah'] }}</td>
                                                             </tr>
                                                         @endforeach
                                                     </tbody>

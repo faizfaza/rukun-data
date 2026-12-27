@@ -14,7 +14,7 @@
         {{ '@' . $user->username }}
     </div>
     <div class="mt-1 flex flex-wrap items-center gap-1.5">
-        <span class="inline-flex items-center rounded-md bg-[#ebf4ff] px-2 py-0.5 text-[11px] font-semibold text-[#0b4a7d] border border-[#cbe1fa]">
+        <span class="inline-flex items-center rounded-md bg-primary-50 px-2 py-0.5 text-[11px] font-semibold text-primary-600 border border-primary-200">
             {{ $jabatan }}
         </span>
         @if($wilayahTugas)

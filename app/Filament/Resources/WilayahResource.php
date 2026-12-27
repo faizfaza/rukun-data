@@ -524,6 +524,7 @@ class WilayahResource extends Resource
             ->emptyStateDescription('Tambahkan wilayah mulai dari negara sebagai akar.')
             ->actions([
                 Action::make('tambahKk')
+                    ->extraAttributes(['class' => 'rd-desktop-saja'])
                     ->label('+ KK')
                     ->icon('heroicon-m-plus')
                     ->color('success')
@@ -544,6 +545,7 @@ class WilayahResource extends Resource
 
                 ActionGroup::make([
                     Action::make('aktivasi')
+                        ->extraAttributes(['class' => 'rd-desktop-saja'])
                         ->label(fn (Wilayah $record): string => $record->is_active ? 'Nonaktifkan' : 'Aktifkan')
                         ->icon('heroicon-m-power')
                         ->color(fn (Wilayah $record): string => $record->is_active ? 'danger' : 'success')

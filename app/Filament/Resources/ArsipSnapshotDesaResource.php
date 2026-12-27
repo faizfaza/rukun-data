@@ -112,6 +112,7 @@ class ArsipSnapshotDesaResource extends Resource
             ])
             ->defaultSort('created_at', 'desc')
             ->striped()
+            ->stackedOnMobile()
             ->emptyStateHeading('Belum ada batch arsip berkala')
             ->emptyStateDescription('Batch arsip seluruh keluarga dan warga akan terekam otomatis mengikuti jadwal siklus jam.')
             ->actions([

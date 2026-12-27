@@ -623,6 +623,7 @@ class KeluargaResource extends Resource
             ])
             // DESIGN.md §8: baris selang seling sangat tipis.
             ->striped()
+            ->stackedOnMobile()
             // Kotak cari: No KK / NIK persis, atau nama anggota (indeks butir).
             ->searchable()
             ->searchPlaceholder('Cari nama, No KK, atau NIK')
@@ -668,10 +669,12 @@ class KeluargaResource extends Resource
                     ->url(fn (Keluarga $record): string => route('keluarga.cetak', $record))
                     ->openUrlInNewTab(),
                 Action::make('toggle_lock')
+                    ->extraAttributes(['class' => 'rd-desktop-saja'])
                     ->icon(fn (Keluarga $record): string => $record->isLocked() ? 'heroicon-o-lock-open' : 'heroicon-s-lock-closed')
                     ->iconButton()
                     ->tooltip(fn (Keluarga $record): string => $record->isLocked() ? 'Buka Kunci' : 'Kunci Data')
-                    ->color(fn (Keluarga $record): string => $record->isLocked() ? 'warning' : 'danger')
+                    ->color('gray')
+                    ->modalSubmitAction(fn (Action $action): Action => $action->color('primary'))
                     ->visible(fn (): bool => (bool) auth()->user()?->isSuperadmin())
                     ->requiresConfirmation()
                     ->modalHeading(fn (Keluarga $record): string => $record->isLocked() ? 'Buka Kunci Data Keluarga' : 'Kunci Data Keluarga')

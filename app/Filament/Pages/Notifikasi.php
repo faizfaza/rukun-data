@@ -6,6 +6,7 @@ use App\Filament\Resources\AuditLogResource;
 use App\Filament\Resources\ValidasiPerubahanResource;
 use App\Models\NotifikasiValidasi;
 use App\Models\ValidasiPerubahan;
+use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Collection;
@@ -17,7 +18,7 @@ class Notifikasi extends Page
 
     protected static ?string $slug = 'notifikasi';
 
-    protected static ?string $title = 'Pusat Notifikasi';
+    protected static ?string $title = 'Notifikasi';
 
     protected string $view = 'filament.pages.notifikasi';
 
@@ -40,6 +41,29 @@ class Notifikasi extends Page
         } else {
             $this->tab = 'hasil';
         }
+    }
+
+    public function getSubheading(): ?string
+    {
+        $belumDibaca = $this->getUnreadHasilCount();
+        $antrean = $this->getPendingAntreanCount();
+
+        return ($belumDibaca > 0 ? "{$belumDibaca} belum dibaca, " : '')
+            .($antrean > 0 ? "{$antrean} antrean menunggu proses" : ($belumDibaca > 0 ? 'tidak ada antrean' : 'Tidak ada antrean'));
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('bukaValidasi')
+                ->label('Buka Validasi')
+                ->url(ValidasiPerubahanResource::getUrl('index')),
+            Action::make('tandaiSemua')
+                ->label('Tandai semua dibaca')
+                ->color('gray')
+                ->visible(fn (): bool => $this->getUnreadHasilCount() > 0)
+                ->action(fn () => $this->tandaiSemuaDibaca()),
+        ];
     }
 
     public function setTab(string $tab): void

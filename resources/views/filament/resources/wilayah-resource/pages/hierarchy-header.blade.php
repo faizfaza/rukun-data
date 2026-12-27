@@ -24,10 +24,9 @@
             <a
                 href="{{ $rootUrl }}"
                 wire:navigate
-                class="rd-chip {{ $isAtRoot && $mode === 'hirarki' ? 'rd-chip-active' : '' }}"
+                class="rd-remah {{ $isAtRoot && $mode === 'hirarki' ? 'rd-remah-aktif' : '' }}"
                 title="{{ $rootLabel }}"
             >
-                <x-filament::icon icon="heroicon-m-globe-alt" class="h-3.5 w-3.5" />
                 <span>{{ $rootLabel }}</span>
             </a>
 
@@ -40,12 +39,12 @@
                             <a
                                 href="{{ \App\Filament\Resources\WilayahResource::getUrl('index', ['parent' => $node->id]) }}"
                                 wire:navigate
-                                class="rd-chip"
+                                class="rd-remah"
                             >
                                 <span>{{ $node->nama }}</span>
                             </a>
                         @else
-                            <span class="rd-chip rd-chip-active">
+                            <span class="rd-remah rd-remah-aktif">
                                 <span>{{ $node->nama }}</span>
                             </span>
                         @endif

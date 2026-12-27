@@ -341,7 +341,7 @@ class UserResource extends Resource
 
                             $w = Wilayah::find($id);
                             if (! $w) {
-                                return new HtmlString('<span class="text-sm text-gray-500">—</span>');
+                                return new HtmlString('<span class="text-sm text-gray-500">Belum diisi</span>');
                             }
 
                             $isOperasional = $w->aktifEfektif();
@@ -352,7 +352,7 @@ class UserResource extends Resource
                             return new HtmlString('<div class="rounded-xl bg-blue-50/70 border border-blue-200 p-3 text-sm text-blue-950 flex flex-col gap-1">
                                 <div class="flex items-center justify-between gap-2">
                                     <div class="flex items-center gap-2">
-                                        <span class="inline-flex items-center rounded-lg bg-blue-600 px-2 py-0.5 text-xs font-bold text-white uppercase tracking-wider">'.e(strtoupper($w->level)).'</span>
+                                        <span class="text-xs text-gray-600">'.e(Wilayah::labelLevel($w->level)).'</span>
                                         <span class="font-bold text-base text-gray-950">'.e($w->nama).'</span>
                                         '.$statusBadge.'
                                     </div>

@@ -23,11 +23,11 @@ class ValidasiPerubahanResource extends Resource
 
     protected static ?string $slug = 'validasi-perubahan';
 
-    protected static ?string $navigationLabel = 'Validasi & Persetujuan';
+    protected static ?string $navigationLabel = 'Validasi';
 
     protected static ?string $modelLabel = 'Validasi Perubahan';
 
-    protected static ?string $pluralModelLabel = 'Validasi & Persetujuan Berjenjang';
+    protected static ?string $pluralModelLabel = 'Validasi';
 
     protected static string|\UnitEnum|null $navigationGroup = 'Pendataan';
 
@@ -183,12 +183,12 @@ class ValidasiPerubahanResource extends Resource
                     ),
 
                 TextColumn::make('ringkasan')
-                    ->label('Rincian Perubahan / Mutasi')
+                    ->label('Rincian perubahan')
                     ->wrap()
                     ->searchable()
                     ->description(fn (ValidasiPerubahan $record): ?string => $record->catatan_pengaju
                         ? 'Catatan pengaju: '.$record->catatan_pengaju
-                        : 'Klik baris untuk melihat rincian & alur verifikasi →'
+                        : null
                     ),
 
                 TextColumn::make('status')
@@ -233,9 +233,9 @@ class ValidasiPerubahanResource extends Resource
             ])
             ->actions([
                 Action::make('setujuiRw')
-                    ->label('Setujui & Teruskan ke Desa')
+                    ->label('Setujui dan teruskan ke desa')
                     ->icon('heroicon-m-arrow-right-circle')
-                    ->color('info')
+                    ->color('success')
                     ->button()
                     ->size('sm')
                     ->visible(fn (ValidasiPerubahan $record): bool => auth()->user() ? $record->bolehDiverifikasiRwOleh(auth()->user()) && auth()->user()->isAdminRw() : false)
@@ -245,9 +245,9 @@ class ValidasiPerubahanResource extends Resource
                             ->placeholder('Misal: Data warga pindah sudah sesuai surat pengantar RT.')
                             ->rows(2),
                     ])
-                    ->modalHeading('Setujui & Teruskan ke Admin Desa / Kepala Desa')
+                    ->modalHeading('Setujui dan teruskan ke Admin Desa')
                     ->modalDescription('Pengajuan ini akan ditandai telah diverifikasi oleh RW dan diteruskan ke tingkat Desa untuk pengesahan akhir.')
-                    ->modalSubmitActionLabel('Setujui & Kirim ke Desa')
+                    ->modalSubmitActionLabel('Setujui')
                     ->action(function (ValidasiPerubahan $record, array $data): void {
                         $user = auth()->user();
                         abort_unless($user && $record->bolehDiverifikasiRwOleh($user), 403);
@@ -255,14 +255,14 @@ class ValidasiPerubahanResource extends Resource
                         $record->setujuiOlehRw($user, $data['catatan_rw'] ?? null);
 
                         Notification::make()
-                            ->title('Diverifikasi oleh RW & Diteruskan ke Desa')
+                            ->title('Disetujui RW dan diteruskan ke desa')
                             ->body('Pengajuan kini menunggu pengesahan akhir dari Admin Desa / Kepala Desa.')
                             ->success()
                             ->send();
                     }),
 
                 Action::make('setujuiDesa')
-                    ->label('Setujui & Sahkan (Desa)')
+                    ->label('Setujui dan sahkan')
                     ->icon('heroicon-m-check-badge')
                     ->color('success')
                     ->button()
@@ -304,9 +304,9 @@ class ValidasiPerubahanResource extends Resource
                             ->placeholder('Jelaskan alasan penolakan agar petugas pengaju dapat memperbaikinya.')
                             ->rows(3),
                     ])
-                    ->modalHeading('Tolak Pengajuan & Kembalikan Data')
+                    ->modalHeading('Tolak pengajuan')
                     ->modalDescription('Menolak pengajuan ini akan membatalkan perubahan dan mengembalikan data ke kondisi sebelum diajukan.')
-                    ->modalSubmitActionLabel('Tolak & Kembalikan Data')
+                    ->modalSubmitActionLabel('Tolak')
                     ->action(function (ValidasiPerubahan $record, array $data): void {
                         $user = auth()->user();
                         abort_unless($user && $record->bolehDitolakOleh($user), 403);
@@ -314,7 +314,7 @@ class ValidasiPerubahanResource extends Resource
                         $record->tolak($user, (string) $data['alasan']);
 
                         Notification::make()
-                            ->title('Pengajuan Ditolak & Data Dikembalikan')
+                            ->title('Pengajuan ditolak, data dikembalikan')
                             ->body('Perubahan telah dibatalkan dan dikembalikan ke versi sebelumnya.')
                             ->warning()
                             ->send();
@@ -324,7 +324,7 @@ class ValidasiPerubahanResource extends Resource
                     ->label('Rincian')
                     ->icon('heroicon-m-eye')
                     ->color('gray')
-                    ->modalHeading('Rincian Validasi & Alur Persetujuan Berjenjang')
+                    ->modalHeading('Rincian validasi')
                     ->modalWidth('4xl')
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel('Tutup')

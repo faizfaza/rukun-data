@@ -310,8 +310,8 @@ class RingkasanWidget extends Widget
                     'label' => 'Usia Produktif',
                     'value' => $produktif,
                     'description' => $anggota > 0
-                        ? round($produktif / $anggota * 100).'% rentang 18–59 tahun'
-                        : 'Rentang 18–59 tahun',
+                        ? round($produktif / $anggota * 100).'% rentang 18 sampai 59 tahun'
+                        : 'Rentang 18 sampai 59 tahun',
                     'icon' => 'heroicon-o-briefcase',
                     'url' => route('filament.admin.pages.jelajah'),
                 ],
@@ -376,7 +376,7 @@ class RingkasanWidget extends Widget
                 ],
                 [
                     'key' => 'usia_produktif',
-                    'label' => 'Usia Produktif (18–59)',
+                    'label' => 'Usia Produktif (18 sampai 59)',
                     'count' => Anggota::where('tanggal_lahir', '<=', now()->subYears(18))->where('tanggal_lahir', '>', now()->subYears(60))->count(),
                 ],
             ],
@@ -498,10 +498,10 @@ class RingkasanWidget extends Widget
     public static function umurBuckets(): array
     {
         return [
-            'balita' => ['label' => 'Balita (0–5)', 'min' => 0, 'max' => 5],
-            'anak' => ['label' => 'Anak (6–12)', 'min' => 6, 'max' => 12],
-            'remaja' => ['label' => 'Remaja (13–17)', 'min' => 13, 'max' => 17],
-            'dewasa' => ['label' => 'Dewasa (18–59)', 'min' => 18, 'max' => 59],
+            'balita' => ['label' => 'Balita (0 sampai 5)', 'min' => 0, 'max' => 5],
+            'anak' => ['label' => 'Anak (6 sampai 12)', 'min' => 6, 'max' => 12],
+            'remaja' => ['label' => 'Remaja (13 sampai 17)', 'min' => 13, 'max' => 17],
+            'dewasa' => ['label' => 'Dewasa (18 sampai 59)', 'min' => 18, 'max' => 59],
             'lansia' => ['label' => 'Lansia (60+)', 'min' => 60, 'max' => null],
         ];
     }
@@ -722,26 +722,26 @@ class RingkasanWidget extends Widget
             return [
                 'id' => $k->id,
                 'kepala_nama' => $k->kepala?->nama_lengkap ?? 'Belum ada Kepala Keluarga',
-                'no_kk_masked' => $k->no_kk_masked ?? '—',
-                'wilayah' => $k->wilayah?->alamatLengkap() ?? '—',
+                'no_kk_masked' => $k->no_kk_masked ?? 'Belum diisi',
+                'wilayah' => $k->wilayah?->alamatLengkap() ?? 'Belum diisi',
                 'wilayah_singkat' => $infoWilayah['rt_rw'],
                 'wilayah_daerah' => $infoWilayah['daerah'],
-                'alamat' => $k->alamat ?? '—',
-                'kode_pos' => $k->kode_pos ?? '—',
+                'alamat' => $k->alamat ?? 'Belum diisi',
+                'kode_pos' => $k->kode_pos ?? 'Belum diisi',
                 'jumlah_anggota' => $k->anggota->count(),
                 'url_kk' => KeluargaResource::getUrl('view', ['record' => $k->id]),
                 'url_cetak_kk' => route('keluarga.cetak', $k->id),
                 'anggota' => $k->anggota->map(fn (Anggota $a): array => [
                     'id' => $a->id,
-                    'nama' => $a->nama_lengkap ?? '—',
-                    'nik_masked' => $a->nik_masked ?? '—',
-                    'hubungan' => $a->hubungan?->nama ?? '—',
+                    'nama' => $a->nama_lengkap ?? 'Belum diisi',
+                    'nik_masked' => $a->nik_masked ?? 'Belum diisi',
+                    'hubungan' => $a->hubungan?->nama ?? 'Belum diisi',
                     'is_kepala' => (int) $a->id_hubungan === RefHubungan::KEPALA,
                     'jenis_kelamin' => $a->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan',
                     'jk_kode' => $a->jenis_kelamin,
                     'umur' => $a->tanggal_lahir ? (int) $a->tanggal_lahir->diffInYears(now()) : null,
-                    'pendidikan' => $a->pendidikan?->nama ?? '—',
-                    'pekerjaan' => $a->pekerjaan?->nama ?? '—',
+                    'pendidikan' => $a->pendidikan?->nama ?? 'Belum diisi',
+                    'pekerjaan' => $a->pekerjaan?->nama ?? 'Belum diisi',
                     'status' => $a->status_kependudukan ?? 'menetap',
                     'url_anggota' => AnggotaResource::getUrl('view', ['record' => $a->id]),
                 ])->all(),
@@ -828,8 +828,8 @@ class RingkasanWidget extends Widget
             $infoWilayah = $this->formatWilayahRingkas($keluarga?->wilayah);
             $anggotaSekeluarga = $keluarga?->anggota?->map(fn (Anggota $m): array => [
                 'id' => $m->id,
-                'nama' => $m->nama_lengkap ?? '—',
-                'hubungan' => $m->hubungan?->nama ?? '—',
+                'nama' => $m->nama_lengkap ?? 'Belum diisi',
+                'hubungan' => $m->hubungan?->nama ?? 'Belum diisi',
                 'is_kepala' => (int) $m->id_hubungan === RefHubungan::KEPALA,
                 'is_current' => $m->id === $a->id,
                 'url_anggota' => AnggotaResource::getUrl('view', ['record' => $m->id]),
@@ -837,24 +837,24 @@ class RingkasanWidget extends Widget
 
             return [
                 'id' => $a->id,
-                'nama' => $a->nama_lengkap ?? '—',
-                'nik_masked' => $a->nik_masked ?? '—',
-                'hubungan' => $a->hubungan?->nama ?? '—',
+                'nama' => $a->nama_lengkap ?? 'Belum diisi',
+                'nik_masked' => $a->nik_masked ?? 'Belum diisi',
+                'hubungan' => $a->hubungan?->nama ?? 'Belum diisi',
                 'is_kepala' => (int) $a->id_hubungan === RefHubungan::KEPALA,
                 'jenis_kelamin' => $a->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan',
                 'jk_kode' => $a->jenis_kelamin,
                 'umur' => $a->tanggal_lahir ? (int) $a->tanggal_lahir->diffInYears(now()) : null,
-                'tanggal_lahir' => $a->tanggal_lahir?->translatedFormat('d M Y') ?? '—',
-                'pendidikan' => $a->pendidikan?->nama ?? '—',
-                'pekerjaan' => $a->pekerjaan?->nama ?? '—',
+                'tanggal_lahir' => $a->tanggal_lahir?->translatedFormat('d M Y') ?? 'Belum diisi',
+                'pendidikan' => $a->pendidikan?->nama ?? 'Belum diisi',
+                'pekerjaan' => $a->pekerjaan?->nama ?? 'Belum diisi',
                 'status' => $a->status_kependudukan ?? 'menetap',
                 'id_keluarga' => $a->id_keluarga,
                 'kepala_keluarga' => $keluarga?->kepala?->nama_lengkap ?? 'Belum ada Kepala Keluarga',
-                'no_kk_masked' => $keluarga?->no_kk_masked ?? '—',
-                'wilayah' => $keluarga?->wilayah?->alamatLengkap() ?? '—',
+                'no_kk_masked' => $keluarga?->no_kk_masked ?? 'Belum diisi',
+                'wilayah' => $keluarga?->wilayah?->alamatLengkap() ?? 'Belum diisi',
                 'wilayah_singkat' => $infoWilayah['rt_rw'],
                 'wilayah_daerah' => $infoWilayah['daerah'],
-                'alamat' => $keluarga?->alamat ?? '—',
+                'alamat' => $keluarga?->alamat ?? 'Belum diisi',
                 'total_sekeluarga' => count($anggotaSekeluarga),
                 'anggota_sekeluarga' => $anggotaSekeluarga,
                 'url_kk' => $a->id_keluarga ? KeluargaResource::getUrl('view', ['record' => $a->id_keluarga]) : '#',
@@ -901,7 +901,7 @@ class RingkasanWidget extends Widget
                     $query->where('tanggal_lahir', '<=', now()->subYears(18))
                         ->where('tanggal_lahir', '>', now()->subYears(60));
 
-                    return 'Warga Usia Produktif (18–59 Tahun)';
+                    return 'Warga Usia Produktif (18 sampai 59 Tahun)';
                 })(),
                 default => 'Daftar Warga',
             };
@@ -969,7 +969,7 @@ class RingkasanWidget extends Widget
     protected function formatWilayahRingkas(?Wilayah $rt): array
     {
         if ($rt === null) {
-            return ['rt_rw' => '—', 'daerah' => ''];
+            return ['rt_rw' => '', 'daerah' => ''];
         }
 
         $ancestors = $rt->ancestors()->keyBy('level');

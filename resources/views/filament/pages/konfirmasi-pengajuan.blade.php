@@ -16,7 +16,7 @@
     <div class="space-y-6" x-data="{ tampilRincian: true }">
         {{-- Kartu Konfirmasi Utama --}}
         <div class="rounded-2xl border {{ $sudahDitolak ? 'border-rose-200' : 'border-primary-200' }} bg-white shadow-sm overflow-hidden">
-            <div class="bg-gradient-to-r {{ $sudahDitolak ? 'from-rose-50 via-red-50/70 to-white border-rose-100' : 'from-primary-50 via-[#f4f9ff] to-white border-[#dce8f6]' }} px-6 py-6 border-b">
+            <div class="{{ $sudahDitolak ? 'bg-rose-50 border-rose-100' : 'bg-primary-50 border-[#dce8f6]' }} px-6 py-6 border-b">
                 <div class="flex flex-col sm:flex-row sm:items-start gap-4">
                     <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl {{ $sudahDitolak ? 'bg-rose-600' : 'bg-primary-600' }} text-white shadow-sm">
                         @if($sudahDitolak)
@@ -34,7 +34,7 @@
                         <div class="flex flex-wrap items-center gap-2">
                             @if($sudahDisetujui)
                                 <span class="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-                                    Terverifikasi &amp; Disahkan Desa
+                                    Terverifikasi dan Disahkan Desa
                                 </span>
                             @elseif($sudahDitolak)
                                 <span class="inline-flex items-center rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
@@ -56,13 +56,13 @@
                             @endif
                         </div>
 
-                        <h2 class="mt-2 text-lg sm:text-xl font-bold text-gray-900">
+                        <h2 class="mt-2 text-lg font-bold text-gray-900">
                             @if($sudahDisetujui)
-                                Verifikasi Berhasil &amp; Perubahan Sudah Masuk Data Resmi
+                                Verifikasi Berhasil dan Perubahan Sudah Masuk Data Resmi
                             @elseif($sudahDitolak)
                                 Pengajuan Perubahan Ditolak
                             @else
-                                Perubahan Anda Berhasil Diajukan &amp; Menunggu Verifikasi
+                                Perubahan Anda Berhasil Diajukan dan Menunggu Verifikasi
                             @endif
                         </h2>
 
@@ -143,7 +143,7 @@
                     <div class="rounded-2xl border border-gray-200 bg-white shadow-xs overflow-hidden">
                         <div class="px-5 py-3.5 bg-gray-50 border-b border-gray-200 flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
-                                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">
+                                <span class="text-xs font-bold text-gray-500">
                                     Rincian Pengajuan {{ $jumlahTiket > 1 ? '#'.($index + 1) : '' }}
                                 </span>
                                 <span class="inline-flex items-center rounded-md bg-primary-50 px-2 py-0.5 text-xs font-semibold text-primary-800 border border-primary-200">
@@ -167,7 +167,7 @@
         @else
             <div class="rounded-xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-600">
                 Tidak ada rincian tiket spesifik yang dipilih. Silakan buka halaman
-                <a href="{{ $urlValidasi }}" wire:navigate class="font-semibold text-primary-700 hover:underline">Validasi &amp; Persetujuan</a>
+                <a href="{{ $urlValidasi }}" wire:navigate class="font-semibold text-primary-700 hover:underline">Validasi</a>
                 untuk memantau seluruh riwayat pengajuan Anda.
             </div>
         @endif

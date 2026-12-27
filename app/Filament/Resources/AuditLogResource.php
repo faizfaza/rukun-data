@@ -171,7 +171,7 @@ class AuditLogResource extends Resource
                     ->default('Sistem / Tamu'),
                 TextColumn::make('pengguna.wilayah.nama')
                     ->label('Wilayah Penugasan')
-                    ->default('—'),
+                    ->default('Tanpa penugasan'),
                 TextColumn::make('aksi')
                     ->label('Aksi')
                     ->badge()
@@ -192,12 +192,12 @@ class AuditLogResource extends Resource
                         default => ucfirst($state),
                     }),
                 TextColumn::make('nama_tabel')
-                    ->label('Objek / Modul')
+                    ->label('Objek')
                     ->badge()
                     ->color('gray')
                     ->formatStateUsing(fn (string $state): string => AuditFormatter::labelTabel($state)),
                 TextColumn::make('ringkasan_aktivitas')
-                    ->label('Rincian Aktivitas (Klik baris untuk detail)')
+                    ->label('Rincian')
                     ->wrap()
                     ->getStateUsing(fn (AuditLog $record): string => AuditFormatter::describe($record)['ringkasan']),
                 TextColumn::make('id_record')
@@ -231,13 +231,13 @@ class AuditLogResource extends Resource
             ])
             ->actions([
                 Action::make('lihatRincian')
-                    ->label('Rincian & Arsip')
+                    ->label('Rincian')
                     ->icon('heroicon-o-eye')
                     ->iconButton()
-                    ->tooltip('Rincian & Arsip')
+                    ->tooltip('Lihat rincian')
                     ->color('primary')
                     ->modalHeading(fn (AuditLog $record): string => 'Rincian Log Aktivitas · '.AuditFormatter::labelTabel((string) $record->nama_tabel))
-                    ->modalDescription(fn (AuditLog $record): string => 'Dicatat pada '.($record->waktu?->format('d M Y H:i:s') ?? '—').' oleh '.($record->pengguna?->name ?? 'Sistem / Tamu'))
+                    ->modalDescription(fn (AuditLog $record): string => 'Dicatat pada '.($record->waktu?->format('d M Y H:i:s') ?? 'Belum diisi').' oleh '.($record->pengguna?->name ?? 'Sistem / Tamu'))
                     ->modalWidth('4xl')
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel('Tutup Rincian')

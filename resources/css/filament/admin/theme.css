@@ -64,7 +64,7 @@
     --rd-radius-xl: 14px;
     --rd-radius-lg: 10px;
     --rd-radius-md: 8px;
-    --rd-shadow-card: 0 3px 10px -2px rgb(15 38 67 / 0.08), 0 1px 3px rgb(15 38 67 / 0.05);
+    --rd-shadow-card: none;
     --rd-shadow-btn: 0 2px 5px rgb(15 38 67 / 0.11), 0 1px 2px rgb(15 38 67 / 0.07);
     --rd-shadow-pop: 0 12px 32px -12px rgb(15 38 67 / 0.24);
     --rd-ease: cubic-bezier(0.4, 0, 0.2, 1);
@@ -142,7 +142,7 @@ html.fi {
 .fi-sidebar-header .fi-logo {
     align-items: center;
     color: var(--rd-ink);
-    font-size: 0.95rem;
+    font-size: 1rem;
     font-weight: 600;
     letter-spacing: -0.02em;
     gap: 0.55rem;
@@ -164,11 +164,9 @@ html.fi {
 
 .fi-sidebar-group-label {
     color: var(--rd-sidebar-muted);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.08em;
     padding-inline: 0.6rem;
-    text-transform: uppercase;
 }
 
 .fi-sidebar-group-btn {
@@ -358,7 +356,7 @@ body:has([data-panduan-sorot="pengguna"]) .fi-sidebar-item-btn[href$="/pengguna"
 
 .fi-sidebar .fi-user-menu-trigger-text {
     color: #ffffff;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0;
 }
@@ -420,7 +418,7 @@ body:has([data-panduan-sorot="pengguna"]) .fi-sidebar-item-btn[href$="/pengguna"
 
 .fi-topbar .fi-user-menu-trigger-text {
     color: var(--rd-ink);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0;
 }
@@ -440,7 +438,7 @@ body:has([data-panduan-sorot="pengguna"]) .fi-sidebar-item-btn[href$="/pengguna"
 
 .fi-header-heading {
     color: var(--rd-ink);
-    font-size: clamp(1.25rem, 1.15rem + 0.3vw, 1.4rem);
+    font-size: 1.5rem;
     font-weight: 600;
     letter-spacing: -0.02em;
     line-height: 1.25;
@@ -448,7 +446,7 @@ body:has([data-panduan-sorot="pengguna"]) .fi-sidebar-item-btn[href$="/pengguna"
 
 .fi-header-subheading {
     color: var(--rd-muted);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     line-height: 1.5;
 }
 
@@ -474,13 +472,13 @@ body:has([data-panduan-sorot="pengguna"]) .fi-sidebar-item-btn[href$="/pengguna"
 }
 
 .fi-section {
-    border: 1.5px solid var(--rd-line-strong) !important;
+    border: 1px solid var(--rd-line-strong) !important;
     overflow: hidden;
 }
 
 .fi-section-header {
     background-color: #f8faf9;
-    border-bottom: 1.5px solid var(--rd-line);
+    border-bottom: 1px solid var(--rd-line);
     padding: 0.9rem 1.15rem;
 }
 
@@ -504,78 +502,140 @@ body:has([data-panduan-sorot="pengguna"]) .fi-sidebar-item-btn[href$="/pengguna"
     align-items: stretch !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 1.5rem !important;
+    gap: 0.75rem !important;
     grid-template-columns: minmax(0, 1fr) !important;
     width: 100% !important;
 }
 
 .fi-fo-repeater-item,
 .fi-in-repeatable-item {
-    background-color: #ffffff !important;
-    border: 2px solid #94a3b8 !important;
-    border-left: 6px solid var(--rd-primary) !important;
-    border-radius: var(--rd-radius-xl) !important;
-    box-shadow: 0 4px 12px rgb(15 23 42 / 0.07) !important;
+    background-color: var(--rd-surface) !important;
+    border: 1px solid var(--rd-line-strong) !important;
+    border-radius: var(--rd-radius-lg) !important;
+    box-shadow: none !important;
     box-sizing: border-box !important;
     overflow: hidden;
     width: 100% !important;
 }
 
 .fi-in-repeatable-item {
-    padding: 1.25rem !important;
+    padding: 1rem !important;
+}
+
+/* Judul anggota yang panjang turun baris, bukan melebarkan kartu di HP. */
+.fi-fo-repeater,
+.fi-fo-repeater-items {
+    grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.fi-fo-repeater-item-header-label.fi-truncated {
+    overflow: visible;
+    white-space: normal;
 }
 
 .fi-fo-repeater-item-header {
     background-color: var(--rd-primary-faint) !important;
-    border-bottom: 1.5px solid var(--rd-primary-border) !important;
-    padding: 0.85rem 1.15rem !important;
+    padding: 0.75rem 1rem !important;
 }
 
 .fi-fo-repeater-item-header-label {
     color: var(--rd-primary) !important;
-    font-size: 0.95rem !important;
-    font-weight: 700 !important;
-    letter-spacing: -0.01em;
-}
-
-.fi-fo-repeater-item-content {
-    border-top: 0 !important;
-    padding: 1.25rem 1.25rem !important;
-}
-
-/* Sub-section di dalam kartu anggota (Pendidikan berjalan, Perkawinan, Administrasi, Profil tambahan) */
-.fi-fo-repeater-item .fi-section,
-.fi-in-repeatable-item .fi-section {
-    background-color: #f8fafc !important;
-    border: 1.5px solid #cbd5e1 !important;
-    border-left: 4px solid #64748b !important;
-    border-radius: var(--rd-radius-lg) !important;
-    box-shadow: none !important;
-    margin-top: 0.35rem;
-}
-
-.fi-fo-repeater-item .fi-section-header,
-.fi-in-repeatable-item .fi-section-header {
-    background-color: #f1f5f9 !important;
-    border-bottom: 1px solid #cbd5e1 !important;
-    padding: 0.7rem 1rem !important;
-}
-
-.fi-fo-repeater-item .fi-section.fi-collapsed .fi-section-header,
-.fi-in-repeatable-item .fi-section.fi-collapsed .fi-section-header {
-    border-bottom: 0 !important;
-}
-
-.fi-fo-repeater-item .fi-section-header-heading,
-.fi-in-repeatable-item .fi-section-header-heading {
-    color: #1e293b !important;
     font-size: 0.875rem !important;
     font-weight: 600 !important;
 }
 
+.fi-fo-repeater-item-content {
+    border-top: 1px solid var(--rd-primary-border) !important;
+    padding: 1rem !important;
+}
+
+/* Baris ekonomi dan aset: tanpa kartu, tombol hapus di kanan kolom isian. */
+.rd-tanpa-judul .fi-fo-repeater-item {
+    border: 0 !important;
+    border-radius: 0 !important;
+    overflow: visible;
+    position: relative;
+}
+
+.rd-tanpa-judul .fi-fo-repeater-item-header {
+    background-color: transparent !important;
+    inset-block-start: 1.75rem;
+    inset-inline-end: 0;
+    padding: 0.5rem 0 !important;
+    position: absolute;
+    z-index: 1;
+}
+
+.rd-tanpa-judul .fi-fo-repeater-item-content {
+    border-top: 0 !important;
+    padding: 0 2.5rem 0 0 !important;
+}
+
+.rd-tanpa-judul .fi-in-repeatable-item {
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+}
+
+@media (max-width: 639px) {
+    .fi-header-heading,
+    .fi-header-subheading {
+        text-align: center;
+        width: 100%;
+    }
+}
+
+/* Bagian di dalam kartu anggota dipisah garis, bukan kartu lagi. */
+.fi-fo-repeater-item .fi-section,
+.fi-in-repeatable-item .fi-section {
+    background-color: transparent !important;
+    border: 0 !important;
+    border-top: 1px solid var(--rd-line) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+.fi-fo-repeater-item .fi-section-header,
+.fi-in-repeatable-item .fi-section-header {
+    background-color: transparent !important;
+    border-bottom: 0 !important;
+    padding: 0.75rem 0 !important;
+}
+
+.fi-fo-repeater-item .fi-section-content,
+.fi-in-repeatable-item .fi-section-content {
+    padding: 0.75rem 0 !important;
+}
+
+.fi-fo-repeater-item .fi-section-header-heading,
+.fi-in-repeatable-item .fi-section-header-heading {
+    color: var(--rd-ink) !important;
+    font-size: 0.875rem !important;
+    font-weight: 600 !important;
+}
+
+/* Detail keluarga: satu baris ringkas per anggota, rincian dibuka saat perlu. */
+.rd-daftar-anggota .fi-in-repeatable-item {
+    padding: 0 1rem !important;
+}
+
+.rd-daftar-anggota .fi-in-repeatable-item > * > * > .fi-section,
+.rd-daftar-anggota .fi-in-repeatable-item .fi-section:not(.fi-section .fi-section .fi-section) {
+    border-top: 0 !important;
+}
+
+.fi-body sup {
+    font-size: 0.75rem;
+}
+
+.fi-ta-placeholder,
+.fi-in-placeholder {
+    color: var(--rd-muted) !important;
+}
+
 .fi-section-header-description {
     color: var(--rd-muted);
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     line-height: 1.45;
 }
 
@@ -610,7 +670,7 @@ body:has([data-panduan-sorot="pengguna"]) .fi-sidebar-item-btn[href$="/pengguna"
 
 .fi-ta-header-heading {
     color: var(--rd-ink);
-    font-size: 0.95rem;
+    font-size: 1rem;
     font-weight: 600;
     letter-spacing: -0.01em;
 }
@@ -776,7 +836,7 @@ body:has([data-panduan-sorot="pengguna"]) .fi-sidebar-item-btn[href$="/pengguna"
 .fi-fo-field-wrp-label,
 .fi-fo-field-wrp-label span {
     color: var(--rd-ink);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
 }
 
@@ -793,7 +853,7 @@ body:has([data-panduan-sorot="pengguna"]) .fi-sidebar-item-btn[href$="/pengguna"
 
 .fi-btn {
     border-radius: var(--rd-radius-md);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     gap: 0.45rem;
     letter-spacing: 0;
@@ -934,7 +994,7 @@ body:has([data-panduan-sorot="pengguna"]) .fi-sidebar-item-btn[href$="/pengguna"
 }
 
 .fi-tabs-item .fi-tabs-item-label {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
 }
 
@@ -995,7 +1055,7 @@ body:has([data-panduan-sorot="pengguna"]) .fi-sidebar-item-btn[href$="/pengguna"
     box-shadow: inset 0 0 0 1px var(--rd-line);
     color: var(--rd-ink-soft);
     display: inline-flex;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     gap: 0.35rem;
     padding: 0.4rem 0.7rem;
@@ -1036,6 +1096,24 @@ body:has([data-panduan-sorot="pengguna"]) .fi-sidebar-item-btn[href$="/pengguna"
     color: var(--rd-primary);
 }
 
+/* Jejak lokasi: tautan teks, bukan pil. */
+.rd-remah {
+    color: var(--rd-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+a.rd-remah:hover,
+button.rd-remah:hover {
+    color: var(--rd-primary);
+    text-decoration: underline;
+}
+
+.rd-remah.rd-remah-aktif {
+    color: var(--rd-ink);
+    font-weight: 600;
+}
+
 .rd-mini-stat {
     background-color: var(--rd-surface-muted);
     border-radius: var(--rd-radius-md);
@@ -1048,15 +1126,13 @@ body:has([data-panduan-sorot="pengguna"]) .fi-sidebar-item-btn[href$="/pengguna"
 
 .rd-mini-stat-label {
     color: var(--rd-muted);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
 }
 
 .rd-mini-stat-value {
     color: var(--rd-ink);
-    font-size: 1.2rem;
+    font-size: 1.125rem;
     font-variant-numeric: tabular-nums;
     font-weight: 600;
     letter-spacing: -0.02em;
@@ -1073,7 +1149,7 @@ body:has([data-panduan-sorot="pengguna"]) .fi-sidebar-item-btn[href$="/pengguna"
     border-radius: var(--rd-radius-md);
     box-shadow: 0 0 0 1px var(--rd-line-strong);
     color: var(--rd-ink);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     padding: 0.55rem 0.85rem 0.55rem 2.4rem;
     transition: box-shadow 140ms var(--rd-ease);
     width: 100%;
@@ -1093,10 +1169,8 @@ body:has([data-panduan-sorot="pengguna"]) .fi-sidebar-item-btn[href$="/pengguna"
 .rd-filter-label {
     color: var(--rd-muted);
     display: block;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
 }
 
 .rd-select {
@@ -1104,7 +1178,7 @@ body:has([data-panduan-sorot="pengguna"]) .fi-sidebar-item-btn[href$="/pengguna"
     border-radius: var(--rd-radius-md);
     box-shadow: 0 0 0 1px var(--rd-line-strong);
     color: var(--rd-ink);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     padding: 0.55rem 2rem 0.55rem 0.85rem;
     transition: box-shadow 140ms var(--rd-ease);
     width: 100%;
@@ -1215,37 +1289,26 @@ body:has([data-panduan-sorot="pengguna"]) .fi-sidebar-item-btn[href$="/pengguna"
     box-shadow: var(--rd-shadow-card);
     display: flex;
     flex-direction: column;
-    gap: 0.9rem;
-    min-height: 7.75rem;
+    cursor: pointer;
+    gap: 0.75rem;
     padding: 1rem;
-    position: relative;
+    text-align: start;
+    width: 100%;
     transition: border-color 140ms var(--rd-ease);
 }
 
 .rd-stat-card:hover {
-    border-color: var(--rd-line-strong);
+    border-color: var(--rd-primary);
 }
 
-.rd-stat-icon {
-    align-items: center;
-    background-color: var(--rd-primary-soft);
-    border-radius: var(--rd-radius-md);
-    box-shadow: inset 0 0 0 1px var(--rd-primary-border);
-    color: var(--rd-primary);
-    display: inline-flex;
-    height: 2.15rem;
-    justify-content: center;
-    width: 2.15rem;
-}
-
-.rd-stat-icon .fi-icon {
-    height: 1.05rem;
-    width: 1.05rem;
+.rd-stat-card:focus-visible {
+    outline: 2px solid var(--rd-primary);
+    outline-offset: 2px;
 }
 
 .rd-stat-value {
     color: var(--rd-ink);
-    font-size: clamp(1.4rem, 1.25rem + 0.35vw, 1.65rem);
+    font-size: 1.75rem;
     font-variant-numeric: tabular-nums;
     font-weight: 600;
     letter-spacing: -0.03em;
@@ -1254,16 +1317,15 @@ body:has([data-panduan-sorot="pengguna"]) .fi-sidebar-item-btn[href$="/pengguna"
 
 .rd-stat-label {
     color: var(--rd-ink-soft);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
-    margin-top: 0.35rem;
 }
 
 .rd-stat-desc {
     color: var(--rd-muted);
     font-size: 0.75rem;
     line-height: 1.45;
-    margin-top: 0.15rem;
+    margin-top: 0.35rem;
 }
 
 .rd-stat-delta {
@@ -1336,34 +1398,12 @@ body:has([data-panduan-sorot="pengguna"]) .fi-sidebar-item-btn[href$="/pengguna"
     gap: 0.9rem;
 }
 
-.rd-dash-section-head {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    padding-bottom: 0.55rem;
-    border-bottom: 1px solid var(--rd-line);
-}
-
-.rd-dash-eyebrow {
-    font-size: 0.6875rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--rd-primary);
-}
-
 .rd-dash-section-title {
-    font-size: 1.05rem;
+    font-size: 1.125rem;
     font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--rd-ink);
     line-height: 1.3;
-}
-
-.rd-dash-section-sub {
-    font-size: 0.8125rem;
-    color: var(--rd-muted);
-    line-height: 1.4;
 }
 
 .rd-dash-grid-4 {

@@ -27,20 +27,16 @@
             <section class="rd-panel">
                 <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-4">
                     <div class="flex items-center gap-3">
-                        <span class="rd-panel-icon h-9 w-9 bg-emerald-50 text-emerald-600">
-                            <x-filament::icon icon="heroicon-o-home" class="h-5 w-5" />
-                        </span>
                         <div>
                             <div class="flex items-center gap-2">
                                 <h2 class="text-base font-bold text-gray-950">{{ $rt->nama }}</h2>
-                                <span class="rd-chip rd-chip-active">RT</span>
                                 @if ($rt->aktifEfektif())
                                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Aktif
+                                        Aktif
                                     </span>
                                 @else
                                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
-                                        <span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span> Down
+                                        Nonaktif
                                     </span>
                                 @endif
                             </div>
@@ -94,7 +90,7 @@
 
                 <div class="mt-4 overflow-hidden rounded-xl border border-gray-200 bg-white">
                     <table class="w-full text-left text-sm text-gray-700">
-                        <thead class="border-b border-gray-100 bg-gray-50/75 text-xs font-bold uppercase tracking-wider text-gray-500">
+                        <thead class="border-b border-gray-100 bg-gray-50/75 text-xs font-bold text-gray-500">
                             <tr>
                                 <th class="px-4 py-3">No KK</th>
                                 <th class="px-4 py-3">Kepala Keluarga</th>
@@ -113,13 +109,13 @@
                                         </div>
                                     </td>
                                     <td class="px-4 py-3 font-medium text-gray-900">
-                                        {{ $k->kepala?->nama_lengkap ?? '—' }}
+                                        {{ $k->kepala?->nama_lengkap ?? '' }}
                                     </td>
                                     <td class="px-4 py-3 text-center">
-                                        <span class="rd-chip">{{ $k->anggota_count }} orang</span>
+                                        {{ $k->anggota_count }} orang
                                     </td>
                                     <td class="px-4 py-3 text-xs text-gray-500 max-w-xs truncate">
-                                        {{ $k->alamat ?: '—' }} {{ $k->kode_pos ? "({$k->kode_pos})" : '' }}
+                                        {{ $k->alamat ?: '' }} {{ $k->kode_pos ? "({$k->kode_pos})" : '' }}
                                     </td>
                                     <td class="px-4 py-3 text-right">
                                         <div class="inline-flex items-center gap-2">
@@ -191,7 +187,7 @@
                             <x-filament::icon icon="heroicon-m-funnel" class="h-4 w-4 {{ $this->jumlahFilterAktif > 0 ? 'text-primary-600' : 'text-gray-500' }}" />
                             <span>Filter</span>
                             @if ($this->jumlahFilterAktif > 0)
-                                <span class="flex h-5 w-5 items-center justify-center rounded-full bg-primary-600 text-[10px] font-bold text-white shadow-sm">
+                                <span class="flex h-5 w-5 items-center justify-center rounded-full bg-primary-600 text-xs font-bold text-white shadow-sm">
                                     {{ $this->jumlahFilterAktif }}
                                 </span>
                             @endif
@@ -213,7 +209,7 @@
                     <!-- Bubbles / Chips Filter yang Sedang Aktif -->
                     @if ($this->jumlahFilterAktif > 0)
                         <div class="mt-3 flex flex-wrap items-center gap-1.5 pt-1">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 mr-1">Filter Aktif:</span>
+                            <span class="text-xs font-bold text-gray-400 mr-1">Filter Aktif:</span>
 
                             @if (filled($levelFilter))
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-200">
@@ -316,7 +312,7 @@
                                 x-transition:leave="ease-in duration-150"
                                 x-transition:leave-start="opacity-100"
                                 x-transition:leave-end="opacity-0"
-                                class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm transition-opacity"
+                                class="fixed inset-0 bg-gray-900/60 transition-opacity"
                                 @click="openFilterModal = false"
                             ></div>
 
@@ -382,10 +378,10 @@
                                         <div class="rounded-xl border border-primary-100 bg-primary-50/40 p-4">
                                             <div class="flex items-center justify-between gap-2 mb-2">
                                                 <div class="flex items-center gap-2">
-                                                    <span class="flex h-5 w-5 items-center justify-center rounded-full bg-primary-600 text-[10px] font-bold text-white">
+                                                    <span class="flex h-5 w-5 items-center justify-center rounded-full bg-primary-600 text-xs font-bold text-white">
                                                         <x-filament::icon icon="heroicon-m-map-pin" class="h-3 w-3" />
                                                     </span>
-                                                    <span class="text-xs font-bold text-gray-900 uppercase tracking-wider">Filter Wilayah & RT / RW</span>
+                                                    <span class="text-xs font-bold text-gray-900">Filter wilayah</span>
                                                 </div>
                                                 @if ($this->hasGranularFilter())
                                                     <button
@@ -397,13 +393,13 @@
                                                     </button>
                                                 @endif
                                             </div>
-                                            <p class="text-[11px] text-gray-500 mb-3">
+                                            <p class="text-xs text-gray-500 mb-3">
                                                 Ketik nama/nomor wilayah yang ingin disaring. Tidak wajib berurutan (misal: cukup ketik RW untuk melihat seluruh RW 01 di semua daerah).
                                             </p>
 
                                             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                                 <label class="block space-y-1">
-                                                    <span class="text-[11px] font-semibold text-gray-700">Provinsi</span>
+                                                    <span class="text-xs font-semibold text-gray-700">Provinsi</span>
                                                     <input
                                                         type="text"
                                                         list="list-opsi-provinsi"
@@ -419,7 +415,7 @@
                                                 </label>
 
                                                 <label class="block space-y-1">
-                                                    <span class="text-[11px] font-semibold text-gray-700">Kabupaten / Kota</span>
+                                                    <span class="text-xs font-semibold text-gray-700">Kabupaten / Kota</span>
                                                     <input
                                                         type="text"
                                                         list="list-opsi-kabkota"
@@ -435,7 +431,7 @@
                                                 </label>
 
                                                 <label class="block space-y-1">
-                                                    <span class="text-[11px] font-semibold text-gray-700">Kecamatan</span>
+                                                    <span class="text-xs font-semibold text-gray-700">Kecamatan</span>
                                                     <input
                                                         type="text"
                                                         list="list-opsi-kecamatan"
@@ -451,7 +447,7 @@
                                                 </label>
 
                                                 <label class="block space-y-1">
-                                                    <span class="text-[11px] font-semibold text-gray-700">Desa / Kelurahan / Dusun</span>
+                                                    <span class="text-xs font-semibold text-gray-700">Desa / Kelurahan / Dusun</span>
                                                     <input
                                                         type="text"
                                                         list="list-opsi-desa"
@@ -467,7 +463,7 @@
                                                 </label>
 
                                                 <label class="block space-y-1">
-                                                    <span class="text-[11px] font-semibold text-gray-700">RW</span>
+                                                    <span class="text-xs font-semibold text-gray-700">RW</span>
                                                     <input
                                                         type="text"
                                                         list="list-opsi-rw"
@@ -483,7 +479,7 @@
                                                 </label>
 
                                                 <label class="block space-y-1">
-                                                    <span class="text-[11px] font-semibold text-gray-700">RT</span>
+                                                    <span class="text-xs font-semibold text-gray-700">RT</span>
                                                     <input
                                                         type="text"
                                                         list="list-opsi-rt"

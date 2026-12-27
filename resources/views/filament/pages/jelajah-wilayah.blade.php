@@ -62,13 +62,10 @@
             @endif
 
             <div @class(['flex flex-wrap items-center gap-x-2 gap-y-1.5', 'pt-4' => $tertanam])>
-                <span class="rd-panel-icon h-7 w-7">
-                    <x-filament::icon icon="heroicon-o-map-pin" class="h-3.5 w-3.5" />
-                </span>
-                <span class="text-xs font-bold uppercase tracking-[0.08em] text-gray-400">
+                <span class="text-xs font-semibold text-[var(--rd-muted)]">
                     {{ $user?->isAdminRt() ? 'Wilayah tugas' : 'Lokasi aktif' }}
                 </span>
-                <span class="rd-chip rd-chip-active">{{ $namaNode }}</span>
+                <span class="text-sm font-semibold text-gray-950">{{ $namaNode }}</span>
 
                 @if (in_array($nodeAktif->level, ['rt', 'rw'], true))
                     <a
@@ -81,15 +78,11 @@
                     </a>
                 @endif
 
-                @if ($user?->isSuperadmin() || $user?->isAdmin())
-                    <span class="rd-chip ml-auto">
-                        <x-filament::icon icon="heroicon-m-globe-alt" class="h-3.5 w-3.5" />
-                        <span>Nasional</span>
-                    </span>
-                @endif
             </div>
 
-            <p class="mt-2 pl-9 text-xs text-gray-500">{{ $this->lokasiLengkap($nodeAktif) }}</p>
+            @if ($nodeAktif->level !== 'negara')
+                <p class="mt-1 text-xs text-gray-500">{{ $this->lokasiLengkap($nodeAktif) }}</p>
+            @endif
 
             <div x-data="{ openFilterModal: false }">
                 <!-- Baris Pencarian Lintas Tingkat & Tombol Filter Pop-up -->
@@ -114,7 +107,7 @@
                         <x-filament::icon icon="heroicon-m-funnel" class="h-4 w-4 {{ $this->jumlahFilterAktif > 0 ? 'text-primary-600' : 'text-[#64748b]' }}" />
                         <span>Filter</span>
                         @if ($this->jumlahFilterAktif > 0)
-                            <span class="flex h-5 w-5 items-center justify-center rounded-full bg-primary-600 text-[10px] font-bold text-white shadow-sm">
+                            <span class="flex h-5 w-5 items-center justify-center rounded-full bg-primary-600 text-xs font-bold text-white shadow-sm">
                                 {{ $this->jumlahFilterAktif }}
                             </span>
                         @endif
@@ -136,7 +129,7 @@
                 <!-- Bubbles / Chips Filter yang Sedang Aktif -->
                 @if ($this->jumlahFilterAktif > 0)
                     <div class="mt-3 flex flex-wrap items-center gap-1.5 pt-1">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 mr-1">Filter Aktif:</span>
+                        <span class="text-xs font-bold text-gray-400 mr-1">Filter Aktif:</span>
 
                         @if (filled($statusFilter))
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-600 border border-primary-200">
@@ -224,7 +217,7 @@
 
                 @if (mb_strlen(trim($cariGlobal)) >= 2 || $this->hasGranularFilter())
                     <div class="mt-4 mb-2 flex items-center justify-between">
-                        <span class="text-xs font-bold text-gray-700 uppercase tracking-wider">
+                        <span class="text-xs font-bold text-gray-700">
                             {{ $this->hasGranularFilter() ? 'Hasil Filter Wilayah (' . count($hasilGlobal) . ')' : 'Hasil Pencarian (' . count($hasilGlobal) . ')' }}
                         </span>
                         @if ($this->hasGranularFilter())
@@ -247,13 +240,13 @@
                             >
                                 <span class="min-w-0">
                                     <span class="block truncate text-sm font-semibold text-gray-900">{{ $hasil['nama'] }}</span>
-                                    <span class="block truncate text-xs text-gray-500">{{ $hasil['chain'] ?: '—' }}</span>
+                                    <span class="block truncate text-xs text-gray-500">{{ $hasil['chain'] ?: '' }}</span>
                                 </span>
                                 <span class="flex shrink-0 items-center gap-2">
                                     @if ($hasil['status'] !== 'active')
                                         <span class="rd-chip border-rose-200 bg-rose-50 text-rose-700">{{ $hasil['status_label'] }}</span>
                                     @endif
-                                    <span class="rd-chip">{{ $hasil['level'] }}</span>
+                                    <span class="text-xs text-gray-500">{{ $hasil['level'] }}</span>
                                     <x-filament::icon icon="heroicon-m-chevron-right" class="h-4 w-4 text-gray-300 group-hover:text-gray-500" />
                                 </span>
                             </button>
@@ -284,7 +277,7 @@
                             x-transition:leave="ease-in duration-150"
                             x-transition:leave-start="opacity-100"
                             x-transition:leave-end="opacity-0"
-                            class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm transition-opacity"
+                            class="fixed inset-0 bg-gray-900/60 transition-opacity"
                             @click="openFilterModal = false"
                         ></div>
 
@@ -338,10 +331,10 @@
                                     <div class="rounded-xl border border-primary-100 bg-primary-50/40 p-4">
                                         <div class="flex items-center justify-between gap-2 mb-2">
                                             <div class="flex items-center gap-2">
-                                                <span class="flex h-5 w-5 items-center justify-center rounded-full bg-primary-600 text-[10px] font-bold text-white">
+                                                <span class="flex h-5 w-5 items-center justify-center rounded-full bg-primary-600 text-xs font-bold text-white">
                                                     <x-filament::icon icon="heroicon-m-map-pin" class="h-3 w-3" />
                                                 </span>
-                                                <span class="text-xs font-bold text-gray-900 uppercase tracking-wider">Filter Wilayah & RT / RW</span>
+                                                <span class="text-xs font-bold text-gray-900">Filter wilayah</span>
                                             </div>
 
                                             @if ($this->hasGranularFilter())
@@ -362,13 +355,13 @@
                                                 </button>
                                             @endif
                                         </div>
-                                        <p class="text-[11px] text-gray-500 mb-3">
+                                        <p class="text-xs text-gray-500 mb-3">
                                             Ketik nama/nomor wilayah yang ingin disaring. Tidak wajib berurutan (misal: cukup ketik RW untuk melihat seluruh RW 01 di semua daerah).
                                         </p>
 
                                         <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                                             <label class="block space-y-1">
-                                                <span class="text-[11px] font-semibold text-gray-700">Provinsi</span>
+                                                <span class="text-xs font-semibold text-gray-700">Provinsi</span>
                                                 <input
                                                     type="text"
                                                     list="list-opsi-warga-provinsi"
@@ -384,7 +377,7 @@
                                             </label>
 
                                             <label class="block space-y-1">
-                                                <span class="text-[11px] font-semibold text-gray-700">Kabupaten / Kota</span>
+                                                <span class="text-xs font-semibold text-gray-700">Kabupaten / Kota</span>
                                                 <input
                                                     type="text"
                                                     list="list-opsi-warga-kabkota"
@@ -400,7 +393,7 @@
                                             </label>
 
                                             <label class="block space-y-1">
-                                                <span class="text-[11px] font-semibold text-gray-700">Kecamatan</span>
+                                                <span class="text-xs font-semibold text-gray-700">Kecamatan</span>
                                                 <input
                                                     type="text"
                                                     list="list-opsi-warga-kecamatan"
@@ -416,7 +409,7 @@
                                             </label>
 
                                             <label class="block space-y-1">
-                                                <span class="text-[11px] font-semibold text-gray-700">Desa / Kelurahan / Dusun</span>
+                                                <span class="text-xs font-semibold text-gray-700">Desa / Kelurahan / Dusun</span>
                                                 <input
                                                     type="text"
                                                     list="list-opsi-warga-desa"
@@ -432,7 +425,7 @@
                                             </label>
 
                                             <label class="block space-y-1">
-                                                <span class="text-[11px] font-semibold text-gray-700">RW</span>
+                                                <span class="text-xs font-semibold text-gray-700">RW</span>
                                                 <input
                                                     type="text"
                                                     list="list-opsi-warga-rw"
@@ -448,7 +441,7 @@
                                             </label>
 
                                             <label class="block space-y-1">
-                                                <span class="text-[11px] font-semibold text-gray-700">RT</span>
+                                                <span class="text-xs font-semibold text-gray-700">RT</span>
                                                 <input
                                                     type="text"
                                                     list="list-opsi-warga-rt"
@@ -501,15 +494,15 @@
                         </div>
 
                         @if ($campurLevel)
-                            <span class="rd-chip">Dusun & RW langsung</span>
+                            <span class="text-xs text-gray-500">Dusun dan RW langsung</span>
                         @endif
                     </div>
 
-                    <div class="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
+                    <div @class(['mt-3 flex flex-wrap items-center gap-1.5 text-xs', 'hidden' => count($this->rantai()) < 2 && collect($leluhurAwal)->where('level', '!=', 'negara')->isEmpty()])>
                         @foreach ($leluhurAwal as $leluhur)
                             @continue($leluhur->level === 'negara')
                             <span wire:key="leluhur-{{ $leluhur->id }}" class="inline-flex items-center gap-1.5">
-                                <span class="rd-chip">{{ $leluhur->nama }}</span>
+                                <span class="rd-remah">{{ $leluhur->nama }}</span>
                                 <span class="text-gray-300">›</span>
                             </span>
                         @endforeach
@@ -522,13 +515,13 @@
                                         type="button"
                                         wire:click="kembaliKe({{ $i }})"
                                         title="Kembali ke {{ $nama }}"
-                                        class="rd-chip"
+                                        class="rd-remah"
                                     >
                                         {{ $nama }}
                                     </button>
                                     <span class="text-gray-300">›</span>
                                 @else
-                                    <span class="rd-chip rd-chip-active">{{ $nama }}</span>
+                                    <span class="rd-remah rd-remah-aktif">{{ $nama }}</span>
                                 @endif
                             </span>
                         @endforeach
@@ -558,7 +551,7 @@
                         @foreach ($grup as $g)
                             <div>
                                 @if ($g['judul'] !== null)
-                                    <div class="mb-2 flex items-center justify-between px-1 text-xs font-bold uppercase tracking-[0.08em] text-gray-500">
+                                    <div class="mb-2 flex items-center justify-between px-1 text-xs font-bold text-gray-500">
                                         <span>{{ $g['judul'] }}</span>
                                         <span>{{ $g['opsi']->count() }}</span>
                                     </div>
@@ -599,7 +592,7 @@
                                                     <span class="rd-chip border-amber-200 bg-amber-50 text-amber-700">Induk Down</span>
                                                 @endif
                                                 @if ($h !== null)
-                                                    <span class="rd-chip">{{ $h['label'] }}</span>
+                                                    <span class="text-xs text-gray-500">{{ $h['label'] }}</span>
                                                 @endif
                                                 <x-filament::icon icon="heroicon-m-chevron-right" class="h-4 w-4 text-gray-300 transition group-hover:translate-x-0.5 group-hover:text-gray-500" />
                                             </span>
@@ -634,8 +627,7 @@
             <x-filament::section class="rd-table-section">
                 <x-slot name="heading">
                     <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-[0.95rem] font-bold tracking-tight text-gray-950">Keluarga di {{ $rt->nama }}</span>
-                        <span class="rd-chip">RT</span>
+                        <span class="text-base font-bold tracking-tight text-gray-950">Keluarga di {{ $rt->nama }}</span>
                     </div>
                 </x-slot>
 

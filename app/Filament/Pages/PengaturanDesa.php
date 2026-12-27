@@ -24,7 +24,7 @@ class PengaturanDesa extends Page implements HasForms
 
     protected static ?string $navigationLabel = 'Pengaturan Desa';
 
-    protected static ?string $title = 'Pengaturan & Kustomisasi Desa';
+    protected static ?string $title = 'Pengaturan Desa';
 
     protected static ?string $slug = 'pengaturan-desa';
 
@@ -114,7 +114,6 @@ class PengaturanDesa extends Page implements HasForms
         $isGlobal = (bool) ($user?->isSuperadmin() || $user?->isAdmin());
 
         $warnaOptions = [];
-        $warnaDescriptions = [];
         foreach (Wilayah::PALET_WARNA_DESA as $key => $info) {
             $warnaOptions[$key] = new HtmlString(
                 '<span class="inline-flex items-center gap-2 font-semibold text-gray-900">'
@@ -122,18 +121,16 @@ class PengaturanDesa extends Page implements HasForms
                 .e($info['label'])
                 .'</span>'
             );
-            $warnaDescriptions[$key] = $info['desc'];
         }
 
         return $schema
             ->components([
-                Section::make('Pilih Desa Klien (Khusus Penyedia Jasa / Superadmin)')
-                    ->description('Sebagai penyedia jasa, Anda dapat memilih desa mana yang ingin dikonfigurasi atau dikustomisasi.')
-                    ->icon('heroicon-o-building-office-2')
+                Section::make('Pilih desa')
+                    ->description('Hanya terlihat oleh Superadmin dan Admin.')
                     ->visible($isGlobal)
                     ->schema([
                         Select::make('desa_id')
-                            ->label('Desa / Kelurahan')
+                            ->label('Desa atau kelurahan')
                             ->options(function (): array {
                                 $ids = Wilayah::idDesaKlienAktif();
                                 if ($this->desaId && ! in_array($this->desaId, $ids, true)) {
@@ -175,91 +172,85 @@ class PengaturanDesa extends Page implements HasForms
                             }),
                     ]),
 
-                Section::make('1. Identitas & Pemerintahan Desa')
-                    ->description('Informasi resmi desa yang ditampilkan pada bagian kiri sidebar dashboard serta kop surat cetak KK dan rekap warga.')
-                    ->icon('heroicon-o-identification')
+                Section::make('Identitas desa')
+                    ->description('Tampil di sidebar dan di kop dokumen cetak.')
                     ->schema([
                         TextInput::make('nama_tampilan')
-                            ->label('Nama Tampilan Desa di Sidebar')
+                            ->label('Nama desa')
                             ->placeholder('Contoh: Desa Bojongsoang')
                             ->required()
                             ->maxLength(100),
 
                         TextInput::make('slogan')
-                            ->label('Subjudul / Slogan Desa')
+                            ->label('Slogan')
                             ->placeholder('Contoh: Sistem Informasi Kependudukan Desa')
                             ->maxLength(120),
 
                         TextInput::make('nama_kepala_desa')
-                            ->label('Nama Kepala Desa / Lurah')
+                            ->label('Nama kepala desa atau lurah')
                             ->placeholder('Contoh: H. Sutiyo Wibowo, S.Sos.')
-                            ->helperText('Ditampilkan pada bagian pengesahan & tanda tangan dokumen cetak.')
+                            ->helperText('Tampil di bagian tanda tangan dokumen cetak.')
                             ->maxLength(120),
 
                         TextInput::make('nip_kepala_desa')
-                            ->label('NIP / Nomor Induk Kepala Desa (Opsional)')
+                            ->label('NIP kepala desa (opsional)')
                             ->placeholder('Contoh: 19780512 200501 1 004')
                             ->maxLength(50),
 
                         TextInput::make('alamat_kantor')
-                            ->label('Alamat Kantor Pemerintahan Desa')
+                            ->label('Alamat kantor desa')
                             ->placeholder('Contoh: Jl. Raya Bojongsoang No. 1, Kab. Bandung')
                             ->maxLength(255),
 
                         TextInput::make('telepon_desa')
-                            ->label('Telepon / Kontak Pelayanan Desa')
+                            ->label('Telepon')
                             ->placeholder('Contoh: (022) 7561234 / 0812-3456-7890')
                             ->maxLength(50),
                     ])
                     ->columns(2),
 
-                Section::make('2. Kustomisasi Tampilan & Tema Warna Desa')
-                    ->description('Pilih warna aksen utama untuk dashboard desa ini (berlaku untuk Admin Desa, Admin RW, dan Admin RT di bawah desa ini). Palet telah dikurasi oleh penyedia jasa agar tetap kontras dan nyaman dibaca.')
-                    ->icon('heroicon-o-swatch')
+                Section::make('Warna tema')
+                    ->description('Berlaku untuk Admin Desa, Admin RW, dan Admin RT di desa ini.')
                     ->schema([
                         Radio::make('warna_tema')
-                            ->label('Palet Warna Tema Desa')
+                            ->label('Warna')
                             ->options($warnaOptions)
-                            ->descriptions($warnaDescriptions)
                             ->default(Wilayah::WARNA_TEMA_BAWAAN)
                             ->required()
                             ->columns(2),
                     ]),
 
-                Section::make('3. Kebijakan Validasi Berjenjang & Privasi Data Desa')
-                    ->description('Atur aturan operasional verifikasi perubahan data serta visibilitas data sensitif di tingkat RW.')
-                    ->icon('heroicon-o-shield-check')
+                Section::make('Validasi dan privasi')
                     ->schema([
                         Toggle::make('wajib_validasi_berjenjang')
-                            ->label('Wajibkan Verifikasi / Approval Berjenjang (RT → RW → Desa)')
-                            ->helperText('Jika aktif, setiap penambahan keluarga, perubahan data/aset/status, dan mutasi pindah dari Admin RT akan masuk ke antrean Validasi RW lalu disahkan oleh Admin Desa.')
+                            ->label('Perubahan data harus disetujui RW lalu desa')
+                            ->helperText('Berlaku untuk penambahan, perubahan, dan pindah yang diajukan Admin RT.')
                             ->default(true),
 
                         Toggle::make('rw_lihat_penuh')
-                            ->label('Izinkan Admin RW Melihat NIK & Nomor KK Secara Penuh (Tanpa Sensor)')
-                            ->helperText('Secara bawaan, NIK dan No KK disamarkan bagi Admin RW demi privasi warga. Aktifkan bila Kepala Desa mengizinkan Ketua RW melihat digit penuh.')
+                            ->label('Admin RW boleh melihat NIK dan No KK lengkap')
+                            ->helperText('Jika mati, sebagian angkanya disamarkan. Aktifkan hanya dengan izin Kepala Desa.')
                             ->default(false),
                     ]),
 
-                Section::make('4. Jadwal Arsip Snapshot Berkala & Dataset Latih (Otomatis)')
-                    ->description('Sistem secara otomatis memotret (mengarsipkan) kondisi utuh seluruh warga desa setiap melewati interval jam yang ditentukan apabila terdapat perubahan data. Rekaman historis ini digunakan untuk audit lintas waktu dan pelatihan model AI/Machine Learning.')
-                    ->icon('heroicon-o-archive-box')
+                Section::make('Arsip otomatis')
+                    ->description('Menyimpan salinan data seluruh warga secara berkala. Arsip digunakan untuk audit dan pelatihan model AI/Machine Learning.')
                     ->schema([
                         Toggle::make('arsip_otomatis_aktif')
-                            ->label('Aktifkan Arsip Snapshot Berkala Seluruh Warga (Otomatis)')
-                            ->helperText('Jika aktif, sistem otomatis merekam snapshot seluruh keluarga & warga desa setiap kali interval jam tercapai dan ada perubahan data.')
+                            ->label('Simpan arsip secara otomatis')
+                            ->helperText('Arsip baru hanya dibuat jika ada perubahan data.')
                             ->default(true)
                             ->columnSpanFull(),
 
                         TextInput::make('interval_arsip_jam')
-                            ->label('Interval Waktu Arsip Otomatis (Satuan Jam)')
+                            ->label('Jarak antar arsip')
                             ->numeric()
                             ->minValue(1)
                             ->maxValue(8760)
                             ->default(36)
                             ->suffix('Jam')
                             ->required()
-                            ->helperText('Contoh: 36 jam (1,5 hari), 48 jam (2 hari), atau 240 jam (10 hari). Sistem otomatis membuat snapshot baru ketika waktu sejak snapshot terakhir sudah melewati jumlah jam ini dan terdapat perubahan data warga.'),
+                            ->helperText('Contoh: 48 jam sama dengan 2 hari.'),
                     ])
                     ->columns(2),
             ])

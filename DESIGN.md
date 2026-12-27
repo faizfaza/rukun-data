@@ -38,7 +38,7 @@ Satu keluarga huruf: **Inter** (bawaan Filament). Angka di tabel dan statistik m
 
 - Hanya enam ukuran ini: 12, 14, 16, 18, 24, 28. Tidak ada 10, 11, atau 13px.
 - Tebal huruf hanya 400, 500, dan 600.
-- Huruf kapital semua hanya untuk judul kelompok menu di sidebar.
+- Tidak ada huruf kapital semua, termasuk judul kelompok menu di sidebar. Pengecualiannya singkatan seperti NIK dan RT.
 
 ## 4. Warna
 
@@ -98,7 +98,9 @@ Desa boleh memilih warna sendiri. Supaya hasilnya utuh:
 - **Radius:** 6px untuk elemen kecil, 8px untuk tombol dan input, 14px untuk kartu dan modal. Bentuk pil hanya untuk badge dan chip.
 - **Garis:** 1px. Tidak ada garis tebal di sisi kiri sebagai hiasan.
 - **Bayangan:** hanya untuk yang mengambang, yaitu modal, dropdown, dan toast. Kartu dan tombol cukup garis.
-- **Ikon:** Heroicons outline, 20px di menu dan tombol, 16px di badge. Ikon tanpa teks wajib punya label untuk pembaca layar.
+- **Ikon:** Heroicons outline, 20px di menu dan tombol, 16px di badge. Ikon tanpa teks wajib punya label untuk pembaca layar. Tidak ada ikon hiasan di judul bagian atau kartu statistik.
+- **Hiasan:** tidak ada banner gradasi, blur di belakang popup, emoji, atau panah di ujung tautan. Kalau elemen dihapus dan pengguna tidak kehilangan informasi, elemen itu hiasan.
+- **Pil:** hanya untuk status dan filter aktif. Jenis, tingkat, dan jumlah ditulis sebagai teks biasa.
 
 ## 6. Kerangka halaman
 
@@ -170,15 +172,22 @@ Data pribadi yang tampil penuh selalu disertai keterangan privasi. Label memakai
 
 Kalimat memakai huruf kapital di awal saja: "Tambah keluarga", bukan "Tambah Keluarga".
 
-### 9.2 Nama tindakan
+### 9.2 Tanda baca dan judul
+
+- Tidak memakai tanda pisah panjang. Pakai koma, titik, atau kurung.
+- Rentang ditulis "18 sampai 59".
+- Judul singkat, tanpa "&", garis miring, atau nomor urut: "Arsip Data", "Ekonomi dan Aset".
+- Data kosong ditulis "Belum diisi" di detail dan dikosongkan di tabel.
+
+### 9.3 Nama tindakan
 
 Kata kerja ditambah benda, dan tetap sama dari tombol sampai notifikasi: "Simpan keluarga" menghasilkan "Keluarga disimpan".
 
-### 9.3 Tanggal dan angka
+### 9.4 Tanggal dan angka
 
 Tanggal `27 Des 2026`, waktu `27 Des 2026 21.39`, angka `1.250`. Bulan selalu dalam bahasa Indonesia.
 
-### 9.4 Keadaan kosong
+### 9.5 Keadaan kosong
 
 Sebutkan apa yang kosong dan langkah berikutnya, misalnya "Belum ada pengajuan. Pengajuan dari Admin RT akan muncul di sini."
 

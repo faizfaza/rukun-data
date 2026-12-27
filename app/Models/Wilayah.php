@@ -28,12 +28,11 @@ class Wilayah extends Model
     /**
      * Pilihan palet warna tema kustomisasi per Desa.
      *
-     * @var array<string, array{label: string, desc: string, hex: string, shades: array<int, string>}>
+     * @var array<string, array{label: string, hex: string, shades: array<int, string>}>
      */
     public const PALET_WARNA_DESA = [
         'navy' => [
-            'label' => 'Navy RUKUNDATA (Bawaan)',
-            'desc' => 'Biru tua resmi RUKUNDATA, tegas & mudah dibaca',
+            'label' => 'Navy (bawaan)',
             'hex' => '#0b4a7d',
             'shades' => [
                 50 => '#ebf4ff', 100 => '#dbeafe', 200 => '#cbe1fa', 300 => '#93c5fd', 400 => '#3b82f6',
@@ -41,8 +40,7 @@ class Wilayah extends Model
             ],
         ],
         'teal' => [
-            'label' => 'Civic Teal',
-            'desc' => 'Hijau kebiruan tenang & modern khas Rukun Data',
+            'label' => 'Teal',
             'hex' => '#0f766e',
             'shades' => [
                 50 => '#f0fdfa', 100 => '#ccfbf1', 200 => '#99f6e4', 300 => '#5eead4', 400 => '#2dd4bf',
@@ -50,8 +48,7 @@ class Wilayah extends Model
             ],
         ],
         'emerald' => [
-            'label' => 'Hijau Zamrud Desa (Emerald)',
-            'desc' => 'Hijau asri bernuansa agraris & kemakmuran desa',
+            'label' => 'Hijau',
             'hex' => '#047857',
             'shades' => [
                 50 => '#ecfdf5', 100 => '#d1fae5', 200 => '#a7f3d0', 300 => '#6ee7b7', 400 => '#34d399',
@@ -59,8 +56,7 @@ class Wilayah extends Model
             ],
         ],
         'blue' => [
-            'label' => 'Biru Pemerintahan (Royal Blue)',
-            'desc' => 'Biru formal instansi pelayanan publik & administrasi',
+            'label' => 'Biru',
             'hex' => '#1d4ed8',
             'shades' => [
                 50 => '#eff6ff', 100 => '#dbeafe', 200 => '#bfdbfe', 300 => '#93c5fd', 400 => '#60a5fa',
@@ -68,8 +64,7 @@ class Wilayah extends Model
             ],
         ],
         'indigo' => [
-            'label' => 'Biru Nusantara (Indigo)',
-            'desc' => 'Biru keunguan tegas, berwibawa, & kontras tinggi',
+            'label' => 'Indigo',
             'hex' => '#4338ca',
             'shades' => [
                 50 => '#eef2ff', 100 => '#e0e7ff', 200 => '#c7d2fe', 300 => '#a5b4fc', 400 => '#818cf8',
@@ -77,8 +72,7 @@ class Wilayah extends Model
             ],
         ],
         'amber' => [
-            'label' => 'Kuning Keemasan (Amber Klasik)',
-            'desc' => 'Nuansa hangat budaya & kearifan lokal desa',
+            'label' => 'Kuning tua',
             'hex' => '#b45309',
             'shades' => [
                 50 => '#fffbeb', 100 => '#fef3c7', 200 => '#fde68a', 300 => '#fcd34d', 400 => '#fbbf24',
@@ -86,8 +80,7 @@ class Wilayah extends Model
             ],
         ],
         'rose' => [
-            'label' => 'Merah Marun (Crimson)',
-            'desc' => 'Merah marun elegan & berani',
+            'label' => 'Merah marun',
             'hex' => '#be123c',
             'shades' => [
                 50 => '#fff1f2', 100 => '#ffe4e6', 200 => '#fecdd3', 300 => '#fda4af', 400 => '#fb7185',

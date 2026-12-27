@@ -9,7 +9,7 @@ use Filament\Widgets\ChartWidget;
 use Illuminate\Contracts\Support\Htmlable;
 
 // PRD F11/§10: grafik dari kolom tidak terenkripsi (tanggal_lahir), tanpa dekripsi.
-// DESIGN.md §4: satu warna aksen teal; judul sudah membedakan isi.
+// DESIGN.md §7.5: palet grafik tetap, angka ditulis di ujung batang.
 class KelompokUmurChart extends ChartWidget
 {
     use MemoizesDetailItems;
@@ -113,6 +113,8 @@ class KelompokUmurChart extends ChartWidget
     {
         return [
             'indexAxis' => 'y',
+            // Ruang untuk angka di ujung batang (filament.hooks.angka-batang).
+            'layout' => ['padding' => ['right' => 36]],
             'plugins' => [
                 'legend' => ['display' => false],
                 'tooltip' => ['enabled' => true, 'intersect' => false],
@@ -125,7 +127,7 @@ class KelompokUmurChart extends ChartWidget
                 ],
                 'y' => [
                     'grid' => ['display' => false],
-                    'ticks' => ['color' => '#445451', 'font' => ['size' => 12, 'weight' => '600']],
+                    'ticks' => ['autoSkip' => false, 'color' => '#445451', 'font' => ['size' => 12, 'weight' => '600']],
                 ],
             ],
         ];

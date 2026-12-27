@@ -26,7 +26,7 @@
         </svg>
 
         @if($badgeTotal > 0)
-            <span class="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-[1.15rem] h-[1.15rem] px-1 rounded-full bg-primary-600 text-white text-[10px] font-bold shadow-xs">
+            <span class="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-[1.15rem] h-[1.15rem] px-1 rounded-full bg-primary-600 text-white text-xs font-bold shadow-xs">
                 {{ $badgeTotal > 99 ? '99+' : $badgeTotal }}
             </span>
         @endif

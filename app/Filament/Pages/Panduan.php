@@ -71,7 +71,7 @@ class Panduan extends Page
         $wilayah = match ($role) {
             Role::AdminRt => ['Buka RT penugasan', 'Buka Jelajah Wilayah. Daftar keluarga langsung tampil untuk RT penugasan Anda.', 'jelajah'],
             Role::AdminRw => ['Pilih RT di bawah RW Anda', 'Buka Jelajah Wilayah dan pilih RT. Daftar keluarga tampil setelah RT dipilih.', 'jelajah'],
-            Role::AdminDesa => ['Pantau RW & RT di Desa Anda', 'Buka Jelajah Wilayah untuk memilih RW dan RT di desa Anda, serta sahkan pengajuan pada menu Validasi & Persetujuan.', 'jelajah'],
+            Role::AdminDesa => ['Pantau RW dan RT di Desa Anda', 'Buka Jelajah Wilayah untuk memilih RW dan RT di desa Anda, serta sahkan pengajuan pada menu Validasi.', 'jelajah'],
             Role::Admin, Role::Superadmin => ['Temukan RT yang dituju', 'Buka Jelajah Wilayah. Pilih provinsi dan lanjutkan hingga RT. Daftar keluarga tampil setelah RT dipilih.', 'jelajah'],
         };
 

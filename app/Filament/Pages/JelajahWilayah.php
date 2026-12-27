@@ -181,7 +181,7 @@ class JelajahWilayah extends Page implements HasTable
                     ->icon('heroicon-o-printer')
                     ->iconButton()
                     ->tooltip('Cetak Kartu Keluarga')
-                    ->color('info')
+                    ->color('gray')
                     ->url(fn (Keluarga $record): string => route('keluarga.cetak', $record))
                     ->openUrlInNewTab(),
                 DeleteAction::make()
@@ -221,7 +221,7 @@ class JelajahWilayah extends Page implements HasTable
     {
         return [
             Action::make('daftarArsipKk')
-                ->label('Daftar & Arsip KK')
+                ->label('Daftar KK')
                 ->icon('heroicon-o-archive-box')
                 ->color('gray')
                 ->outlined()

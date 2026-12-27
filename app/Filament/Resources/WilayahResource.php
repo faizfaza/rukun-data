@@ -332,13 +332,13 @@ class WilayahResource extends Resource
 
                             $p = Wilayah::find($id);
                             if (! $p) {
-                                return new HtmlString('<span class="text-sm text-gray-500">—</span>');
+                                return new HtmlString('<span class="text-sm text-gray-500">Belum diisi</span>');
                             }
 
                             return new HtmlString('<div class="rounded-xl bg-blue-50/70 border border-blue-200 p-3 text-sm text-blue-950 flex flex-col gap-1">
                                 <div class="flex items-center justify-between gap-2">
                                     <div class="flex items-center gap-2">
-                                        <span class="inline-flex items-center rounded-lg bg-blue-600 px-2 py-0.5 text-xs font-bold text-white uppercase tracking-wider">INDUK: '.e(strtoupper($p->level)).'</span>
+                                        <span class="text-xs text-gray-600">Induk: '.e(Wilayah::labelLevel($p->level)).'</span>
                                         <span class="font-bold text-base text-gray-950">'.e($p->nama).'</span>
                                     </div>
                                     <span class="font-mono text-xs text-blue-700 font-semibold">Kode: '.e($p->kode).'</span>
@@ -389,7 +389,7 @@ class WilayahResource extends Resource
 
                             if (! $record->is_active) {
                                 $turunan = $record->descendants()->count();
-                                $keteranganTurunan = $turunan > 0 ? " — Seluruh {$turunan} sub-wilayah di bawahnya ikut down" : '';
+                                $keteranganTurunan = $turunan > 0 ? ". Seluruh {$turunan} sub-wilayah di bawahnya ikut down" : '';
 
                                 return new HtmlString("<div class=\"inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200\"><span class=\"h-2 w-2 rounded-full bg-rose-500\"></span> Nonaktif / Down (Dinonaktifkan langsung{$keteranganTurunan})</div>");
                             }
@@ -460,7 +460,7 @@ class WilayahResource extends Resource
                             return 'Wilayah dusun (membawahi RW di dalamnya)';
                         }
                         if ($record->level === 'rw' && $record->parent?->level === 'desa') {
-                            return 'RW langsung — menginduk ke desa tanpa dusun';
+                            return 'RW langsung di bawah desa, tanpa dusun';
                         }
 
                         return null;
@@ -471,18 +471,6 @@ class WilayahResource extends Resource
                     ),
                 TextColumn::make('level')
                     ->label('Level')
-                    ->badge()
-                    ->color(fn (string $state, Wilayah $record): string => match ($state) {
-                        'negara' => 'info',
-                        'provinsi' => 'info',
-                        'kabupaten_kota' => 'warning',
-                        'kecamatan' => 'success',
-                        'desa' => 'primary',
-                        'dusun' => 'info',
-                        'rw' => $record->parent?->level === 'desa' ? 'warning' : 'gray',
-                        'rt' => 'gray',
-                        default => 'gray',
-                    })
                     ->formatStateUsing(function (string $state, Wilayah $record): string {
                         if ($state === 'rw' && $record->parent?->level === 'desa') {
                             return 'RW Langsung';
@@ -492,14 +480,13 @@ class WilayahResource extends Resource
                     }),
                 TextColumn::make('rantai_induk')
                     ->label('Rantai induk')
-                    ->getStateUsing(fn (Wilayah $record): string => $record->rantaiIndukNama() ?: '—')
+                    ->getStateUsing(fn (Wilayah $record): string => $record->rantaiIndukNama() ?: '')
                     ->wrap(),
                 TextColumn::make('keluarga_count')
                     ->label('Data KK')
-                    ->badge()
-                    ->color(fn (int $state): string => $state > 0 ? 'success' : 'gray')
+                    ->color(fn (int $state): string => $state > 0 ? 'primary' : 'gray')
                     ->alignCenter()
-                    ->formatStateUsing(fn (int $state, Wilayah $record): string => $record->level === 'rt' ? "{$state} KK" : '—')
+                    ->formatStateUsing(fn (int $state, Wilayah $record): string => $record->level === 'rt' ? "{$state} KK" : '')
                     ->tooltip(fn (Wilayah $record): ?string => $record->level === 'rt' ? 'Buka data keluarga di RT ini' : null)
                     ->url(fn (Wilayah $record): ?string => $record->level === 'rt'
                         ? static::getUrl('index', ['parent' => $record->id])
@@ -507,7 +494,6 @@ class WilayahResource extends Resource
                     ),
                 TextColumn::make('children_count')
                     ->label('Anak langsung')
-                    ->badge()
                     ->color(fn (int $state): string => $state > 0 ? 'primary' : 'gray')
                     ->alignCenter()
                     ->tooltip(fn (int $state): ?string => $state > 0 ? 'Buka daftar anak wilayah' : null)
@@ -525,9 +511,8 @@ class WilayahResource extends Resource
             ->actions([
                 Action::make('tambahKk')
                     ->extraAttributes(['class' => 'rd-desktop-saja'])
-                    ->label('+ KK')
-                    ->icon('heroicon-m-plus')
-                    ->color('success')
+                    ->label('Tambah KK')
+                    ->color('gray')
                     ->button()
                     ->size('sm')
                     ->tooltip('Tambah KK baru di RT ini')
@@ -537,7 +522,7 @@ class WilayahResource extends Resource
                 Action::make('buka')
                     ->label(fn (Wilayah $record): string => $record->level === 'rt' ? 'Buka KK' : 'Buka')
                     ->icon(fn (Wilayah $record): string => $record->level === 'rt' ? 'heroicon-m-users' : 'heroicon-m-arrow-right-circle')
-                    ->color(fn (Wilayah $record): string => $record->level === 'rt' ? 'info' : 'primary')
+                    ->color(fn (Wilayah $record): string => $record->level === 'rt' ? 'gray' : 'primary')
                     ->iconButton()
                     ->tooltip(fn (Wilayah $record): string => $record->level === 'rt' ? 'Buka daftar keluarga di RT ini' : 'Buka wilayah')
                     ->visible(fn (Wilayah $record): bool => $record->children_count > 0 || $record->level === 'rt')
@@ -548,7 +533,8 @@ class WilayahResource extends Resource
                         ->extraAttributes(['class' => 'rd-desktop-saja'])
                         ->label(fn (Wilayah $record): string => $record->is_active ? 'Nonaktifkan' : 'Aktifkan')
                         ->icon('heroicon-m-power')
-                        ->color(fn (Wilayah $record): string => $record->is_active ? 'danger' : 'success')
+                        ->color('gray')
+                        ->modalSubmitAction(fn (Action $action): Action => $action->color('primary'))
                         ->requiresConfirmation()
                         ->modalHeading(fn (Wilayah $record): string => $record->is_active ? "Nonaktifkan {$record->nama}?" : "Aktifkan {$record->nama}?")
                         ->modalDescription(function (Wilayah $record): string {
@@ -582,14 +568,14 @@ class WilayahResource extends Resource
                     Action::make('admin')
                         ->label('Admin di wilayah ini')
                         ->icon('heroicon-m-user-group')
-                        ->color('info')
+                        ->color('gray')
                         ->visible(fn () => auth()->user()->can('viewAny', User::class))
                         ->url(fn (Wilayah $record) => UserResource::getUrl('index', ['wilayah' => $record->id])),
 
                     Action::make('keluarga')
                         ->label('Buka di Kelola Warga')
                         ->icon('heroicon-m-users')
-                        ->color('success')
+                        ->color('gray')
                         ->visible(fn (Wilayah $record): bool => $record->level === 'rt')
                         ->url(fn (Wilayah $record): string => \App\Filament\Pages\JelajahWilayah::getUrl(['wilayah' => $record->id])),
 

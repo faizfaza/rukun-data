@@ -15,56 +15,17 @@
     @endphp
 
     <div class="space-y-5">
-        {{-- Banner Biru Tua RUKUNDATA & Aksi Cepat --}}
-        <div
-            class="rounded-2xl px-6 py-5 text-white shadow-[0_8px_24px_-10px_rgba(11,74,125,0.45)] flex flex-col md:flex-row md:items-center md:justify-between gap-4"
-            style="background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-800) 100%);"
-        >
-            <div class="min-w-0">
-                <div class="text-base font-bold text-white">
-                    Pantau Hasil Verifikasi, Antrean Persetujuan, &amp; Perubahan Data KK
-                </div>
-                <div class="text-xs sm:text-sm text-primary-100 mt-1">
-                    @if($unreadHasilCount > 0)
-                        <span class="font-semibold text-white">{{ $unreadHasilCount }} notifikasi hasil verifikasi belum dibaca</span> ·
-                    @endif
-                    {{ $pendingAntreanCount }} antrean menunggu proses
-                </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                @if($unreadHasilCount > 0)
-                    <button
-                        type="button"
-                        wire:click="tandaiSemuaDibaca"
-                        class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-white/30 bg-white/15 px-3.5 text-xs font-semibold text-white shadow-sm hover:bg-white/25 transition whitespace-nowrap cursor-pointer"
-                    >
-                        Tandai Semua Dibaca
-                    </button>
-                @endif
-
-                <a
-                    href="{{ $urlValidasi }}"
-                    wire:navigate
-                    class="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-white px-4 text-xs font-semibold text-primary-600 shadow-md hover:bg-primary-50 transition whitespace-nowrap"
-                >
-                    <span>Halaman Validasi &amp; Persetujuan</span>
-                    <span>&rarr;</span>
-                </a>
-            </div>
-        </div>
-
         {{-- Navigasi Tab --}}
-        <div class="rounded-xl border border-[#d3dfec] bg-white shadow-[0_3px_10px_-2px_rgba(15,38,67,0.08)] overflow-hidden">
+        <div class="rounded-xl border border-[#d3dfec] bg-white overflow-hidden">
             <div class="border-b border-[#d3dfec] bg-[#e6eef7] px-4 py-3 flex flex-wrap items-center gap-2.5">
                 <button
                     type="button"
                     wire:click="setTab('hasil')"
                     class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition cursor-pointer {{ $this->tab === 'hasil' ? 'bg-primary-600 text-white shadow-md' : 'bg-white text-[#0f2643] border border-[#b4c7dc] shadow-sm hover:bg-[#f0f7ff] hover:text-primary-600' }}"
                 >
-                    <span>Hasil &amp; Status Verifikasi</span>
+                    <span>Hasil</span>
                     @if($unreadHasilCount > 0)
-                        <span class="inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold {{ $this->tab === 'hasil' ? 'bg-white/20 text-white' : 'bg-primary-600 text-white' }}">
+                        <span class="inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-bold {{ $this->tab === 'hasil' ? 'bg-white/20 text-white' : 'bg-primary-600 text-white' }}">
                             {{ $unreadHasilCount }} baru
                         </span>
                     @endif
@@ -75,8 +36,8 @@
                     wire:click="setTab('antrean')"
                     class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition cursor-pointer {{ $this->tab === 'antrean' ? 'bg-primary-600 text-white shadow-md' : 'bg-white text-[#0f2643] border border-[#b4c7dc] shadow-sm hover:bg-[#f0f7ff] hover:text-primary-600' }}"
                 >
-                    <span>Antrean Approval</span>
-                    <span class="inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold {{ $this->tab === 'antrean' ? 'bg-white/20 text-white' : 'bg-primary-50 text-primary-600' }}">
+                    <span>Antrean</span>
+                    <span class="inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-bold {{ $this->tab === 'antrean' ? 'bg-white/20 text-white' : 'bg-primary-50 text-primary-600' }}">
                         {{ $pendingAntreanCount }}
                     </span>
                 </button>
@@ -86,8 +47,8 @@
                     wire:click="setTab('log_kk')"
                     class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition cursor-pointer {{ $this->tab === 'log_kk' ? 'bg-primary-600 text-white shadow-md' : 'bg-white text-[#0f2643] border border-[#b4c7dc] shadow-sm hover:bg-[#f0f7ff] hover:text-primary-600' }}"
                 >
-                    <span>Perubahan Data KK</span>
-                    <span class="inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold {{ $this->tab === 'log_kk' ? 'bg-white/20 text-white' : 'bg-primary-50 text-primary-600' }}">
+                    <span>Perubahan data</span>
+                    <span class="inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-bold {{ $this->tab === 'log_kk' ? 'bg-white/20 text-white' : 'bg-primary-50 text-primary-600' }}">
                         {{ $logPerubahanKkCount }}
                     </span>
                 </button>
@@ -121,7 +82,7 @@
                                         {{ $notif->judul }}
                                     </span>
                                     @if($isUnread)
-                                        <span class="text-[11px] font-semibold text-primary-600">· Baru</span>
+                                        <span class="text-xs font-semibold text-primary-600">· Baru</span>
                                     @endif
                                 </div>
                                 <span class="text-xs text-[#64748b] shrink-0">
@@ -134,7 +95,7 @@
                             </p>
 
                             <div class="mt-2.5 flex items-center justify-end">
-                                <span class="text-xs font-semibold text-primary-600">Lihat Rincian &amp; Status →</span>
+                                <span class="text-xs font-semibold text-primary-600">Lihat rincian</span>
                             </div>
                         </a>
                     @empty
@@ -204,7 +165,7 @@
                                     wire:navigate
                                     class="text-xs font-semibold text-primary-600 hover:text-primary-700"
                                 >
-                                    Proses di Halaman Validasi →
+                                    Proses di Halaman Validasi
                                 </a>
                             </div>
                         </div>
@@ -234,7 +195,7 @@
                                         {{ $log->pengguna?->name ?? 'Sistem' }}
                                     </span>
                                     <span class="text-xs text-gray-500">
-                                        ({{ $log->pengguna?->role?->label() ?? '—' }})
+                                        {{ $log->pengguna?->role?->label() }}
                                     </span>
                                     <span class="inline-flex items-center rounded bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">
                                         {{ \App\Support\AuditFormatter::labelTabel($log->nama_tabel) }}

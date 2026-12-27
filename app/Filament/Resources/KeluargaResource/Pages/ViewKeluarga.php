@@ -49,47 +49,43 @@ class ViewKeluarga extends ViewRecord
                             ? $state
                             : $record->no_kk_masked),
                     TextEntry::make('wilayah.nama')
-                        ->label('RT & Wilayah')
+                        ->label('Wilayah')
                         ->formatStateUsing(fn (?string $state, Keluarga $record): string => $record->wilayah
                             ? $record->wilayah->alamatLengkap()
-                            : '—'
+                            : 'Belum diisi'
                         ),
                     TextEntry::make('is_locked')
                         ->label('Status Data')
                         ->badge()
                         ->color(fn (Keluarga $record): string => $record->isLocked() ? 'danger' : 'success')
                         ->formatStateUsing(fn (Keluarga $record): string => $record->isLocked() ? 'Terkunci (Hanya Superadmin)' : 'Terbuka'),
-                    TextEntry::make('alamat')->label('Alamat Domisili')->columnSpanFull(),
+                    TextEntry::make('alamat')->label('Alamat Domisili'),
                     TextEntry::make('alamat_ktp')
                         ->label('Alamat KTP')
-                        ->formatStateUsing(fn (?string $state, Keluarga $record): string => $record->alamat_ktp ?: ($record->alamat ?: '—'))
-                        ->columnSpanFull(),
+                        ->formatStateUsing(fn (?string $state, Keluarga $record): string => $record->alamat_ktp ?: ($record->alamat ?: 'Belum diisi')),
                     TextEntry::make('kode_pos')->label('Kode pos'),
                 ])->columns(3)->columnSpanFull(),
 
-            // Ekonomi & aset pendek: berdampingan tepat di bawah Data Keluarga,
-            // supaya tidak ada ruang kosong di samping daftar anggota yang panjang.
-            Grid::make(2)->schema([
-                Section::make('Ekonomi')->schema([
-                    RepeatableEntry::make('ekonomi')
-                        ->hiddenLabel()
-                        ->schema([
-                            TextEntry::make('tahun_data')->label('Tahun'),
-                            TextEntry::make('kategori_ekonomi')->label('Kategori'),
-                        ])
-                        ->columns(2),
-                ])->collapsible(),
-
-                Section::make('Aset & Fasilitas (Opsional)')->schema([
-                    RepeatableEntry::make('aset')
-                        ->hiddenLabel()
-                        ->schema([
-                            TextEntry::make('jenis_aset')->label('Jenis Aset / Fasilitas'),
-                            TextEntry::make('keterangan')->label('Keterangan')->placeholder('—'),
-                        ])
-                        ->columns(2),
-                ])->collapsible(),
-            ])->columnSpanFull(),
+            Section::make('Ekonomi dan Aset')->schema([
+                RepeatableEntry::make('ekonomi')
+                    ->hiddenLabel()
+                    ->extraAttributes(['class' => 'rd-tanpa-judul'])
+                    ->placeholder('Belum ada data ekonomi.')
+                    ->schema([
+                        TextEntry::make('tahun_data')->label('Tahun'),
+                        TextEntry::make('kategori_ekonomi')->label('Kategori'),
+                    ])
+                    ->columns(2),
+                RepeatableEntry::make('aset')
+                    ->label('Aset')
+                    ->extraAttributes(['class' => 'rd-tanpa-judul'])
+                    ->placeholder('Belum ada data aset.')
+                    ->schema([
+                        TextEntry::make('jenis_aset')->label('Jenis aset'),
+                        TextEntry::make('keterangan')->label('Keterangan')->placeholder('Belum diisi'),
+                    ])
+                    ->columns(2),
+            ])->columns(1)->collapsible()->columnSpanFull(),
 
             Section::make('Anggota')
                 ->description('Untuk menghapus satu anggota, buka Ubah lalu gunakan ikon tempat sampah pada kartu anggota, kemudian Simpan keluarga.')
@@ -97,37 +93,49 @@ class ViewKeluarga extends ViewRecord
                     RepeatableEntry::make('anggota')
                         ->hiddenLabel()
                         ->schema([
-                            TextEntry::make('nik')
-                                ->label('NIK')
-                                ->icon(fn (): ?string => auth()->user()?->bolehLihatDataPenuh() ? null : 'heroicon-m-lock-closed')
-                                ->formatStateUsing(fn (?string $state, Anggota $record): ?string => auth()->user()?->bolehLihatDataPenuh()
-                                    ? $state
-                                    : $record->nik_masked),
-                            TextEntry::make('nama_lengkap')->label('Nama'),
-                            TextEntry::make('status_kependudukan')
-                                ->label('Status')
-                                ->badge()
-                                ->color(fn (?string $state): string => match ($state) {
-                                    'pindah' => 'warning',
-                                    'meninggal' => 'danger',
-                                    default => 'success',
-                                })
-                                ->formatStateUsing(fn (?string $state): string => match ($state) {
-                                    'pindah' => 'Pindah',
-                                    'meninggal' => 'Meninggal',
-                                    default => 'Menetap (Aktif)',
-                                }),
-                            TextEntry::make('hubungan.nama')->label('Hubungan'),
-                            TextEntry::make('jenis_kelamin')->label('L/P'),
-                            TextEntry::make('tanggal_lahir')->label('Lahir')->date('d M Y'),
-                            TextEntry::make('pendidikan.nama')->label('Pendidikan'),
-                            TextEntry::make('pekerjaan.nama')->label('Pekerjaan'),
-                            ...Profil::detail(),
+                            Section::make(fn (Anggota $record): string => $record->nama_lengkap ?: 'Anggota')
+                                ->description(fn (Anggota $record): string => collect([
+                                    $record->hubungan?->nama,
+                                    ['L' => 'Laki-laki', 'P' => 'Perempuan'][$record->jenis_kelamin] ?? null,
+                                    ['pindah' => 'Pindah', 'meninggal' => 'Meninggal'][$record->status_kependudukan] ?? null,
+                                ])->filter()->implode(' · '))
+                                ->schema([
+                                    TextEntry::make('nik')
+                                        ->label('NIK')
+                                        ->icon(fn (): ?string => auth()->user()?->bolehLihatDataPenuh() ? null : 'heroicon-m-lock-closed')
+                                        ->formatStateUsing(fn (?string $state, Anggota $record): ?string => auth()->user()?->bolehLihatDataPenuh()
+                                            ? $state
+                                            : $record->nik_masked),
+                                    TextEntry::make('nama_lengkap')->label('Nama'),
+                                    TextEntry::make('status_kependudukan')
+                                        ->label('Status')
+                                        ->badge()
+                                        ->color(fn (?string $state): string => match ($state) {
+                                            'pindah' => 'warning',
+                                            'meninggal' => 'danger',
+                                            default => 'success',
+                                        })
+                                        ->formatStateUsing(fn (?string $state): string => match ($state) {
+                                            'pindah' => 'Pindah',
+                                            'meninggal' => 'Meninggal',
+                                            default => 'Menetap (Aktif)',
+                                        }),
+                                    TextEntry::make('hubungan.nama')->label('Hubungan'),
+                                    TextEntry::make('jenis_kelamin')->label('L/P'),
+                                    TextEntry::make('tanggal_lahir')->label('Lahir')->date('d M Y'),
+                                    TextEntry::make('pendidikan.nama')->label('Pendidikan'),
+                                    TextEntry::make('pekerjaan.nama')->label('Pekerjaan'),
+                                    ...Profil::detail(),
+                                ])
+                                ->columns(4)
+                                ->collapsible()
+                                ->collapsed(fn (Anggota $record): bool => ! $this->record->anggota->first()?->is($record))
+                                ->columnSpanFull(),
                         ])
-                        ->columns(4),
+                        ->extraAttributes(['class' => 'rd-daftar-anggota']),
                 ])->columnSpanFull(),
 
-            Section::make('Arsip Anggota Keluarga (Pernah Dihapus / Keluar dari KK)')
+            Section::make('Anggota yang Diarsipkan')
                 ->description('Anggota yang pernah dihapus dari KK ini (misal pecah KK, cerai, atau pindah KK). Bisa dipulihkan lewat menu Lainnya di kanan atas, pilih Pulihkan Anggota Terhapus.')
                 ->schema([
                     RepeatableEntry::make('anggotaTrashed')
@@ -148,7 +156,7 @@ class ViewKeluarga extends ViewRecord
                                     'kawin' => 'Kawin',
                                     'cerai_hidup' => 'Cerai hidup',
                                     'cerai_mati' => 'Cerai mati',
-                                    default => $state ?? '—',
+                                    default => $state ?? 'Belum diisi',
                                 }),
                             TextEntry::make('deleted_at')
                                 ->label('Diarsipkan Pada')
@@ -162,9 +170,7 @@ class ViewKeluarga extends ViewRecord
                 ->columnSpanFull()
                 ->visible(fn (Keluarga $record): bool => $record->anggota()->onlyTrashed()->exists()),
 
-            Section::make('Riwayat & Log Aktivitas Keluarga')
-                ->description('Catatan riwayat perubahan data keluarga, status kependudukan, penambahan, dan penghapusan anggota.')
-                ->icon('heroicon-o-clipboard-document-list')
+            Section::make('Riwayat Perubahan')
                 ->schema([
                     ViewEntry::make('riwayat_aktivitas')
                         ->hiddenLabel()
@@ -184,17 +190,17 @@ class ViewKeluarga extends ViewRecord
             Action::make('cetak')
                 ->label('Cetak Kartu Keluarga')
                 ->icon('heroicon-o-printer')
-                ->color('info')
+                ->color('gray')
                 ->url(fn (): string => route('keluarga.cetak', $this->record))
                 ->openUrlInNewTab(),
             ActionGroup::make([
                 Action::make('ajukan_pindah')
-                    ->label('Ajukan Pindah / Mutasi')
+                    ->label('Ajukan Pindah')
                     ->icon('heroicon-o-truck')
                     ->color('gray')
                     ->modalSubmitAction(fn (Action $action): Action => $action->color('primary'))
                     ->visible(fn (): bool => ! $this->record->isLocked() || (bool) auth()->user()?->isSuperadmin() || (bool) auth()->user()?->isAdminDesa())
-                    ->modalHeading('Pengajuan Pindah / Mutasi Warga Berjenjang')
+                    ->modalHeading('Ajukan Pindah')
                     ->modalDescription('Pengajuan dari Admin RT akan dikirim ke Admin RW lalu ke Admin Desa / Kepala Desa untuk disahkan.')
                     ->modalSubmitActionLabel('Kirim Pengajuan Pindah')
                     ->form([
@@ -254,7 +260,7 @@ class ViewKeluarga extends ViewRecord
                             ->required(),
 
                         Textarea::make('catatan_pengaju')
-                            ->label('Keterangan / Alasan Pindah')
+                            ->label('Alasan pindah')
                             ->placeholder('Contoh: Pindah mengikuti tempat tugas baru sesuai surat pengantar RT.')
                             ->rows(2),
                     ])
@@ -299,7 +305,7 @@ class ViewKeluarga extends ViewRecord
                             }
 
                             $tujuanLabel = $rtTujuan ? $rtTujuan->alamatLengkap() : ($data['alamat_tujuan'] ?? 'Keluar Desa');
-                            $ringkasan = "Mutasi Pindah Anggota '{$targetAnggota->nama_lengkap}' ke {$tujuanLabel} (Asal: ".($rtAsal?->alamatLengkap() ?? '—').').';
+                            $ringkasan = "Mutasi Pindah Anggota '{$targetAnggota->nama_lengkap}' ke {$tujuanLabel} (Asal: ".($rtAsal?->alamatLengkap() ?? 'Belum diisi').').';
 
                             $tiketBaru = ValidasiPerubahan::create([
                                 'id_pengguna' => $user->id,
@@ -330,7 +336,7 @@ class ViewKeluarga extends ViewRecord
                                         ],
                                         [
                                             'label' => 'Alamat / Wilayah Tujuan',
-                                            'sebelum' => $rtAsal?->alamatLengkap() ?? '—',
+                                            'sebelum' => $rtAsal?->alamatLengkap() ?? 'Belum diisi',
                                             'sesudah' => $tujuanLabel,
                                         ],
                                     ],
@@ -368,7 +374,7 @@ class ViewKeluarga extends ViewRecord
                             } else {
                                 $sesudahSnap = array_merge($sebelumSnap, [
                                     'Wilayah RT / RW' => $tujuanLabel,
-                                    'Alamat Domisili' => $data['alamat_tujuan'] ?: ($sebelumSnap['Alamat Domisili'] ?? '—'),
+                                    'Alamat Domisili' => $data['alamat_tujuan'] ?: ($sebelumSnap['Alamat Domisili'] ?? 'Belum diisi'),
                                 ]);
                             }
 
@@ -399,13 +405,13 @@ class ViewKeluarga extends ViewRecord
                                     'perubahan' => [
                                         [
                                             'label' => 'Wilayah / Status Domisili KK',
-                                            'sebelum' => $rtAsal?->alamatLengkap() ?? '—',
+                                            'sebelum' => $rtAsal?->alamatLengkap() ?? 'Belum diisi',
                                             'sesudah' => $tujuanLabel,
                                         ],
                                         [
                                             'label' => 'Alamat Domisili',
-                                            'sebelum' => $sebelumSnap['Alamat Domisili'] ?? '—',
-                                            'sesudah' => $data['alamat_tujuan'] ?? '—',
+                                            'sebelum' => $sebelumSnap['Alamat Domisili'] ?? 'Belum diisi',
+                                            'sesudah' => $data['alamat_tujuan'] ?? 'Belum diisi',
                                         ],
                                     ],
                                     'sebelum' => $sebelumSnap,

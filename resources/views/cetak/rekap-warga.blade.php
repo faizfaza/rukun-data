@@ -145,7 +145,7 @@
 
     <div class="action-bar">
         <a href="javascript:history.back()" class="btn btn-secondary">← Kembali</a>
-        <button onclick="window.print()" class="btn btn-primary">🖨️ Cetak / Print Rekapitulasi</button>
+        <button onclick="window.print()" class="btn btn-primary">Cetak / Print Rekapitulasi</button>
     </div>
 
     <div class="container">
@@ -192,7 +192,7 @@
                     <tr>
                         <td class="text-center">{{ $idx + 1 }}</td>
                         <td class="text-center"><strong>{{ $k->no_kk }}</strong></td>
-                        <td><strong>{{ $k->kepala?->nama_lengkap ?? '—' }}</strong></td>
+                        <td><strong>{{ $k->kepala?->nama_lengkap ?? '' }}</strong></td>
                         <td>{{ $k->alamat }}</td>
                         <td>{{ $k->alamat_ktp ?: $k->alamat }}</td>
                         <td class="text-center">{{ $k->anggota->count() }}</td>
@@ -210,7 +210,7 @@
                         </td>
                         <td class="text-center">
                             @if($k->isLocked())
-                                <span class="badge badge-danger">🔒 Kunci</span>
+                                <span class="badge badge-danger">Kunci</span>
                             @else
                                 <span class="badge badge-success">Bebas</span>
                             @endif

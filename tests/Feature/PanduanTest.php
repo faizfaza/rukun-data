@@ -91,7 +91,7 @@ class PanduanTest extends TestCase
         return [
             [Role::AdminRt, 'rt1', 'Buka RT penugasan', 3],
             [Role::AdminRw, 'rw', 'Pilih RT di bawah RW Anda', 4],
-            [Role::AdminDesa, 'desa', 'Pantau RW & RT di Desa Anda', 5],
+            [Role::AdminDesa, 'desa', 'Pantau RW dan RT di Desa Anda', 5],
             [Role::Admin, null, 'Temukan RT yang dituju', 5],
             [Role::Superadmin, null, 'Temukan RT yang dituju', 5],
         ];
